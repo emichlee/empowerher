@@ -25,6 +25,8 @@ Decisions from the user:
 - `design/prototype/*.dc.html`: the 21 reference screens, with `canvas.json` for their order.
 - `design/style-a.md`: colours, type, shapes, logo, faces and icon paths.
 - `design/source/proto_lib.py` and `design/source/proto_screens.py`: the scripts that generated the screens. They are the exact source for every size, colour and piece of wording.
+- `design/flowchart.md`: the approved flow chart as text, with pictures in `design/flowchart/`.
+- `CLAUDE.md`: project, design, privacy and safety rules. Follow them in every phase.
 - `brand/`: logo SVGs.
 
 The Mac session starts at Phase 1. Read `curriculum.md` for lesson content (overlap examples, goal sentence starters, the 8 confidence statements, 1.8 scenarios). Read `design/` for the look.
