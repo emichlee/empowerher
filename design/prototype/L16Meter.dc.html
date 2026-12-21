@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Lesson 1.6: confidence meter</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,a,input{font-family:inherit}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #FBF0F3; font-family: 'Nunito', system-ui, sans-serif; color: #3A1F47">
+<div style="position: absolute; left: -70px; top: -90px; width: 260px; height: 260px; border-radius: 50%; background: #F6DDE5"></div>
+<div style="position: relative; display: flex; flex-direction: column; gap: 18px; padding: 16px 20px 0">
+
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px"><a href="L15Goals.dc.html" aria-label="Back" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; border: none; background: #FFFFFF; color: #5B2A6E; display: flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: 0 4px 14px rgba(91,42,110,0.08)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a><div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><span style="font-size: 13px; font-weight: 800; color: #6E4A7A">Lesson 1.6 · Do</span><span style="display: flex; gap: 4px"><span style="width: 34px; height: 6px; border-radius: 999px; background: #5B2A6E"></span><span style="width: 34px; height: 6px; border-radius: 999px; background: #FF8A70"></span><span style="width: 34px; height: 6px; border-radius: 999px; background: #E8D3DE"></span><span style="width: 34px; height: 6px; border-radius: 999px; background: #E8D3DE"></span></span></div><button aria-label="Listen" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; border: none; background: #FFE1D9; color: #A33A22; display: flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: 0 4px 14px rgba(91,42,110,0.08)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16 9a3 3 0 0 1 0 6"></path><path d="M18.5 6.5a7 7 0 0 1 0 11"></path></svg></button></div>
+<div style="display: flex; justify-content: space-between; align-items: center"><span style="font-size: 15px; font-weight: 900; letter-spacing: 0.06em; color: #A33A22">CONFIDENCE METER</span><span style="font-size: 15px; font-weight: 800; color: #6E4A7A">2 of 8</span></div>
+<div style="display: flex; flex-direction: column; gap: 14px; padding: 24px 20px; border-radius: 28px; background: #FFFFFF; box-shadow: 0 4px 14px rgba(91,42,110,0.08)">
+<span style="font-size: 15px; font-weight: 800; color: #6E4A7A">How true is this for you?</span>
+<p style="margin: 0; font-size: 27px; line-height: 34px; font-weight: 900; color: #5B2A6E">“I have skills I can use to earn money.”</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 14px; padding-top: 12px">
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center"><span style="display: flex; justify-content: center; opacity: 0.55;"><svg width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="Not yet"><circle cx="24" cy="24" r="22" fill="#E4D6EA"></circle><circle cx="17" cy="20" r="2.6" fill="#3A1F47"></circle><circle cx="31" cy="20" r="2.6" fill="#3A1F47"></circle><path d="M16 34 Q24 27 32 34" fill="none" stroke="#3A1F47" stroke-width="2.6" stroke-linecap="round"></path></svg></span><span style="display: flex; justify-content: center; opacity: 0.55;"><svg width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="A little"><circle cx="24" cy="24" r="22" fill="#F1D5E2"></circle><circle cx="17" cy="20" r="2.6" fill="#3A1F47"></circle><circle cx="31" cy="20" r="2.6" fill="#3A1F47"></circle><path d="M16 33 Q24 30 32 33" fill="none" stroke="#3A1F47" stroke-width="2.6" stroke-linecap="round"></path></svg></span><span style="display: flex; justify-content: center; opacity: 0.55;"><svg width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="Okay"><circle cx="24" cy="24" r="22" fill="#FFE1D9"></circle><circle cx="17" cy="20" r="2.6" fill="#3A1F47"></circle><circle cx="31" cy="20" r="2.6" fill="#3A1F47"></circle><path d="M17 31 L31 31" fill="none" stroke="#3A1F47" stroke-width="2.6" stroke-linecap="round"></path></svg></span><span style="display: flex; justify-content: center; transform: scale(1.25);"><svg width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="Good"><circle cx="24" cy="24" r="22" fill="#FFCBB0"></circle><circle cx="17" cy="20" r="2.6" fill="#3A1F47"></circle><circle cx="31" cy="20" r="2.6" fill="#3A1F47"></circle><path d="M16 29 Q24 35 32 29" fill="none" stroke="#3A1F47" stroke-width="2.6" stroke-linecap="round"></path></svg></span><span style="display: flex; justify-content: center; opacity: 0.55;"><svg width="48" height="48" viewBox="0 0 48 48" role="img" aria-label="Very good"><circle cx="24" cy="24" r="22" fill="#FFB38A"></circle><circle cx="17" cy="20" r="2.6" fill="#3A1F47"></circle><circle cx="31" cy="20" r="2.6" fill="#3A1F47"></circle><path d="M15 28 Q24 39 33 28" fill="none" stroke="#3A1F47" stroke-width="2.6" stroke-linecap="round"></path></svg></span></div>
+<div style="position: relative; height: 40px">
+<div style="position: absolute; left: 0; right: 0; top: 14px; height: 12px; border-radius: 999px; background: #EBD3E0"></div>
+<div style="position: absolute; left: 0; width: 75%; top: 14px; height: 12px; border-radius: 999px; background: #FF8A70"></div>
+<div aria-label="Slider, Good" style="position: absolute; left: 75%; top: 2px; margin-left: -18px; width: 36px; height: 36px; box-sizing: border-box; border-radius: 50%; background: #FFFFFF; border: 4px solid #5B2A6E; box-shadow: 0 4px 10px rgba(91,42,110,0.2)"></div>
+</div>
+<div style="display: flex; justify-content: space-between; font-size: 15px; font-weight: 900; color: #6E4A7A"><span>Not yet</span><span>Yes!</span></div>
+</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px 26px; background: #FBF0F3; display: flex; flex-direction: column; gap: 10px"><div style="display: flex; gap: 10px"><a href="L17Say.dc.html" style="flex: 1; height: 56px; padding: 0 24px; border-radius: 999px; background: #5B2A6E; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; font-size: 18px; font-weight: 900; box-shadow: 0 8px 18px rgba(91,42,110,0.25)">Next<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
