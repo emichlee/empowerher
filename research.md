@@ -198,6 +198,23 @@ Where the new Module 1 content comes from:
 
 Still to check with CSB: the safe-space and barrier wording, and what to say about which kinds of selling are safe and legal for refugees (a `TODO` in lesson 1.2).
 
+### A11. Module 2 detail (21 December 2026)
+
+Decisions with the user: "Practise here" in the app plus optional "Do it for real" with links to the real apps and official instructions; Facebook moved to lesson 2.4; an in-app poster maker, with an optional ChatGPT or Gemini prompt instead of Canva; WhatsApp Business taught with a warning about one number on one phone; screenshots added to 2.1; a short comments practice in 2.4.
+
+| New content | Source |
+|---|---|
+| Seller scams: fake payment screenshot, "I paid too much, send it back" | Malaysian news reports, e.g. [The Star, Dec 2025](https://www.thestar.com.my/news/nation/2025/12/23/personal-shopper-duped-by-fake-payment-screencaps), [The Vibes](https://www.thevibes.com/articles/news/112870/trader-loses-rm780-in-online-payment-receipt-scam-at-local-supermarket), [TheSmartLocal](https://thesmartlocal.com/malaysia/mudah-buyer-scammer/) |
+| Caller pretending to be police or bank | Police data: phone scams (including "Macau scams") were the largest category in 2025 ([Lowyat](https://www.lowyat.net/2025/375543/malaysians-lose-rm2-7-billion-from-online-scams-says-ccid/)) |
+| UNHCR money scam | [UNHCR Malaysia: all services are free](https://help.unhcr.org/malaysia/support/beware-of-scams/) |
+| 997 open 24 hours | [Government NSRC page](https://www.malaysia.gov.my/en/topics/nsrc-997-hotline); this settles the curriculum's earlier note on conflicting hours |
+| One number in one app | [WhatsApp help](https://faq.whatsapp.com/663543925287107/) |
+| Chat Lock | [WhatsApp help](https://whatsapp.com/faq/en/android/28000010), [WhatsApp blog](https://blog.whatsapp.com/introducing-secret-code-for-chat-lock?lang=en) |
+| Screenshots | [Android help](https://support.google.com/android/answer/9075928), [iPhone help](https://support.apple.com/102616) |
+| Safe photos (no children's faces, nothing that shows where you live, camera location off) | New, following the selling-safety rules in `CLAUDE.md` |
+
+Still to check with CSB: what learners should do about WhatsApp Business and their number; whether free AI images may be used for selling (a tech site says ChatGPT's free images are non-commercial only; not confirmed on OpenAI's site); the official Facebook Help link for making a page.
+
 ---
 
 ## Part B: What the EmpowerHER Futures Trainer's Manual says
