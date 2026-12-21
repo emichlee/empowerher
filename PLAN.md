@@ -18,7 +18,8 @@ Decisions from the user:
 - **Where:** this cloud session only prepares the hand-off. All building, installing and running happens in a **Claude Code session on the user's Mac**. That way the Expo server and QR code show in the panel beside the chat.
 - **Scope:** build **Module 1** (plus onboarding, badge and Home) now. Before building each of Modules 2–4, design its screens on a canvas for approval, then build it. That is a separate later cycle.
 - **Video and Listen:** placeholders only. They look right and respond to taps, but play nothing.
-- **Lesson 1.8:** hide the AI partner. Offer only "Pick a reply" and "Say it" (voice recording).
+- **Practice conversations (lesson 1.4):** hide the AI partner. Offer only "Pick a reply" and "Say it" (voice recording).
+- **4 lessons per module (21 December 2026):** `curriculum.md` was restructured from 8 short lessons per module to 4 lessons of 10 to 15 minutes, matching the manual's 4 sessions. Module 1 is now 1.1 Welcome and my strengths, 1.2 From strengths to ideas, 1.3 My dream and my goals, 1.4 Speak up. The 21 prototype screens were drawn for the old 8 lessons; they are reused as steps inside the new lessons (see Phase 4).
 
 ## Phase 0: hand-off (DONE in the cloud session)
 - `PLAN.md`: this file.
@@ -29,7 +30,7 @@ Decisions from the user:
 - `CLAUDE.md`: project, design, privacy and safety rules. Follow them in every phase.
 - `brand/`: logo SVGs.
 
-The Mac session starts at Phase 1. Read `curriculum.md` for lesson content (overlap examples, goal sentence starters, the 8 confidence statements, 1.8 scenarios). Read `design/` for the look.
+The Mac session starts at Phase 1. Read `curriculum.md` for lesson content: the step-by-step Module 1 lessons in section 3, plus the overlap examples, goal sentence starters, the 8 confidence statements, the practice scenarios and the phrasebank. Read `design/` for the look.
 
 ## Phase 1: Mac set-up (Mac session)
 - Check for `node` (version 20 or later), `npm` and `git`.
@@ -50,7 +51,7 @@ The Mac session starts at Phase 1. Read `curriculum.md` for lesson content (over
   - `expo-image-picker` (vision board photos)
   - `expo-file-system` (keep recordings and photos on the phone)
   - `expo-haptics`
-  - `react-native-reanimated` and `react-native-gesture-handler` (drag into the circle in 1.3, confetti)
+  - `react-native-reanimated` and `react-native-gesture-handler` (drag into the circle in 1.2, confetti)
 - **Check:** `npx tsc --noEmit` passes, and `npx expo start --web` shows a blank screen.
 
 ## Phase 2: foundation
@@ -76,7 +77,8 @@ These are the building blocks every screen uses. They come from `design/style-a.
   - `kit`
 - Saving with `src/store.ts`, a zustand store kept on the phone with AsyncStorage. It holds:
   - nickname and avatar
-  - per-lesson beat progress and answers (skills, ideas and favourite, vision board items, goals, the 8 meter answers, recording file paths, Feel scores)
+  - per-lesson beat and step progress and answers (safe-space promises, the 8 meter answers, skills, ideas with their idea checks and favourite, vision board items, goals, first-step plan, recording file paths, practice conversations, Feel scores)
+  - "This week" challenges and whether each is ticked off
   - badges
   - "last screen", so a half-finished lesson resumes where she left off
 - It saves on every change. Recordings and photos are copied into the app's own folder with expo-file-system, so they survive restarts.
@@ -90,41 +92,64 @@ These are the building blocks every screen uses. They come from `design/style-a.
 - **Check:** web screenshots match prototype screens 1–3. Reload the page and the nickname is kept.
 
 ## Phase 4: Module 1 lessons (prototype screens 5–19)
-- **Module 1 page:** 8 bubbles. Each lesson unlocks after the one before it, and progress shows on the page.
+`curriculum.md` section 3 is the source for every step, its order, its wording and its timing. Each lesson is 10 to 15 minutes, so most beats have several steps (use the `step` field in the store).
+
+- **Module 1 page:** 4 bubbles (the prototype shows 8; **will differ from the design**). Each lesson unlocks after the one before it, and progress shows on the page.
 - **Every lesson runs Watch → Do → Show → Feel.**
-  - Use the 1.1 pattern for every lesson's Watch, Feel and Lesson-done screens. That fills in the screens the prototype left out.
-  - Watch is a placeholder card with a "Watched" button.
-- **Lesson by lesson:**
-  - **1.1:** record a voice note. The phone asks for the microphone; she can play it back, delete it or keep it.
-  - **1.2:** skill picture cards, plus:
-    - "Add my own" (typing).
-    - "Ask someone" (a recording she can skip).
-  - **1.3:**
-    - Drag 2–3 cards into the circle and an idea card appears. The idea list comes from the curriculum's overlap examples.
-    - Tick what you already have.
-    - Name the idea.
-    - 3 ideas with a favourite heart.
-  - **1.4:** vision board with Picture, Words, Draw and Photo.
-    - Photo uses the camera or gallery.
-    - Words is a text box.
-    - Draw is a simplified version: colour stickers or shapes, not free drawing. **Will differ from the design.**
-    - Skip is allowed.
-  - **1.5:** sentence-starter blanks, mic or "Write my own". Saves to the goal card.
-  - **1.6:** all 8 statements, each with faces and a slider. Saves the "before" result.
-  - **1.7:** script plus a 30-second recording, listen back, keep or delete.
-  - **1.8:**
-    - 5 situations.
-    - Friendly, Unsure and Tough levels.
-    - "Pick a reply" as a scripted branching chat, with feedback and "Practise again".
-    - "Say it" records her answer.
-    - The AI partner is hidden.
+  - **Recap** (lessons 1.2 to 1.4) is the first step of the Watch beat: 1 or 2 taps that show what she made last time.
+  - Watch is a placeholder card with a "Watched" button. CSB will record the videos later; the curriculum lists what each should cover.
+  - Use the 1.1 pattern (prototype screens 6, 8 and 9) for every lesson's Watch, Feel and Lesson-done screens.
+- **Where the prototype screens go:**
+
+  | New lesson | Prototype screens reused | New screens (not in the prototype) |
+  |---|---|---|
+  | 1.1 Welcome and my strengths | 6 Watch, 15 Confidence meter, 10 Skills, 7 Voice note, 8 Feel, 9 Done | My safe space; "Strengths people see in me" cards on the skills screen |
+  | 1.2 From strengths to ideas | 11 Mix, 12 Pick idea | Recap; overlap example cards; idea check |
+  | 1.3 My dream and my goals | 13 Vision board, 14 Goals | Recap; first-step plan |
+  | 1.4 Speak up | 16 Say it out loud, 17 Choose, 18 Chat, 19 Feedback | Recap; example intro; body language; phrasebank |
+
+  Build the new screens from the existing components and the closest prototype screen, and list them under "Known differences".
+- **Lesson by lesson** (steps in curriculum order):
+  - **1.1 Welcome and my strengths:**
+    - Watch (placeholder).
+    - My safe space: the app's 4 promises, read aloud, then promise cards she can tap. Skippable.
+    - Confidence meter: all 8 statements, each with faces and a slider. Saves the "before" result. Any statement can be skipped.
+    - Skill picture cards, including the "Strengths people see in me" group, plus "Add my own" (typing or voice).
+    - Show: a 20-second voice note. The phone asks for the microphone; she can play it back, delete it or keep it. "Tap a card instead" if she prefers not to record.
+    - Feel. Adds the "Ask someone" This week challenge (a recording she can skip).
+  - **1.2 From strengths to ideas:**
+    - Recap: her skills map; tap the card she is most proud of.
+    - Watch (placeholder: Mariam's story).
+    - The 3 overlap examples as picture cards with Listen.
+    - Drag 2–3 cards into the circle and an idea card appears (idea list from the curriculum's overlap examples). Up to 3 ideas. Tick what you already have.
+    - Idea check: 3 questions per idea, answered yes, not sure or no. "Not sure" shows "Ask CSB". Never "wrong".
+    - Show: heart a favourite and name it.
+    - Feel.
+  - **1.3 My dream and my goals:**
+    - Recap: her favourite idea; keep it or choose another.
+    - Watch (placeholder).
+    - Vision board with Picture, Words, Draw and Photo. Photo uses the camera or gallery; Words is a text box; Draw is a simplified version (colour stickers or shapes, not free drawing; **will differ from the design**). Skip is allowed.
+    - Goals: sentence-starter blanks, mic or "Write my own". Saves to the goal card.
+    - First-step plan: "My first step is to ___", when (a day and a time-of-day picture), and "If something stops me" picture cards with a suggested answer she can keep or change. Skippable.
+    - Show: the goal card with the vision board and the plan.
+    - Feel. Adds the "Do your first step" This week challenge.
+  - **1.4 Speak up:**
+    - Recap: her goal card, read aloud.
+    - Watch (placeholder).
+    - Example intro: Mariam's line and the manual's sample lines, each with Listen.
+    - Body language: 5 picture tips. Optional front-camera mirror; nothing is recorded. If the camera library is not already in the app, show pictures only and note it.
+    - Phrasebank: each phrase with Listen and a "say it back" prompt. Nothing is recorded.
+    - Say it out loud: script plus a 30-second recording, listen back, keep or delete.
+    - Practice conversations: 5 situations; Friendly, Unsure and Tough levels; "Pick a reply" as a scripted branching chat, with the feedback card and "Practise again"; "Say it" records her answer. The AI partner is hidden. She must finish one conversation to complete the lesson; "Try another" stays open, and all 15 stay open when she reopens the lesson.
+    - Feel, then the Module 1 badge.
 - Every reflective step has Skip, following the trauma-informed rule.
-- **Check:** after each lesson, take web screenshots against the matching prototype screen. Leave halfway, reload, and confirm it resumes at the same step.
+- **Check:** after each lesson, take web screenshots against the matching prototype screens. Leave halfway, reload, and confirm it resumes at the same step.
 
 ## Phase 5: badge, Home and extras (prototype screens 20–21)
 - **Module 1 badge:** confetti, and the Business Kit chips added.
 - **Home after Module 1:**
   - "Start next" card.
+  - **This week** cards for the challenges she has unlocked, which she can tick off. They are optional and never lock a lesson. **New, not in the prototype.**
   - Module cards:
     - Module 1 shows "Done" and reopens.
     - Modules 2–4 show "Coming soon" until they are designed and built.
@@ -154,7 +179,9 @@ These are the building blocks every screen uses. They come from `design/style-a.
 ## Known differences to report
 - The video and Listen buttons do nothing yet.
 - The AI partner is hidden.
-- Drawing in 1.4 is simplified.
+- Drawing on the vision board (1.3) is simplified.
+- The Module 1 page has 4 bubbles, not the prototype's 8.
+- New lesson steps not in the prototype: My safe space, recap steps, overlap examples, idea check, first-step plan, example intro, body language, phrasebank, and the This week cards on Home.
 - My Kit and Settings are new screens, not in the prototype.
 - The Phone lock screen (prototype screen 4) is left out: no PIN anywhere.
 - Font rendering and shadows on iOS differ slightly from the browser prototype.
