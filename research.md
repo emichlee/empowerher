@@ -71,6 +71,8 @@ Each learner builds a kit, piece by piece, that she can use even if she never jo
 
 ### A6. The four modules (32 lessons)
 
+> **Superseded on 21 December 2026.** `curriculum.md` now has 4 lessons per module (16 in all). This table records the earlier 8-lessons-per-module version. See A10 for what changed.
+
 **Module 1: Orientation and Confidence ("hope and opportunity")**
 Goal: "I know my own skills and interests, I can see how they combine into something I could sell, and I know my first step."
 
@@ -175,6 +177,26 @@ Canva Design School (phone and poster videos), WhatsApp Business official guides
 | 1.4 vision board | Paper or a Canva template | Paper or built in the app (text boxes, photos) |
 | 1.5 and 6.5 | Favourite idea "from 1.4" (a slip) | Correctly "from 1.3" |
 | Safety rule references | "section 2a", "section 2b" | "the safety rules in `CLAUDE.md`" |
+
+### A10. Restructure to 4 lessons per module (21 December 2026)
+
+The 8 lessons per module took about a minute each in the app. With the user, `curriculum.md` was restructured into 4 lessons of 10 to 15 minutes per module, one for each session of the trainer's manual. Each lesson now has a recap, a placeholder video, 2 or 3 short tasks, Show and Feel, and some have a "This week" challenge.
+
+Where the new Module 1 content comes from:
+
+| New content | Source |
+|---|---|
+| Confidence meter moved into lesson 1.1 | Manual S1 (Confidence Line comes in the first session); it also makes the "before" score a true baseline |
+| My safe space promises | Adapted from the manual's S1 group agreement ("What makes you feel safe?": respect, no judgment, confidentiality). The wording is new. |
+| "Strengths people see in me" cards | Manual S2 strength mapping (patience, courage, faith); kindness, hard work and staying calm are new. The manual's personal timeline is left out, because the app must not ask about her past. |
+| Idea check questions | Manual S3 "Identify your idea" steps and curriculum Example F; the 3 questions are new wording |
+| First-step plan (when, and "if something stops me") | New. Based on the personal initiative training trial in Togo, where action-focused training raised women's profits by about 40% against about 5% for standard business training (World Bank, 2018). The barrier cards echo the manual's "Challenges and Barriers" statements, kept practical. |
+| Example intro and sample lines in 1.4 | Curriculum Example A and the manual's role play 1 sample dialogue |
+| Body language step | Manual S4 ("standing tall, eye contact") |
+| Practice conversations all stay in 1.4 | User decision; the other modules do not repeat them |
+| Module 3 order (pricing before saving) | Manual S9 to S12 |
+
+Still to check with CSB: the safe-space and barrier wording, and what to say about which kinds of selling are safe and legal for refugees (a `TODO` in lesson 1.2).
 
 ---
 

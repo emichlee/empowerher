@@ -8,8 +8,13 @@ import { removeAllMedia } from '@/files';
 // Everything she makes is saved on the phone (AsyncStorage) after every change.
 // Never store real names, ID numbers, addresses, phone numbers, bank details or her story.
 
-export const LESSONS = ['1.1', '1.2', '1.3', '1.4', '1.5', '1.6', '1.7', '1.8'] as const;
+// Module 1 has 4 lessons of 10 to 15 minutes (curriculum.md section 3).
+export const LESSONS = ['1.1', '1.2', '1.3', '1.4'] as const;
 export type LessonId = (typeof LESSONS)[number];
+
+/** "This week" challenges: optional, done over several days, never lock a lesson. */
+export const CHALLENGES = { askSomeone: '1.1', firstStep: '1.3' } as const satisfies Record<string, LessonId>;
+export type ChallengeId = keyof typeof CHALLENGES;
 
 export type AvatarId = 'flower' | 'star' | 'moon' | 'leaf' | 'sun' | 'heart';
 
@@ -22,7 +27,21 @@ export type LessonProgress = {
   feel?: FaceLevel;
 };
 
-export type Idea = { id: string; name: string; mix: string[]; have: string[] };
+export type IdeaAnswer = 'yes' | 'notSure' | 'no';
+
+/** check: answers to the 3 idea-check questions in lesson 1.2 (null = not answered). */
+export type Idea = { id: string; name: string; mix: string[]; have: string[]; check: (IdeaAnswer | null)[] };
+
+export type FirstStepPlan = {
+  step?: string;
+  day?: string;
+  /** morning, afternoon, evening or nap time. */
+  time?: string;
+  /** Barrier card id, and what she will do then. */
+  barrier?: string;
+  ifThen?: string;
+};
+
 
 export type VisionItem = {
   id: string;
@@ -35,38 +54,56 @@ export type VisionItem = {
 };
 
 export type Answers = {
-  /** 1.1 voice note. */
-  introRecording?: string;
-  /** 1.2 picked skill ids and her own typed skills. */
+  // Lesson 1.1 Welcome and my strengths
+  /** Safe-space promise card ids she tapped. */
+  promises: string[];
+  /** Confidence meter "before" (8 answers, null = not answered). */
+  meterBefore: (FaceLevel | null)[];
+  /** Picked skill and strength card ids, and her own added skills. */
   skills: string[];
   ownSkills: string[];
+  /** Show: voice note, or the one card she tapped instead of recording. */
+  introRecording?: string;
+  introCard?: string;
+  /** This week: "What am I good at?" answer from someone she asked. */
   askRecording?: string;
-  /** 1.3 ideas and favourite. */
+
+  // Lesson 1.2 From strengths to ideas
+  /** Recap: the skill card she is most proud of. */
+  proudSkill?: string;
   ideas: Idea[];
   favouriteIdea?: string;
-  /** 1.4 vision board. */
+
+  // Lesson 1.3 My dream and my goals
   vision: VisionItem[];
-  /** 1.5 goal blanks (keyed by blank id), her own words, and spoken versions. */
+  /** Goal blanks (keyed by blank id), her own words, and spoken versions. */
   goals: Record<string, string>;
   goalsOwnWords?: string;
   goalRecordings: Record<string, string>;
-  /** 1.6 confidence meter "before" (8 answers, null = not answered). */
-  meterBefore: (FaceLevel | null)[];
-  /** 1.7 pitch recording. */
+  firstStep: FirstStepPlan;
+
+  // Lesson 1.4 Speak up
+  /** "Say it out loud" recording. */
   pitchRecording?: string;
-  /** 1.8 practice. */
+  /** Practice conversations (5 situations x 3 levels). */
   practice: { situation: number; level: number; mode: 'pick' | 'say'; recording?: string; at: number }[];
+
+  /** This week challenges ticked off. */
+  thisWeek: Partial<Record<ChallengeId, boolean>>;
 };
 
 const emptyAnswers = (): Answers => ({
+  promises: [],
   skills: [],
   ownSkills: [],
   ideas: [],
   vision: [],
   goals: {},
   goalRecordings: {},
+  firstStep: {},
   meterBefore: Array(8).fill(null),
   practice: [],
+  thisWeek: {},
 });
 
 const emptyLessons = (): Record<LessonId, LessonProgress> =>
@@ -152,7 +189,10 @@ export const useStore = create<State>()(
         return {
           ...current,
           ...p,
-          lessons: { ...emptyLessons(), ...p.lessons },
+          // Keep only current lesson ids (the old 8-lesson ids are dropped).
+          lessons: Object.fromEntries(
+            LESSONS.map((id) => [id, p.lessons?.[id] ?? emptyLessons()[id]]),
+          ) as Record<LessonId, LessonProgress>,
           answers: { ...emptyAnswers(), ...p.answers },
         };
       },
