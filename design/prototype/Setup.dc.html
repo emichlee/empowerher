@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Set-up: your name</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+button,a,input{font-family:inherit}
+</style>
+</helmet>
+<div style="position: relative; width: 390px; height: 844px; overflow: hidden; background: #FBF0F3; font-family: 'Nunito', system-ui, sans-serif; color: #3A1F47">
+<div style="position: absolute; left: -70px; top: -90px; width: 260px; height: 260px; border-radius: 50%; background: #F6DDE5"></div>
+<div style="position: relative; display: flex; flex-direction: column; gap: 18px; padding: 16px 20px 0">
+
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 10px"><a href="Welcome.dc.html" aria-label="Back" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; border: none; background: #FFFFFF; color: #5B2A6E; display: flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: 0 4px 14px rgba(91,42,110,0.08)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a><div style="display: flex; flex-direction: column; align-items: center; gap: 6px"><span style="font-size: 13px; font-weight: 800; color: #6E4A7A">Getting started</span><span style="display: flex; gap: 4px"><span style="width: 48px; height: 6px; border-radius: 999px; background: #5B2A6E"></span><span style="width: 48px; height: 6px; border-radius: 999px; background: #E8D3DE"></span></span></div><button aria-label="Listen" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 50%; border: none; background: #FFE1D9; color: #A33A22; display: flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: 0 4px 14px rgba(91,42,110,0.08)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"></path><path d="M16 9a3 3 0 0 1 0 6"></path><path d="M18.5 6.5a7 7 0 0 1 0 11"></path></svg></button></div>
+<div style="display: flex; flex-direction: column; gap: 6px"><h1 style="margin: 0; font-size: 26px; line-height: 32px; font-weight: 900; color: #5B2A6E">What should we call you?</h1><p style="margin: 0; font-size: 16px; line-height: 23px; font-weight: 700; color: #6E4A7A">A nickname is fine. You don't need your real name.</p></div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="nick" style="font-size: 15px; font-weight: 800; color: #3A1F47">Your nickname</label>
+<div style="display: flex; gap: 10px">
+<input id="nick" value="Mariam" style="flex: 1; min-width: 0; height: 56px; box-sizing: border-box; padding: 0 18px; border-radius: 18px; border: 2px solid #E3CDE9; background: #FFFFFF; font-size: 20px; font-weight: 800; color: #3A1F47">
+<button aria-label="Say it instead" style="width: 56px; height: 56px; flex-shrink: 0; border-radius: 50%; border: none; background: #FFE1D9; color: #A33A22; display: flex; align-items: center; justify-content: center; text-decoration: none; box-shadow: 0 4px 14px rgba(91,42,110,0.08)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3"></path></svg></button>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 15px; font-weight: 800; color: #3A1F47">Pick a picture</span>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px"><button aria-label="flower picture" style="height: 96px; border-radius: 24px; border: none; background: #FFE1D9; color: #A33A22; display: flex; align-items: center; justify-content: center; outline: 3px solid #5B2A6E; outline-offset: 2px; box-shadow: 0 4px 14px rgba(91,42,110,0.08)"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="2.5"></circle><circle cx="12" cy="6" r="3"></circle><circle cx="12" cy="18" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="12" r="3"></circle></svg></button><button aria-label="star picture" style="height: 96px; border-radius: 24px; border: none; background: #FDE7C8; color: #9A5200; display: flex; align-items: center; justify-content: center;  box-shadow: 0 4px 14px rgba(91,42,110,0.08)"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"></path></svg></button><button aria-label="moon picture" style="height: 96px; border-radius: 24px; border: none; background: #E7DDF4; color: #5B2A6E; display: flex; align-items: center; justify-content: center;  box-shadow: 0 4px 14px rgba(91,42,110,0.08)"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14A8 8 0 1 1 10 4a6 6 0 0 0 10 10z"></path></svg></button><button aria-label="leaf picture" style="height: 96px; border-radius: 24px; border: none; background: #DDF0E5; color: #2F7A55; display: flex; align-items: center; justify-content: center;  box-shadow: 0 4px 14px rgba(91,42,110,0.08)"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19c0-8 6-14 15-14 0 9-6 15-14 15"></path><path d="M5 19l8-8"></path></svg></button><button aria-label="sun picture" style="height: 96px; border-radius: 24px; border: none; background: #FFF1C2; color: #8A6100; display: flex; align-items: center; justify-content: center;  box-shadow: 0 4px 14px rgba(91,42,110,0.08)"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"></path></svg></button><button aria-label="heart picture" style="height: 96px; border-radius: 24px; border: none; background: #F6DDE5; color: #9C2F55; display: flex; align-items: center; justify-content: center;  box-shadow: 0 4px 14px rgba(91,42,110,0.08)"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10z"></path></svg></button></div>
+</div>
+<div style="display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 14px; font-weight: 800; color: #6E4A7A"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>No photo of you is needed.</div>
+</div>
+<div style="position: absolute; left: 0; right: 0; bottom: 0; padding: 12px 20px 26px; background: #FBF0F3; display: flex; flex-direction: column; gap: 10px"><div style="display: flex; gap: 10px"><a href="Privacy.dc.html" style="flex: 1; height: 56px; padding: 0 24px; border-radius: 999px; background: #5B2A6E; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; font-size: 18px; font-weight: 900; box-shadow: 0 8px 18px rgba(91,42,110,0.25)">Next<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"></path></svg></a></div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
