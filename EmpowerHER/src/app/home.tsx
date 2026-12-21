@@ -1,5 +1,204 @@
-import { Stub } from '@/components/Stub';
+import { Href, router } from 'expo-router';
+import { Pressable, Text, View } from 'react-native';
 
-export default function Screen() {
-  return <Stub name="Home" links={[['Module 1', '/module/1'], ['Building blocks', '/dev']]} />;
+import { BottomNav, DevReset, Icon, IconName, ListenButton, LogoMark, RoundButton, Screen, SoonBubble, tap, useSoon } from '@/components';
+import { lessonUrl } from '@/lessons/engine';
+import { challengeFor, ThisWeekCard } from '@/lessons/thisWeek';
+import { s } from '@/strings';
+import { ChallengeId, doneCount, LESSONS, LessonId, useStore } from '@/store';
+import { colors, fonts, shadow, Tint, tints } from '@/theme';
+
+// Prototype Home (screen 21) and new screen N12 ("This week" cards).
+// Modules 2 to 4 are not built yet, so they say "Coming soon".
+
+const MODULE_ICONS: { icon: IconName; tint: Tint }[] = [
+  { icon: 'star', tint: 'amber' },
+  { icon: 'phone', tint: 'coral' },
+  { icon: 'coins', tint: 'mint' },
+  { icon: 'shop', tint: 'lilac' },
+];
+
+export default function Home() {
+  const nickname = useStore((st) => st.nickname);
+  const lessons = useStore((st) => st.lessons);
+  const lastScreen = useStore((st) => st.lastScreen);
+
+  const done = doneCount(lessons);
+  const allDone = done === LESSONS.length;
+  const current = LESSONS.find((id) => !lessons[id].done);
+  const started = done > 0 || LESSONS.some((id) => lessons[id].beat > 0 || lessons[id].step > 0) || !!lastScreen;
+  const challenges = LESSONS.filter((id) => lessons[id].done)
+    .map(challengeFor)
+    .filter((c): c is ChallengeId => !!c);
+
+  return (
+    <Screen bottom={<BottomNav active="home" />}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', zIndex: 10 }}>
+        <View accessibilityLabel={s.common.logo} style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <LogoMark height={34} />
+          <Text style={{ fontFamily: fonts[900], fontSize: 20, color: colors.plum }}>
+            Empower<Text style={{ color: colors.coral }}>HER</Text>
+          </Text>
+        </View>
+        <RoundButton icon="gear" label={s.home.settings} onPress={() => router.push('/settings')} />
+      </View>
+
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, zIndex: 9 }}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text accessibilityRole="header" style={{ fontFamily: fonts[900], fontSize: 30, lineHeight: 36, color: colors.plum }}>
+            {s.home.hi(nickname)}
+          </Text>
+          <Text style={{ fontFamily: fonts[700], fontSize: 16, lineHeight: 22, color: colors.muted }}>
+            {allDone ? s.home.subDone : started ? s.home.subGoing : s.home.subStart}
+          </Text>
+        </View>
+        <ListenButton variant="pill" />
+      </View>
+
+      <StartNext current={current} resume={current && lastScreen?.startsWith(`/lesson/${current}/`) ? lastScreen : undefined} />
+
+      {challenges.length > 0 && (
+        <View style={{ gap: 10 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+            <Text accessibilityRole="header" style={sectionTitle}>
+              {s.thisWeek.title}
+            </Text>
+            <Text style={{ fontFamily: fonts[800], fontSize: 13, color: colors.muted }}>{s.thisWeek.optional}</Text>
+          </View>
+          {challenges.map((c) => (
+            <ThisWeekCard key={c} challenge={c} />
+          ))}
+        </View>
+      )}
+
+      <View style={{ gap: 10 }}>
+        <Text accessibilityRole="header" style={sectionTitle}>
+          {s.home.myModules}
+        </Text>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
+          {s.modules.map((name, i) => (
+            <ModuleCard
+              key={name}
+              n={i + 1}
+              name={name}
+              status={i > 0 ? 'soon' : allDone ? 'done' : started ? 'going' : 'start'}
+              lessonN={Math.min(done + 1, LESSONS.length)}
+            />
+          ))}
+        </View>
+      </View>
+
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: 4 }}>
+        <QuickLink icon="bag" label={s.home.quick.kit} href="/kit" />
+        <QuickLink icon="book" label={s.home.quick.library} href={'/soon/library' as Href} />
+        <QuickLink icon="bulb" label={s.home.quick.examples} href={'/soon/examples' as Href} />
+        <QuickLink icon="heart" label={s.home.quick.about} href={'/soon/about' as Href} />
+      </View>
+      {/* TEMPORARY, development only: clear saved data. */}
+      <DevReset />
+    </Screen>
+  );
+}
+
+const sectionTitle = { fontFamily: fonts[900], fontSize: 19, color: colors.plum } as const;
+
+/** The plum "Start next" card: the lesson she is on, or Module 2 (coming soon) once Module 1 is done. */
+function StartNext({ current, resume }: { current?: LessonId; resume?: string }) {
+  const [hint, showHint] = useSoon();
+  const soon = !current;
+  const eyebrow = resume ? s.home.goOn : s.home.startNext;
+  const title = current ? s.lesson.names[current] : s.home.nextModuleLesson;
+  const sub = current
+    ? s.home.lessonOf(s.modules[0], LESSONS.indexOf(current) + 1, LESSONS.length)
+    : `${s.modules[1]} · ${s.home.comingSoon}`;
+
+  return (
+    <View style={{ zIndex: hint ? 8 : 0 }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${eyebrow}. ${title}. ${sub}`}
+        aria-disabled={soon}
+        onPress={() => {
+          if (soon) return showHint();
+          tap();
+          router.push((resume ?? lessonUrl(current, 'watch')) as Href);
+        }}
+        style={({ pressed }) => [
+          { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 20, borderRadius: 28, backgroundColor: colors.plum, overflow: 'hidden', opacity: pressed ? 0.92 : 1 },
+          shadow.hero,
+        ]}>
+        <View pointerEvents="none" style={{ position: 'absolute', right: -40, top: -50, width: 150, height: 150, borderRadius: 75, backgroundColor: colors.plumSoft }} />
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text style={{ fontFamily: fonts[900], fontSize: 13, letterSpacing: 0.8, color: '#FFC9BC' }}>{eyebrow.toUpperCase()}</Text>
+          <Text style={{ fontFamily: fonts[900], fontSize: 21, lineHeight: 26, color: colors.white }}>{title}</Text>
+          <Text style={{ fontFamily: fonts[700], fontSize: 14, lineHeight: 19, color: '#EBD9F0' }}>{sub}</Text>
+        </View>
+        <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name={soon ? 'lock' : 'play'} size={soon ? 24 : 28} color={soon ? colors.muted : colors.coral} />
+        </View>
+      </Pressable>
+      {hint && <SoonBubble text={s.home.moduleSoon} style={{ top: 112, alignSelf: 'center' }} />}
+    </View>
+  );
+}
+
+function ModuleCard({ n, name, status, lessonN }: { n: number; name: string; status: 'done' | 'going' | 'start' | 'soon'; lessonN: number }) {
+  const [hint, showHint] = useSoon();
+  const { icon, tint } = MODULE_ICONS[n - 1];
+  const soon = status === 'soon';
+  const [bg, fg] = soon ? [colors.chipDim, colors.muted] : tints[tint];
+  const statusText =
+    status === 'done' ? s.home.status.done : status === 'going' ? s.home.inProgress(lessonN, LESSONS.length) : status === 'start' ? s.home.status.start : s.home.status.soon;
+  const label = `${s.home.moduleN(n)}. ${name}. ${statusText}`;
+
+  return (
+    <View style={{ width: '47%', flexGrow: 1, zIndex: hint ? 8 : 0 }}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        aria-disabled={soon}
+        onPress={() => {
+          if (soon) return showHint();
+          tap();
+          router.push('/module/1');
+        }}
+        style={({ pressed }) => [
+          { minHeight: 132, padding: 14, borderRadius: 24, backgroundColor: colors.white, gap: 8, opacity: pressed ? 0.9 : 1 },
+          shadow.card,
+        ]}>
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start' }}>
+          <View style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name={icon} size={22} color={fg} />
+          </View>
+          {status === 'done' && (
+            <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: colors.successFill, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="check" size={15} strokeWidth={3} color={colors.white} />
+            </View>
+          )}
+          {soon && <Icon name="lock" size={18} color={colors.muted} />}
+        </View>
+        <Text style={{ fontFamily: fonts[900], fontSize: 16, lineHeight: 20, color: soon ? colors.muted : colors.ink }}>{name}</Text>
+        <Text style={{ fontFamily: fonts[800], fontSize: 13, color: status === 'done' ? colors.success : status === 'soon' ? colors.muted : colors.coralText }}>{statusText}</Text>
+      </Pressable>
+      {hint && <SoonBubble text={s.home.moduleSoon} style={{ top: 118, alignSelf: 'center', width: 160 }} />}
+    </View>
+  );
+}
+
+function QuickLink({ icon, label, href }: { icon: IconName; label: string; href: Href }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      onPress={() => {
+        tap();
+        router.push(href);
+      }}
+      style={({ pressed }) => ({ width: 78, alignItems: 'center', gap: 6, opacity: pressed ? 0.85 : 1 })}>
+      <View style={[{ width: 52, height: 52, borderRadius: 26, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' }, shadow.card]}>
+        <Icon name={icon} size={24} color={colors.plum} />
+      </View>
+      <Text style={{ fontFamily: fonts[800], fontSize: 13, color: colors.ink, textAlign: 'center' }}>{label}</Text>
+    </Pressable>
+  );
 }

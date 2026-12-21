@@ -11,3 +11,6 @@ export * from './Soon';
 export * from './Sheet';
 export * from './Voice';
 export * from './FaceSlider';
+export * from './BottomNav';
+export * from './Confetti';
+export * from './DevReset';

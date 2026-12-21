@@ -264,3 +264,36 @@ export function VoiceSheet({
     </Sheet>
   );
 }
+
+/** Play a kept recording (My Kit). Read-only: no record or delete. */
+export function PlayBar({ uri, label }: { uri: string; label?: string }) {
+  const player = useAudioPlayer({ uri });
+  const st = useAudioPlayerStatus(player);
+  const dur = st.duration || 0;
+  const bars = PATTERN.slice(0, 18).map((h) => Math.round(h * 0.7));
+  const split = dur > 0 ? Math.round((st.currentTime / dur) * bars.length) : 0;
+  const toggle = () => {
+    tap();
+    if (st.playing) return player.pause();
+    if (dur > 0 && st.currentTime >= dur - 0.1) player.seekTo(0);
+    player.play();
+  };
+  return (
+    <View
+      style={[
+        { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8, paddingLeft: 8, paddingRight: 14, borderRadius: 999, backgroundColor: colors.bg },
+      ]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`${st.playing ? s.record.pause : s.record.play}${label ? `. ${label}` : ''}`}
+        onPress={toggle}
+        style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: colors.plum, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={st.playing ? 'pause' : 'play'} size={20} color={colors.white} strokeWidth={st.playing ? 3 : 2.2} />
+      </Pressable>
+      <View style={{ flex: 1, overflow: 'hidden' }}>
+        <Wave heights={bars} split={split} on={colors.plum} off="#D9C3E0" width={4} gap={3} />
+      </View>
+      <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.muted }}>{fmt(st.playing ? st.currentTime : dur)}</Text>
+    </View>
+  );
+}

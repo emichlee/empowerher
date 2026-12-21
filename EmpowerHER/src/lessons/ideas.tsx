@@ -2,6 +2,8 @@ import { ComponentRef, useEffect, useRef, useState } from 'react';
 import { Animated, PanResponder, Platform, Pressable, Text, View } from 'react-native';
 
 import {
+  Confetti,
+  ConfettiPiece,
   BottomBar,
   Chip,
   Eyebrow,
@@ -27,7 +29,6 @@ import { s } from '@/strings';
 import { Idea, IdeaAnswer, useStore } from '@/store';
 import { colors, fonts, shadow, tints } from '@/theme';
 
-import { Confetti } from './common';
 import { label, LessonCtx } from './engine';
 import { SKILLS, skillInfo } from './skills';
 
@@ -406,7 +407,7 @@ export function MixScreen({ id, beat, next, back }: LessonCtx) {
   );
 }
 
-const SMALL_CONFETTI: Parameters<typeof Confetti>[0]['pieces'] = [
+const SMALL_CONFETTI: ConfettiPiece[] = [
   [40, 110, colors.accent, 20, 'r'],
   [330, 90, colors.gold, -15, 'c'],
   [300, 200, colors.successFill, 10, 'r'],
