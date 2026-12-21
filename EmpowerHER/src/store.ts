@@ -45,11 +45,15 @@ export type FirstStepPlan = {
 
 export type VisionItem = {
   id: string;
-  kind: 'picture' | 'words' | 'sticker' | 'photo';
-  /** Icon name, text, sticker id or photo URI. */
+  kind: 'picture' | 'words' | 'sticker' | 'photo' | 'drawing';
+  /** Icon name, text, sticker id, photo URI, or a drawing (JSON, see lessons/vision.tsx). */
   value: string;
+  /** Old 3 x 3 slot (column, row), used when cx/cy are missing. */
   x: number;
   y: number;
+  /** Where she dragged it: centre, as a share of the board's width and height (0 to 1). */
+  cx?: number;
+  cy?: number;
   rot: number;
 };
 

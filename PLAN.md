@@ -128,7 +128,7 @@ These are the building blocks every screen uses. They come from `design/style-a.
   - **1.3 My dream and my goals:**
     - Recap: her favourite idea; keep it or choose another.
     - Watch (placeholder).
-    - Vision board with Picture, Words, Draw and Photo. Photo uses the camera or gallery; Words is a text box; Draw is a simplified version (colour stickers or shapes, not free drawing; **will differ from the design**). Skip is allowed.
+    - Vision board with Picture, Words, Draw and Photo. Photo uses the camera or gallery; Words is a text box; Draw is a finger drawing pad. Everything on the board can be dragged. Skip is allowed.
     - Goals: sentence-starter blanks, mic or "Write my own". Saves to the goal card.
     - First-step plan: "My first step is to ___", when (a day and a time-of-day picture), and "If something stops me" picture cards with a suggested answer she can keep or change. Skippable.
     - Show: the goal card with the vision board and the plan.
@@ -179,7 +179,8 @@ These are the building blocks every screen uses. They come from `design/style-a.
 ## Known differences to report
 - The video and Listen buttons do nothing yet.
 - The AI partner is hidden.
-- Drawing on the vision board (1.3) is simplified.
+- Vision board (1.3): Draw opens a finger drawing pad (6 colours, 3 pen sizes, undo, clear), and everything on the board can be dragged anywhere. The prototype's colour shape stickers are gone; shapes already on a board still show.
+- Mixing ideas (1.2): one idea per round with an "Idea N saved!" screen in between. She is asked for 3 ideas and can make as many as she likes; she can also stop earlier.
 - The Module 1 page has 4 bubbles, not the prototype's 8.
 - New lesson steps not in the prototype: My safe space, recap steps, overlap examples, idea check, first-step plan, example intro, body language, phrasebank, and the This week cards on Home.
 - My Kit and Settings are new screens, not in the prototype.

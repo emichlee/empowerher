@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import { createContext, ReactNode, useContext, useState } from 'react';
 import { ScrollView, StyleProp, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -46,8 +46,13 @@ type ScreenProps = {
 };
 
 // Every screen: bg colour, decoration, safe-area top, padded column with 18px gaps, optional pinned bottom.
+/** Lets a drag (cards in 1.2, board items in 1.3) stop the screen scrolling while a finger is down. */
+const ScrollLock = createContext<(locked: boolean) => void>(() => {});
+export const useScrollLock = () => useContext(ScrollLock);
+
 export function Screen({ children, bottom, background = <Blobs />, scroll = true, contentStyle }: ScreenProps) {
   const insets = useSafeAreaInsets();
+  const [locked, setLocked] = useState(false);
   const content = [
     { paddingTop: insets.top + space.screenTop, paddingHorizontal: space.screenX, paddingBottom: 24, gap: space.gap },
     contentStyle,
@@ -56,9 +61,11 @@ export function Screen({ children, bottom, background = <Blobs />, scroll = true
     <View style={{ flex: 1, backgroundColor: colors.bg }}>
       {background}
       {scroll ? (
-        <ScrollView style={{ flex: 1 }} contentContainerStyle={content} keyboardShouldPersistTaps="handled">
-          {children}
-        </ScrollView>
+        <ScrollLock.Provider value={setLocked}>
+          <ScrollView style={{ flex: 1 }} contentContainerStyle={content} keyboardShouldPersistTaps="handled" scrollEnabled={!locked}>
+            {children}
+          </ScrollView>
+        </ScrollLock.Provider>
       ) : (
         <View style={[{ flex: 1 }, content]}>{children}</View>
       )}

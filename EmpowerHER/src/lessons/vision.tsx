@@ -1,28 +1,18 @@
 import { Image } from 'expo-image';
 import * as ImagePicker from 'expo-image-picker';
-import { useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { Animated, PanResponder, Platform, Pressable, Text, View } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
-import {
-  BottomBar,
-  Field,
-  Icon,
-  IconName,
-  PrimaryButton,
-  Screen,
-  SecondaryButton,
-  Sheet,
-  tap,
-  Title,
-  TopBar,
-} from '@/components';
+import { BottomBar, Field, Icon, IconName, PrimaryButton, Screen, SecondaryButton, Sheet, tap, Title, TopBar, useScrollLock } from '@/components';
 import { keepMedia, removeMedia } from '@/files';
 import { s } from '@/strings';
 import { useStore, VisionItem } from '@/store';
 import { colors, fonts, shadow, Tint, tints } from '@/theme';
 
 import { label, LessonCtx } from './engine';
+
+// 1.3 vision board: pictures, words, finger drawings and photos she can drag anywhere on the board.
 
 // Ready-made pictures (icon + tint).
 const PICTURES: { icon: IconName; tint: Tint }[] = [
@@ -40,8 +30,8 @@ const PICTURES: { icon: IconName; tint: Tint }[] = [
   { icon: 'star', tint: 'yellow' },
 ];
 
-// "Draw" is simplified to colour shapes (stickers), not free drawing.
-const STICKERS = ['circle-coral', 'circle-plum', 'star-gold', 'heart-pink', 'sun-gold', 'leaf-green', 'square-lilac', 'flower-coral'] as const;
+// Colour shapes from the first version of the board. New boards use finger drawing instead;
+// shapes already on a board still show.
 const STICKER_COLOURS: Record<string, string> = {
   coral: colors.accent,
   plum: colors.plum,
@@ -81,91 +71,392 @@ function Sticker({ id, size }: { id: string; size: number }) {
   );
 }
 
-const TILE = 96;
-const SLOTS = 9; // 3 × 3 board
+// ---- Drawings -------------------------------------------------------------------------------
 
-function slotFor(i: number) {
-  const col = i % 3;
-  const row = Math.floor(i / 3);
-  return { x: col, y: row, rot: [-4, 3, -2, 2, -3, 4, -1, 3, -4][i] };
+type Stroke = { d: string; c: string; w: number };
+/** A drawing as saved in VisionItem.value. */
+type Drawing = { w: number; h: number; strokes: Stroke[] };
+
+const PEN_COLOURS: { id: string; c: string }[] = [
+  { id: 'plum', c: colors.plum },
+  { id: 'coral', c: colors.coral },
+  { id: 'gold', c: '#F2A900' },
+  { id: 'green', c: colors.successFill },
+  { id: 'blue', c: '#3D7BD9' },
+  { id: 'ink', c: colors.ink },
+];
+const PEN_SIZES = [4, 9, 16];
+
+function parseDrawing(value: string): Drawing | null {
+  try {
+    const d = JSON.parse(value) as Drawing;
+    return d && Array.isArray(d.strokes) ? d : null;
+  } catch {
+    return null;
+  }
 }
 
-function BoardItem({
-  item,
-  selected,
-  onPress,
-  onRemove,
-  tile = TILE,
-}: {
-  item: VisionItem;
-  selected: boolean;
-  onPress?: () => void;
-  onRemove?: () => void;
-  tile?: number;
-}) {
-  const small = tile < TILE;
-  const base = [
-    { width: '100%' as const, height: tile, borderRadius: 18, alignItems: 'center' as const, justifyContent: 'center' as const, overflow: 'hidden' as const },
-    shadow.tile,
-  ];
-  let body;
+function DrawingView({ drawing, width, height }: { drawing: Drawing; width: number; height: number }) {
+  return (
+    <Svg width={width} height={height} viewBox={`0 0 ${drawing.w} ${drawing.h}`} pointerEvents="none">
+      {drawing.strokes.map((st, i) => (
+        <Path key={i} d={st.d} stroke={st.c} strokeWidth={st.w} strokeLinecap="round" strokeLinejoin="round" fill="none" />
+      ))}
+    </Svg>
+  );
+}
+
+const round1 = (n: number) => Math.round(n * 10) / 10;
+
+// Finger drawing pad: a few colours, three pen sizes, undo and clear.
+function DrawPad({ onAdd, onClose }: { onAdd: (d: Drawing) => void; onClose: () => void }) {
+  const [strokes, setStrokes] = useState<Stroke[]>([]);
+  const [current, setCurrent] = useState<Stroke | null>(null);
+  const [colour, setColour] = useState(PEN_COLOURS[0].c);
+  const [pen, setPen] = useState(PEN_SIZES[1]);
+  const [size, setSize] = useState({ w: 300, h: 300 });
+  // The handler below is created once, so it reads the latest pen from a ref.
+  const penRef = useRef({ colour, pen });
+  useEffect(() => {
+    penRef.current = { colour, pen };
+  });
+  const path = useRef('');
+
+  // Created once; its handlers only read refs when touched, never during render.
+  // eslint-disable-next-line react-hooks/refs
+  const [pan] = useState(() =>
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: () => true,
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderGrant: (e) => {
+        const { locationX: x, locationY: y } = e.nativeEvent;
+        // A dot, so a single tap leaves a mark.
+        path.current = `M${round1(x)} ${round1(y)}l0.1 0`;
+        setCurrent({ d: path.current, c: penRef.current.colour, w: penRef.current.pen });
+      },
+      onPanResponderMove: (e) => {
+        const { locationX: x, locationY: y } = e.nativeEvent;
+        path.current += `L${round1(x)} ${round1(y)}`;
+        setCurrent({ d: path.current, c: penRef.current.colour, w: penRef.current.pen });
+      },
+      onPanResponderRelease: () => {
+        const done = { d: path.current, c: penRef.current.colour, w: penRef.current.pen };
+        setStrokes((all) => [...all, done]);
+        setCurrent(null);
+      },
+      onPanResponderTerminate: () => setCurrent(null),
+    }),
+  );
+
+  const all = current ? [...strokes, current] : strokes;
+
+  return (
+    <Sheet visible onClose={onClose} title={s.vision.drawTitle} scroll={false}>
+      <View
+        {...pan.panHandlers}
+        onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
+        accessibilityLabel={s.vision.drawHint}
+        style={[
+          { height: 300, borderRadius: 22, backgroundColor: colors.white, overflow: 'hidden', ...(Platform.OS === 'web' && { cursor: 'crosshair', touchAction: 'none' }) },
+          shadow.card,
+        ]}>
+        {all.length === 0 && (
+          <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+            <Icon name="pencil" size={32} color={colors.dashed} />
+            <Text style={{ fontFamily: fonts[800], fontSize: 15, color: colors.muted }}>{s.vision.drawHint}</Text>
+          </View>
+        )}
+        <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0 }}>
+          <DrawingView drawing={{ w: size.w, h: size.h, strokes: all }} width={size.w} height={size.h} />
+        </View>
+      </View>
+
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+        {PEN_COLOURS.map((p) => {
+          const on = p.c === colour;
+          return (
+            <Pressable
+              key={p.id}
+              accessibilityRole="radio"
+              aria-selected={on}
+              accessibilityLabel={s.vision.colours[p.id]}
+              onPress={() => {
+                tap();
+                setColour(p.c);
+              }}
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 22,
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderWidth: 3,
+                borderColor: on ? colors.plum : 'transparent',
+              }}>
+              <View style={{ width: 30, height: 30, borderRadius: 15, backgroundColor: p.c }} />
+            </Pressable>
+          );
+        })}
+      </View>
+
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        {PEN_SIZES.map((w, i) => {
+          const on = w === pen;
+          return (
+            <Pressable
+              key={w}
+              accessibilityRole="radio"
+              aria-selected={on}
+              accessibilityLabel={s.vision.pens[i]}
+              onPress={() => {
+                tap();
+                setPen(w);
+              }}
+              style={[
+                { width: 48, height: 44, borderRadius: 14, backgroundColor: on ? colors.accentBg : colors.white, alignItems: 'center', justifyContent: 'center' },
+                shadow.card,
+                on && { outlineWidth: 2.5, outlineStyle: 'solid', outlineColor: colors.accent },
+              ]}>
+              <View style={{ width: w + 4, height: w + 4, borderRadius: (w + 4) / 2, backgroundColor: colour }} />
+            </Pressable>
+          );
+        })}
+        <View style={{ flex: 1 }} />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={s.vision.undo}
+          disabled={!strokes.length}
+          onPress={() => {
+            tap();
+            setStrokes(strokes.slice(0, -1));
+          }}
+          style={[{ height: 44, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', gap: 4, opacity: strokes.length ? 1 : 0.45 }, shadow.card]}>
+          <Icon name="back" size={18} color={colors.plum} />
+          <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.plum }}>{s.vision.undo}</Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={s.vision.clear}
+          disabled={!strokes.length}
+          onPress={() => {
+            tap();
+            setStrokes([]);
+          }}
+          style={[{ height: 44, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', gap: 4, opacity: strokes.length ? 1 : 0.45 }, shadow.card]}>
+          <Icon name="trash" size={18} color={colors.plum} />
+          <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.plum }}>{s.vision.clear}</Text>
+        </Pressable>
+      </View>
+
+      <PrimaryButton label={s.vision.addDrawing} icon="plus" grow={false} disabled={!strokes.length} onPress={() => onAdd({ w: Math.round(size.w), h: Math.round(size.h), strokes })} />
+    </Sheet>
+  );
+}
+
+// ---- The board -------------------------------------------------------------------------------
+
+const MAX_ITEMS = 12;
+/** Board height as a share of its width. */
+const BOARD_RATIO = 1.08;
+/** Item size as a share of the board's width. */
+const ITEM = 0.28;
+const DRAWING = 0.36;
+
+const sizeOf = (item: VisionItem) => (item.kind === 'drawing' ? DRAWING : ITEM);
+
+/** Centre of an item as a share of the board (old items sit in their 3 x 3 slot). */
+function centreOf(item: VisionItem) {
+  return { cx: item.cx ?? (item.x + 0.5) / 3, cy: item.cy ?? (item.y + 0.5) / 3 };
+}
+
+/** Keep an item of this size fully on the board. */
+function clampCentre(kind: VisionItem['kind'], cx: number, cy: number) {
+  const half = (kind === 'drawing' ? DRAWING : ITEM) / 2;
+  const halfY = half / BOARD_RATIO;
+  return { cx: Math.min(1 - half, Math.max(half, cx)), cy: Math.min(1 - halfY, Math.max(halfY, cy)) };
+}
+
+/** A spot for a new item: the next 3 x 3 slot, nudged a little after the first 9. */
+function spotFor(i: number, kind: VisionItem['kind']) {
+  const slot = i % 9;
+  const nudge = Math.floor(i / 9) * 0.06;
+  return {
+    x: slot % 3,
+    y: Math.floor(slot / 3),
+    ...clampCentre(kind, ((slot % 3) + 0.5) / 3 + nudge, (Math.floor(slot / 3) + 0.5) / 3 + nudge),
+    rot: [-4, 3, -2, 2, -3, 4, -1, 3, -4][slot],
+  };
+}
+
+function ItemBody({ item, size }: { item: VisionItem; size: number }) {
+  const small = size < 80;
+  const base = [{ width: size, height: size, borderRadius: small ? 12 : 18, alignItems: 'center' as const, justifyContent: 'center' as const, overflow: 'hidden' as const }, shadow.tile];
   if (item.kind === 'picture') {
     const p = PICTURES.find((x) => x.icon === item.value) ?? PICTURES[0];
     const [bg, fg] = tints[p.tint];
-    body = (
+    return (
       <View style={[base, { backgroundColor: bg, gap: 4 }]}>
-        <Icon name={p.icon} size={small ? 26 : 34} strokeWidth={2} color={fg} />
+        <Icon name={p.icon} size={Math.round(size * 0.35)} strokeWidth={2} color={fg} />
         {!small && <Text style={{ fontFamily: fonts[800], fontSize: 12, color: fg }}>{s.vision.pictures[p.icon]}</Text>}
       </View>
     );
-  } else if (item.kind === 'words') {
-    body = (
-      <View style={[base, { backgroundColor: NOTE_COLOURS[Math.abs(item.x + item.y) % NOTE_COLOURS.length], padding: 10, borderRadius: 12 }]}>
-        <Text numberOfLines={small ? 3 : 4} style={{ fontFamily: fonts[900], fontSize: small ? 12 : 14, lineHeight: small ? 15 : 18, color: colors.ink, textAlign: 'center' }}>
+  }
+  if (item.kind === 'words') {
+    const note = NOTE_COLOURS[item.id.charCodeAt(item.id.length - 1) % NOTE_COLOURS.length];
+    return (
+      <View style={[base, { backgroundColor: note, padding: small ? 6 : 10, borderRadius: small ? 8 : 12 }]}>
+        <Text numberOfLines={small ? 3 : 4} style={{ fontFamily: fonts[900], fontSize: small ? 11 : 14, lineHeight: small ? 14 : 18, color: colors.ink, textAlign: 'center' }}>
           {item.value}
         </Text>
       </View>
     );
-  } else if (item.kind === 'sticker') {
-    body = (
+  }
+  if (item.kind === 'sticker') {
+    return (
       <View style={[base, { backgroundColor: colors.white }]}>
-        <Sticker id={item.value} size={small ? 40 : 64} />
+        <Sticker id={item.value} size={Math.round(size * 0.66)} />
       </View>
     );
-  } else {
-    body = (
-      <View style={[base, { backgroundColor: colors.white }]}>
-        <Image source={{ uri: item.value }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
+  }
+  if (item.kind === 'drawing') {
+    const d = parseDrawing(item.value);
+    return (
+      <View style={[base, { backgroundColor: '#FFFCF5', borderWidth: 2, borderColor: colors.track }]}>
+        {d && <DrawingView drawing={d} width={size - 8} height={size - 8} />}
       </View>
     );
   }
   return (
-    <View style={{ width: '31%', transform: [{ rotate: `${item.rot}deg` }] }}>
-      <Pressable
-        disabled={!onPress}
-        accessibilityRole={onPress ? 'button' : 'image'}
-        accessibilityLabel={item.kind === 'words' ? item.value : item.kind === 'picture' ? s.vision.pictures[item.value] : s.vision.tools[item.kind === 'sticker' ? 'draw' : 'photo']}
-        onPress={() => {
+    <View style={[base, { backgroundColor: colors.white }]}>
+      <Image source={{ uri: item.value }} style={{ width: '100%', height: '100%' }} contentFit="cover" />
+    </View>
+  );
+}
+
+const itemName = (item: VisionItem) =>
+  item.kind === 'words'
+    ? item.value
+    : item.kind === 'picture'
+      ? s.vision.pictures[item.value]
+      : item.kind === 'drawing'
+        ? s.vision.drawing
+        : item.kind === 'sticker'
+          ? s.vision.shapes[item.value.split('-')[0]]
+          : s.vision.tools.photo;
+
+// One item on the board. Drag it to move it; tap it to pick it (then the X removes it).
+function BoardItem({
+  item,
+  board,
+  selected,
+  onSelect,
+  onMoved,
+  onRemove,
+}: {
+  item: VisionItem;
+  board: number;
+  selected: boolean;
+  onSelect: () => void;
+  onMoved: (cx: number, cy: number) => void;
+  onRemove: () => void;
+}) {
+  const size = Math.round(board * sizeOf(item));
+  const height = board * BOARD_RATIO;
+  const { cx, cy } = centreOf(item);
+  const [pos] = useState(() => new Animated.ValueXY());
+  const [lifted, setLifted] = useState(false);
+  // The handler below is created once, so it reads the latest values from a ref.
+  const lock = useScrollLock();
+  const latest = useRef({ cx, cy, board, height, size, onSelect, onMoved, lock });
+  useEffect(() => {
+    latest.current = { cx, cy, board, height, size, onSelect, onMoved, lock };
+  });
+
+  // Created once; its handlers only read refs when touched, never during render.
+  // eslint-disable-next-line react-hooks/refs
+  const [pan] = useState(() =>
+    PanResponder.create({
+      onStartShouldSetPanResponder: () => true,
+      onMoveShouldSetPanResponder: (_e, g) => Math.abs(g.dx) + Math.abs(g.dy) > 4,
+      onPanResponderTerminationRequest: () => false,
+      onPanResponderGrant: () => {
+        setLifted(true);
+        latest.current.lock(true);
+      },
+      onPanResponderMove: Animated.event([null, { dx: pos.x, dy: pos.y }], { useNativeDriver: false }),
+      onPanResponderRelease: (_e, g) => {
+        setLifted(false);
+        const L = latest.current;
+        L.lock(false);
+        pos.setValue({ x: 0, y: 0 });
+        if (Math.abs(g.dx) + Math.abs(g.dy) < 6) {
           tap();
-          onPress?.();
-        }}
-        style={selected ? { outlineWidth: 3, outlineStyle: 'solid', outlineColor: colors.plum, borderRadius: 18 } : undefined}>
-        {body}
-      </Pressable>
+          L.onSelect();
+          return;
+        }
+        // Keep it inside the board.
+        const half = L.size / 2;
+        const nx = Math.min(L.board - half, Math.max(half, L.cx * L.board + g.dx)) / L.board;
+        const ny = Math.min(L.height - half, Math.max(half, L.cy * L.height + g.dy)) / L.height;
+        L.onMoved(nx, ny);
+      },
+      onPanResponderTerminate: () => {
+        setLifted(false);
+        latest.current.lock(false);
+        pos.setValue({ x: 0, y: 0 });
+      },
+    }),
+  );
+
+  return (
+    <>
+      <Animated.View
+        {...pan.panHandlers}
+        accessible
+        accessibilityRole="button"
+        accessibilityLabel={itemName(item)}
+        aria-selected={selected}
+        onAccessibilityTap={onSelect}
+        style={{
+          position: 'absolute',
+          left: cx * board - size / 2,
+          top: cy * height - size / 2,
+          width: size,
+          height: size,
+          zIndex: lifted ? 100 : selected ? 50 : 1,
+          transform: [...pos.getTranslateTransform(), { rotate: `${item.rot}deg` }, { scale: lifted ? 1.08 : 1 }],
+          ...(Platform.OS === 'web' && { cursor: lifted ? 'grabbing' : 'grab', touchAction: 'none' }),
+        }}>
+        <View style={selected ? { outlineWidth: 3, outlineStyle: 'solid', outlineColor: colors.plum, borderRadius: 18 } : undefined}>
+          <ItemBody item={item} size={size} />
+        </View>
+      </Animated.View>
       {selected && (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={s.vision.removeItem}
+          accessibilityLabel={`${s.vision.removeItem}: ${itemName(item)}`}
           onPress={() => {
             tap();
-            onRemove?.();
+            onRemove();
           }}
           hitSlop={8}
-          style={{ position: 'absolute', right: -10, top: -10, width: 36, height: 36, borderRadius: 18, backgroundColor: colors.coral, alignItems: 'center', justifyContent: 'center' }}>
+          style={{
+            position: 'absolute',
+            left: Math.min(board - 40, cx * board + size / 2 - 24),
+            top: Math.max(4, cy * height - size / 2 - 12),
+            zIndex: 200,
+            width: 36,
+            height: 36,
+            borderRadius: 18,
+            backgroundColor: colors.coral,
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}>
           <Icon name="x" size={18} strokeWidth={3} color={colors.white} />
         </Pressable>
       )}
-    </View>
+    </>
   );
 }
 
@@ -185,24 +476,24 @@ export function VisionScreen({ id, beat, next, back }: LessonCtx) {
   const [words, setWords] = useState('');
   const [selected, setSelected] = useState<string | null>(null);
   const [photoError, setPhotoError] = useState<string | null>(null);
-  const full = vision.length >= SLOTS;
+  const [board, setBoard] = useState(0);
+  const full = vision.length >= MAX_ITEMS;
 
   const add = (kind: VisionItem['kind'], value: string) => {
     if (full) return;
-    const i = vision.length;
-    const { x, y, rot } = slotFor(i);
-    setAnswers((a) => ({ vision: [...a.vision, { id: `${Date.now()}`, kind, value, x, y, rot }] }));
+    setAnswers((a) => ({ vision: [...a.vision, { id: `${Date.now()}`, kind, value, ...spotFor(a.vision.length, kind) }] }));
     setTool(null);
   };
 
   const remove = (item: VisionItem) => {
     if (item.kind === 'photo') removeMedia(item.value);
-    // Re-flow the remaining items into the slots.
-    setAnswers((a) => ({
-      vision: a.vision.filter((v) => v.id !== item.id).map((v, i) => ({ ...v, ...slotFor(i) })),
-    }));
+    setAnswers((a) => ({ vision: a.vision.filter((v) => v.id !== item.id) }));
     setSelected(null);
   };
+
+  // Save the new spot, and put the item on top of the others.
+  const moved = (item: VisionItem, cx: number, cy: number) =>
+    setAnswers((a) => ({ vision: [...a.vision.filter((v) => v.id !== item.id), { ...item, cx, cy }] }));
 
   const photo = async (from: 'camera' | 'library') => {
     setPhotoError(null);
@@ -236,33 +527,34 @@ export function VisionScreen({ id, beat, next, back }: LessonCtx) {
         {s.vision.title}
       </Title>
 
-      <Pressable
-        accessible={false}
-        onPress={() => setSelected(null)}
-        style={[{ minHeight: 350, padding: 14, borderRadius: 24, backgroundColor: colors.white }, shadow.card]}>
-        {vision.length === 0 ? (
-          <View style={{ flex: 1, minHeight: 322, alignItems: 'center', justifyContent: 'center', gap: 10 }}>
-            <Icon name="image" size={40} strokeWidth={2} color={colors.dashed} />
-            <Text style={{ maxWidth: 220, fontFamily: fonts[800], fontSize: 15, lineHeight: 21, color: colors.muted, textAlign: 'center' }}>{s.vision.empty}</Text>
-          </View>
-        ) : (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 14 }}>
-            {vision.map((item) => (
+      <View style={[{ borderRadius: 24, backgroundColor: colors.white }, shadow.card]}>
+        <View onLayout={(e) => setBoard(e.nativeEvent.layout.width)} style={{ width: '100%', aspectRatio: 1 / BOARD_RATIO, borderRadius: 24, overflow: 'hidden' }}>
+          {/* Tapping empty board un-picks; it sits behind the items so their taps don't reach it. */}
+          <Pressable accessible={false} onPress={() => setSelected(null)} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
+          {vision.length === 0 ? (
+            <View pointerEvents="none" style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: 10 }}>
+              <Icon name="image" size={40} strokeWidth={2} color={colors.dashed} />
+              <Text style={{ maxWidth: 220, fontFamily: fonts[800], fontSize: 15, lineHeight: 21, color: colors.muted, textAlign: 'center' }}>{s.vision.empty}</Text>
+            </View>
+          ) : (
+            board > 0 &&
+            vision.map((item) => (
               <BoardItem
                 key={item.id}
                 item={item}
+                board={board}
                 selected={selected === item.id}
-                onPress={() => setSelected(selected === item.id ? null : item.id)}
+                onSelect={() => setSelected(selected === item.id ? null : item.id)}
+                onMoved={(cx, cy) => moved(item, cx, cy)}
                 onRemove={() => remove(item)}
               />
-            ))}
-            {Array.from({ length: (3 - (vision.length % 3)) % 3 }, (_, i) => (
-              <View key={`pad${i}`} style={{ width: '31%' }} />
-            ))}
-          </View>
-        )}
-      </Pressable>
-      {full && <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.muted, textAlign: 'center' }}>{s.vision.full}</Text>}
+            ))
+          )}
+        </View>
+      </View>
+      {vision.length > 0 && (
+        <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.muted, textAlign: 'center' }}>{full ? s.vision.full : s.vision.boardHint}</Text>
+      )}
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
         {TOOLS.map((t) => (
@@ -275,6 +567,7 @@ export function VisionScreen({ id, beat, next, back }: LessonCtx) {
             onPress={() => {
               tap();
               setPhotoError(null);
+              setSelected(null);
               setTool(t.id);
             }}
             style={[
@@ -323,23 +616,7 @@ export function VisionScreen({ id, beat, next, back }: LessonCtx) {
         />
       </Sheet>
 
-      <Sheet visible={tool === 'draw'} onClose={() => setTool(null)} title={s.vision.drawTitle}>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-          {STICKERS.map((st) => (
-            <Pressable
-              key={st}
-              accessibilityRole="button"
-              accessibilityLabel={s.vision.shapes[st.split('-')[0]]}
-              onPress={() => {
-                tap();
-                add('sticker', st);
-              }}
-              style={[{ width: '22%', flexGrow: 1, height: 76, borderRadius: 18, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' }, shadow.card]}>
-              <Sticker id={st} size={44} />
-            </Pressable>
-          ))}
-        </View>
-      </Sheet>
+      {tool === 'draw' && <DrawPad onClose={() => setTool(null)} onAdd={(d) => add('drawing', JSON.stringify(d))} />}
 
       <Sheet visible={tool === 'photo'} onClose={() => setTool(null)} title={s.vision.photoTitle} sub={s.vision.photoSub}>
         <PrimaryButton label={s.vision.takePhoto} icon="camera" grow={false} onPress={() => photo('camera')} />
@@ -350,17 +627,28 @@ export function VisionScreen({ id, beat, next, back }: LessonCtx) {
   );
 }
 
-/** Small, read-only copy of her board (goal card). */
+/** Small, read-only copy of her board (goal card), with everything where she put it. */
 export function VisionPreview() {
   const vision = useStore((st) => st.answers.vision);
+  const [board, setBoard] = useState(0);
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 }}>
-      {vision.map((item) => (
-        <BoardItem key={item.id} item={item} selected={false} tile={64} />
-      ))}
-      {Array.from({ length: (3 - (vision.length % 3)) % 3 }, (_, i) => (
-        <View key={`pad${i}`} style={{ width: '31%' }} />
-      ))}
+    <View
+      onLayout={(e) => setBoard(e.nativeEvent.layout.width)}
+      accessibilityLabel={vision.map(itemName).join(', ')}
+      style={{ width: '100%', aspectRatio: 1 / BOARD_RATIO, borderRadius: 18, backgroundColor: colors.bg, overflow: 'hidden' }}>
+      {board > 0 &&
+        vision.map((item) => {
+          const size = Math.round(board * sizeOf(item));
+          const { cx, cy } = centreOf(item);
+          return (
+            <View
+              key={item.id}
+              pointerEvents="none"
+              style={{ position: 'absolute', left: cx * board - size / 2, top: cy * board * BOARD_RATIO - size / 2, transform: [{ rotate: `${item.rot}deg` }] }}>
+              <ItemBody item={item} size={size} />
+            </View>
+          );
+        })}
     </View>
   );
 }

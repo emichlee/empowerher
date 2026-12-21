@@ -1,5 +1,5 @@
 import { ComponentRef, useEffect, useRef, useState } from 'react';
-import { Animated, PanResponder, Pressable, Text, View } from 'react-native';
+import { Animated, PanResponder, Platform, Pressable, Text, View } from 'react-native';
 
 import {
   BottomBar,
@@ -19,6 +19,7 @@ import {
   Tick,
   Title,
   TopBar,
+  useScrollLock,
   VoiceSheet,
   WatchedStrip,
 } from '@/components';
@@ -26,6 +27,7 @@ import { s } from '@/strings';
 import { Idea, IdeaAnswer, useStore } from '@/store';
 import { colors, fonts, shadow, tints } from '@/theme';
 
+import { Confetti } from './common';
 import { label, LessonCtx } from './engine';
 import { SKILLS, skillInfo } from './skills';
 
@@ -51,18 +53,34 @@ export function productFor(mix: string[]): string | undefined {
 
 export const mixLabel = (keys: string[]) => keys.map((k) => skillInfo(k).name).join(' + ');
 
-// A card she can drag into the circle, or just tap.
-function DragChip({ k, dim, onDrop }: { k: string; dim: boolean; onDrop: (pageX: number, pageY: number, tapped: boolean) => void }) {
+type Rect = { x: number; y: number; w: number; h: number };
+const inside = (r: Rect | null, x: number, y: number) => !!r && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h;
+
+// A card she can drag into the circle, or just tap. While dragging it lifts and follows her finger.
+function DragChip({
+  k,
+  dim,
+  onStart,
+  onMove,
+  onDrop,
+}: {
+  k: string;
+  dim: boolean;
+  onStart: () => void;
+  onMove: (x: number, y: number) => void;
+  onDrop: (x: number, y: number, tapped: boolean) => void;
+}) {
   const [pos] = useState(() => new Animated.ValueXY());
   const [lifted, setLifted] = useState(false);
   const info = skillInfo(k);
   const self = useRef<ComponentRef<typeof Animated.View>>(null);
   // Where the card's centre was when the drag began (window coordinates).
   const origin = useRef({ x: 0, y: 0 });
-  // The handler below is created once, so always call the latest onDrop.
-  const dropRef = useRef(onDrop);
+  // The handler below is created once, so always call the latest callbacks.
+  const lock = useScrollLock();
+  const cb = useRef({ onStart, onMove, onDrop, lock });
   useEffect(() => {
-    dropRef.current = onDrop;
+    cb.current = { onStart, onMove, onDrop, lock };
   });
   // Created once; its handlers only read refs when touched, never during render.
   // eslint-disable-next-line react-hooks/refs
@@ -73,18 +91,28 @@ function DragChip({ k, dim, onDrop }: { k: string; dim: boolean; onDrop: (pageX:
       onPanResponderTerminationRequest: () => false,
       onPanResponderGrant: () => {
         setLifted(true);
+        cb.current.lock(true);
+        cb.current.onStart();
         self.current?.measureInWindow((x, y, w, h) => {
           origin.current = { x: x + w / 2, y: y + h / 2 };
         });
       },
-      onPanResponderMove: Animated.event([null, { dx: pos.x, dy: pos.y }], { useNativeDriver: false }),
+      onPanResponderMove: (e, g) => {
+        pos.setValue({ x: g.dx, y: g.dy });
+        cb.current.onMove(origin.current.x + g.dx, origin.current.y + g.dy);
+      },
       onPanResponderRelease: (_e, g) => {
         setLifted(false);
-        dropRef.current(origin.current.x + g.dx, origin.current.y + g.dy, Math.abs(g.dx) + Math.abs(g.dy) < 8);
-        Animated.spring(pos, { toValue: { x: 0, y: 0 }, useNativeDriver: false }).start();
+        cb.current.lock(false);
+        const tapped = Math.abs(g.dx) + Math.abs(g.dy) < 8;
+        cb.current.onDrop(origin.current.x + g.dx, origin.current.y + g.dy, tapped);
+        // A card that went into the circle shows there, so it can jump home; others glide back.
+        Animated.spring(pos, { toValue: { x: 0, y: 0 }, useNativeDriver: false, speed: 20 }).start();
       },
       onPanResponderTerminate: () => {
         setLifted(false);
+        cb.current.lock(false);
+        cb.current.onMove(-1, -1);
         Animated.spring(pos, { toValue: { x: 0, y: 0 }, useNativeDriver: false }).start();
       },
     }),
@@ -99,13 +127,41 @@ function DragChip({ k, dim, onDrop }: { k: string; dim: boolean; onDrop: (pageX:
       aria-disabled={dim}
       ref={self}
       onAccessibilityTap={() => onDrop(0, 0, true)}
-      style={{ transform: pos.getTranslateTransform(), zIndex: lifted ? 50 : 1, minHeight: 44, justifyContent: 'center' }}>
-      <Chip icon={info.icon} label={info.name} dim={dim} />
+      style={{
+        transform: [...pos.getTranslateTransform(), { scale: lifted ? 1.08 : 1 }],
+        zIndex: lifted ? 50 : 1,
+        minHeight: 44,
+        justifyContent: 'center',
+        ...(lifted && { boxShadow: '0 10px 22px rgba(91,42,110,0.28)', borderRadius: 999 }),
+        ...(Platform.OS === 'web' && !dim && { cursor: lifted ? 'grabbing' : 'grab' }),
+      }}>
+      <Chip icon={info.icon} label={info.name} dim={dim} big />
     </Animated.View>
   );
 }
 
-// 1.2 Do: mix cards into ideas (up to 3). Prototype screen 11.
+function RoundDots({ done, current }: { done: number; current?: boolean }) {
+  // Three dots for the 3 ideas she aims for; more appear if she makes more.
+  const total = Math.max(3, done + (current ? 1 : 0));
+  return (
+    <View style={{ flexDirection: 'row', gap: 6 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {Array.from({ length: total }, (_, i) => (
+        <View
+          key={i}
+          style={{
+            width: i === done && current ? 26 : 12,
+            height: 12,
+            borderRadius: 6,
+            backgroundColor: i < done ? colors.successFill : i === done && current ? colors.accent : colors.track,
+          }}
+        />
+      ))}
+    </View>
+  );
+}
+
+// 1.2 Do: mix cards into ideas, one idea per round. She is asked for 3 and can make as many as she likes.
+// Between rounds an "Idea N saved!" card makes the repeat clear. Prototype screen 11.
 export function MixScreen({ id, beat, next, back }: LessonCtx) {
   const picked = useStore((st) => st.answers.skills);
   const ideas = useStore((st) => st.answers.ideas);
@@ -115,12 +171,21 @@ export function MixScreen({ id, beat, next, back }: LessonCtx) {
   const [name, setName] = useState<string | null>(null);
   const [naming, setNaming] = useState(false);
   const [draft, setDraft] = useState('');
+  // The idea just saved: shows the "Idea N saved!" card until she starts the next one.
+  const [saved, setSaved] = useState<Idea | null>(null);
+  const [hover, setHover] = useState(false);
   const circle = useRef<ComponentRef<typeof View>>(null);
+  const circleRect = useRef<Rect | null>(null);
 
   // Her cards from her map (1.1); if she picked fewer than 2, offer the 8 skill cards.
   const cards = picked.length >= 2 ? picked : SKILLS.map((k) => k.id);
-  const full = ideas.length >= 3;
   const idea = inCircle.length >= 2 ? ideaFor(inCircle) : null;
+  const round = ideas.length + 1;
+
+  const measure = () =>
+    circle.current?.measureInWindow((x, y, w, h) => {
+      circleRect.current = { x, y, w, h };
+    });
 
   const add = (k: string) => {
     if (inCircle.includes(k) || inCircle.length >= MAX_IN_CIRCLE) return;
@@ -129,84 +194,162 @@ export function MixScreen({ id, beat, next, back }: LessonCtx) {
     setName(null);
   };
 
-  const drop = (k: string) => (pageX: number, pageY: number, tapped: boolean) => {
-    if (tapped) return add(k);
-    circle.current?.measureInWindow((x, y, w, h) => {
-      if (pageX >= x && pageX <= x + w && pageY >= y && pageY <= y + h) add(k);
-    });
+  const drop = (k: string) => (x: number, y: number, tapped: boolean) => {
+    setHover(false);
+    if (tapped || inside(circleRect.current, x, y)) add(k);
   };
 
   const save = () => {
     if (!idea) return;
     const newIdea: Idea = { id: `${Date.now()}`, name: name ?? idea.name, mix: inCircle, have, check: [null, null, null] };
-    const count = ideas.length + 1;
     setAnswers((a) => ({ ideas: [...a.ideas, newIdea], favouriteIdea: a.favouriteIdea ?? newIdea.id }));
     setInCircle([]);
     setHave([]);
     setName(null);
-    if (count >= 3) next();
+    setSaved(newIdea);
   };
 
+  // ---- Between rounds: "Idea N saved!" ----
+  if (saved) {
+    const n = ideas.length;
+    const left = 3 - n;
+    return (
+      <Screen
+        key="saved"
+        background={<Confetti pieces={SMALL_CONFETTI} />}
+        bottom={
+          <BottomBar>
+            {left > 0 ? (
+              <>
+                <PrimaryButton label={s.ideas.makeIdea(n + 1)} icon="plus" onPress={() => setSaved(null)} />
+                <TextButton label={s.ideas.doneForNow} onPress={next} />
+              </>
+            ) : (
+              <>
+                <PrimaryButton label={s.ideas.checkIdeas} icon="arrow" onPress={next} />
+                <SecondaryButton label={s.ideas.makeIdea(n + 1)} icon="plus" onPress={() => setSaved(null)} />
+              </>
+            )}
+          </BottomBar>
+        }>
+        <TopBar label={label(id)} beat={beat} onBack={back} />
+        <View style={{ alignItems: 'center', gap: 14, paddingTop: 10 }}>
+          <View style={{ width: 84, height: 84, borderRadius: 42, backgroundColor: colors.successFill, borderWidth: 8, borderColor: colors.successRing, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="check" size={38} strokeWidth={3} color={colors.white} />
+          </View>
+          <Text accessibilityRole="header" accessibilityLiveRegion="polite" style={{ fontFamily: fonts[900], fontSize: 28, lineHeight: 34, color: colors.plum, textAlign: 'center' }}>
+            {s.ideas.savedTitle(n)}
+          </Text>
+          <RoundDots done={n} />
+          <Text style={{ maxWidth: 300, fontFamily: fonts[800], fontSize: 17, lineHeight: 24, color: colors.muted, textAlign: 'center' }}>
+            {left > 0 ? s.ideas.toGo(left) : n === 3 ? s.ideas.madeThree : s.ideas.madeMore(n)}
+          </Text>
+        </View>
+        <View style={{ gap: 10 }}>
+          <Text style={{ fontFamily: fonts[900], fontSize: 16, color: colors.plum }}>{s.ideas.soFar}</Text>
+          {ideas.map((x, i) => (
+            <View
+              key={x.id}
+              style={[
+                { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 12, borderRadius: 20, backgroundColor: colors.white },
+                shadow.card,
+                x.id === saved.id && { outlineWidth: 3, outlineStyle: 'solid', outlineColor: colors.accent },
+              ]}>
+              <IconCircle icon="bulb" tint="yellow" size={40} iconSize={20} />
+              <View style={{ flex: 1, gap: 1 }}>
+                <Text style={{ fontFamily: fonts[800], fontSize: 13, color: colors.coralText }}>{s.ideas.round(i + 1)}</Text>
+                <Text style={{ fontFamily: fonts[900], fontSize: 16, color: colors.ink }}>{x.name}</Text>
+                <Text style={{ fontFamily: fonts[700], fontSize: 13, color: colors.muted }}>{mixLabel(x.mix)}</Text>
+              </View>
+            </View>
+          ))}
+        </View>
+      </Screen>
+    );
+  }
+
+  // ---- Making idea N ----
   return (
     <Screen
+      key={`round-${round}`}
       bottom={
         <BottomBar>
-          {full ? (
-            <PrimaryButton label={s.ideas.seeIdeas} icon="arrow" onPress={next} />
-          ) : (
-            <PrimaryButton label={s.ideas.save} icon="check" onPress={save} disabled={!idea} />
-          )}
-          {!full && <TextButton label={ideas.length ? s.ideas.seeIdeas : s.common.skip} onPress={next} />}
+          <PrimaryButton label={s.ideas.save(round)} icon="check" onPress={save} disabled={!idea} />
+          <TextButton label={ideas.length ? (ideas.length >= 3 ? s.ideas.checkIdeas : s.ideas.doneForNow) : s.common.skip} onPress={next} />
         </BottomBar>
       }>
       <TopBar label={label(id)} beat={beat} onBack={back} />
-      <View style={{ gap: 6 }}>
-        <Title size={24} sub={s.ideas.sub}>
+      <View style={{ gap: 8 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <Eyebrow size={15}>{s.ideas.round(round)}</Eyebrow>
+          <RoundDots done={ideas.length} current />
+        </View>
+        <Title size={24} sub={ideas.length < 3 ? `${s.ideas.sub} ${s.ideas.aim}` : s.ideas.sub}>
           {s.ideas.title}
         </Title>
-        {!full && <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.coralText }}>{s.ideas.count(ideas.length + 1)}</Text>}
       </View>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, zIndex: 20 }}>
         {cards.map((k) => (
-          <DragChip key={k} k={k} dim={inCircle.includes(k) || inCircle.length >= MAX_IN_CIRCLE} onDrop={drop(k)} />
+          <DragChip
+            key={k}
+            k={k}
+            dim={inCircle.includes(k) || inCircle.length >= MAX_IN_CIRCLE}
+            onStart={measure}
+            onMove={(x, y) => setHover(inside(circleRect.current, x, y))}
+            onDrop={drop(k)}
+          />
         ))}
       </View>
 
       <View
         ref={circle}
+        onLayout={measure}
         style={{
-          alignSelf: 'center',
-          width: 230,
-          minHeight: 150,
-          paddingVertical: 12,
+          alignSelf: 'stretch',
+          minHeight: 132,
+          paddingVertical: 14,
+          paddingHorizontal: 14,
           borderRadius: 999,
           borderWidth: 3,
-          borderStyle: 'dashed',
-          borderColor: colors.accent,
-          backgroundColor: colors.accentBg,
+          borderStyle: hover ? 'solid' : 'dashed',
+          borderColor: hover ? colors.coral : colors.accent,
+          backgroundColor: hover ? colors.coralBg : colors.accentBg,
+          flexDirection: 'row',
+          flexWrap: 'wrap',
           alignItems: 'center',
           justifyContent: 'center',
           gap: 6,
+          transform: [{ scale: hover ? 1.03 : 1 }],
         }}>
-        {inCircle.length === 0 && <Text style={{ fontFamily: fonts[800], fontSize: 15, color: colors.coralText }}>{s.ideas.dropHere}</Text>}
+        {inCircle.length === 0 && (
+          <View style={{ alignItems: 'center', gap: 4 }}>
+            <Icon name={hover ? 'plus' : 'hand'} size={24} color={colors.coralText} />
+            <Text style={{ fontFamily: fonts[800], fontSize: 15, color: colors.coralText }}>{hover ? s.ideas.letGo : s.ideas.dragHint}</Text>
+          </View>
+        )}
         {inCircle.map((k, i) => {
           const info = skillInfo(k);
           return (
-            <View key={k} style={{ alignItems: 'center', gap: 6 }}>
-              {i > 0 && <Icon name="plus" size={20} strokeWidth={3} color={colors.coral} />}
-              <Chip
-                icon={info.icon}
-                label={info.name}
-                big
+            <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              {i > 0 && <Icon name="plus" size={18} strokeWidth={3} color={colors.coral} />}
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={s.ideas.removeFromCircle(info.name)}
                 onPress={() => {
+                  tap();
                   setInCircle(inCircle.filter((x) => x !== k));
                   setName(null);
                 }}
-              />
+                style={[{ height: 44, paddingLeft: 10, paddingRight: 8, borderRadius: 999, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', gap: 6 }, shadow.card]}>
+                <Icon name={info.icon} size={18} color={colors.plum} />
+                <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.ink }}>{info.name}</Text>
+                <Icon name="x" size={14} strokeWidth={3} color={colors.muted} />
+              </Pressable>
             </View>
           );
         })}
+        {hover && inCircle.length > 0 && inCircle.length < MAX_IN_CIRCLE && <Icon name="plus" size={18} strokeWidth={3} color={colors.coral} />}
       </View>
 
       {idea && (
@@ -263,6 +406,13 @@ export function MixScreen({ id, beat, next, back }: LessonCtx) {
   );
 }
 
+const SMALL_CONFETTI: Parameters<typeof Confetti>[0]['pieces'] = [
+  [40, 110, colors.accent, 20, 'r'],
+  [330, 90, colors.gold, -15, 'c'],
+  [300, 200, colors.successFill, 10, 'r'],
+  [70, 220, colors.gold, 45, 'r'],
+];
+
 /** Number of "yes" answers in the idea check. */
 export const yesCount = (idea: Idea) => (idea.check ?? []).filter((a) => a === 'yes').length;
 
@@ -295,12 +445,12 @@ export function FavouriteScreen({ id, beat, next, back, jump }: LessonCtx) {
           ) : (
             <PrimaryButton label={s.common.next} icon="arrow" onPress={next} />
           )}
-          {ideas.length < 3 && <SecondaryButton label={s.ideas.makeMore} icon="plus" onPress={() => jump('do', MIX_STEP)} />}
+          <SecondaryButton label={s.ideas.makeMore} icon="plus" onPress={() => jump('do', MIX_STEP)} />
         </BottomBar>
       }>
       <TopBar label={label(id)} beat={beat} onBack={back} />
       <Title size={24} sub={ideas.length ? s.ideas.ideasSub : s.ideas.noIdeas}>
-        {ideas.length === 3 ? s.ideas.ideasTitle : s.ideas.ideasTitleFew}
+        {s.ideas.ideasTitle(ideas.length)}
       </Title>
       <View style={{ gap: 12 }}>
         {sorted.map((idea) => {
@@ -492,9 +642,11 @@ export function IdeaCheckScreen({ id, beat, next, back }: LessonCtx) {
 
   const last = i >= ideas.length - 1;
   const go = () => (last ? next() : setI(i + 1));
+  const fresh = check.every((a) => !a);
 
   return (
     <Screen
+      key={`check-${i}`}
       bottom={
         <BottomBar>
           <PrimaryButton label={last ? s.common.next : s.ideaCheck.nextIdea} icon="arrow" onPress={go} />
@@ -506,6 +658,20 @@ export function IdeaCheckScreen({ id, beat, next, back }: LessonCtx) {
         <Title size={22}>{s.ideaCheck.noIdeas}</Title>
       ) : (
         <>
+          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            {ideas.map((x, n) => (
+              <View
+                key={x.id}
+                style={{ width: n === i ? 26 : 12, height: 12, borderRadius: 6, backgroundColor: n < i ? colors.successFill : n === i ? colors.accent : colors.track }}
+              />
+            ))}
+          </View>
+          {i > 0 && fresh && (
+            <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 20, backgroundColor: colors.successBg }}>
+              <Icon name="check" size={18} strokeWidth={3} color={colors.success} />
+              <Text style={{ flex: 1, fontFamily: fonts[800], fontSize: 15, color: colors.successText }}>{s.ideaCheck.checked(i)}</Text>
+            </View>
+          )}
           <View
             style={[
               { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 24, backgroundColor: colors.white },

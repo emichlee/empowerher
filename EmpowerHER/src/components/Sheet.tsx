@@ -14,7 +14,10 @@ export function Sheet({
   title,
   sub,
   children,
+  scroll = true,
 }: {
+  /** false: no scrolling, e.g. for a drawing pad, so finger strokes are not taken as scrolls. */
+  scroll?: boolean;
   visible: boolean;
   onClose: () => void;
   title: string;
@@ -46,9 +49,13 @@ export function Sheet({
             </View>
             <RoundButton icon="x" label={s.sheet.close} onPress={onClose} />
           </View>
-          <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 14 }} style={{ flexGrow: 0 }}>
-            {children}
-          </ScrollView>
+          {scroll ? (
+            <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: 14 }} style={{ flexGrow: 0 }}>
+              {children}
+            </ScrollView>
+          ) : (
+            <View style={{ gap: 14 }}>{children}</View>
+          )}
         </View>
       </KeyboardAvoidingView>
     </Modal>
