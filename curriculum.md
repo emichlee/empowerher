@@ -2,22 +2,39 @@
 
 > **Note for the app build:** This is the final curriculum. App v1 is built in **English first**, then Malay.  
 
-Working draft for the app version of CSB's EmpowerHER Futures programme. Planned to be Malay first, English second, built around simple words, pictures and audio, so other languages can be added later. Prepared December 2026.
+Working draft for the app version of CSB's EmpowerHER Futures programme. Planned to be Malay first, English second, built around simple words, pictures and audio, so other languages can be added later. Prepared December 2026. Restructured on 21 December 2026 into **4 lessons per module**, to match the 4 sessions per module in the CSB trainer's manual and to make each lesson 10 to 15 minutes long.
 
 ## 1. How the course is organised
 
-Every lesson follows the same four-beat rhythm (10 to 15 minutes):
+The course has 4 modules with 4 lessons each (16 lessons). Learner-facing names: 1 My strengths, 2 Phone and online, 3 Money, 4 My business. Each lesson matches one session of the CSB trainer's manual, so CSB trainers can run the same lesson in person.
 
-1. **Watch or listen** (2 to 4 minutes, audio-first, captions on)
-2. **Do** (a hands-on task at home, using what she already has or an interactive activity in the app)
-3. **Show** (a photo, voice note or short video; private by default, share only if she wants)
-4. **Feel** (one tap on an emoji: how confident was I today?)
+Every lesson takes **10 to 15 minutes** and follows the same shape:
+
+1. **Recap** (about 1 minute, from the second lesson of each module): 1 or 2 taps that bring back what she made last time.
+2. **Watch or listen** (2 to 4 minutes, audio-first, captions on). In v1 the videos are **placeholders**; CSB will record them later. Each lesson below says what its video should cover.
+3. **Do** (6 to 9 minutes): a worked example, then hands-on tasks at home, using what she already has or an interactive activity in the app. Most lessons have 2 or 3 short tasks.
+4. **Show** (a photo, voice note or short video; private by default, share only if she wants)
+5. **Feel** (one tap on a face: how confident was I today?)
+
+Some lessons end with a **This week** challenge (see below). It happens over several days, outside the 10 to 15 minutes.
 
 This keeps the manual's emoji feedback and reflection circle, and it makes confidence building part of every task instead of one separate module.
 
+**This week challenges.** Some tasks cannot be done in one sitting, because they need other people or several days. They appear on Home as a small card she can tick off. They are always optional and never lock the next lesson.
+
+| Lesson | This week challenge |
+|---|---|
+| 1.1 | Ask one person who knows you: "What am I good at?" and record the answer. |
+| 1.3 | Do your first step. |
+| 2.2 | WhatsApp Business days 4 and 5: labels and catalog. |
+| 2.4 | Post 3 times in a week and answer one comment. |
+| 3.3 | The 4-week "small jar" saving challenge. |
+| 6.2 | Ask 3 people what they would buy and what they would pay. |
+| 6.4 | Online market day: share your poster and pitch, and vote on others'. |
+
 **One anchor project ties the whole course together: the Business Kit.** Each learner leaves with a kit she built herself, piece by piece:
 
-- a skills and interests map, a vision card, and one personal goal and one income goal (Module 1)
+- a skills and interests map, a vision card, one personal goal and one income goal, and a first-step plan (Module 1)
 - three product photos, a WhatsApp Business profile and a Canva poster (Module 2)
 - a price sheet and a simple budget (Module 3)
 - a one-page business plan and a 60-second recorded pitch (Module 6)
@@ -39,22 +56,76 @@ She can finish with a real thing she can use, even if she never joins a group bu
 - **AI roleplay safety.** Chatbot practice is a good idea for low-stakes rehearsal, but the app should (1) never ask for or store ID numbers, addresses or her story, (2) say plainly that AI can be wrong about prices, laws and money, and (3) offer a no-AI version (a branching "choose your reply" game) for learners with no data or who prefer it.
 - **Third-party videos.** Most free tutorials are in English, made for a US or UK audience, and the app screens change often, so Malay learners need Malay versions. The most robust solution is to record your own 60 to 90 second screen-recordings with captions and voiceover (Malay voiceover first, English second). Good official sources are listed in section 9 as scripts and references.
 
-## 3. Module 1: Orientation and Confidence (hope and opportunity)
+## 3. Module 1: Orientation and Confidence (learner name: My strengths)
 
 **Goal:** she finishes believing, "I know my own skills and interests, I can see how they combine into something I could sell, and I know my first step."
 
-| Lesson | At-home task | Output |
-|---|---|---|
-| 1.1 Welcome video | Watch a 2 to 3 minute welcome from a real mentor who says, "You don't need to be perfect. Today you do one small thing." Then record a 20-second voice note: your name and one thing you are good at. | Voice note (private) |
-| 1.2 My skills and interests map | Tap picture cards for the things you can do and the things you enjoy (cooking, sewing, caring for children, drawing, organising, fixing things, talking to people, using a phone). Also option to add own by typing. Ask one person who knows you: "What am I good at?" and record the answer (should be skippable). | Skills and interests map (private) |
-| 1.3 Where they overlap | Drag two or three cards from your map into a circle and see what ideas appear (examples below). Tick what you already have at home: a kitchen, a machine, a phone, free hours, people who can help. Title it with your idea for a business. Choose the idea that feels most doable this month. | Three idea cards and one favourite |
-| 1.4 Vision board | "If nothing stopped you, what would your life look like in 3 years?" Make a board from paper, magazines or drawings, and take a picture, or do it on the app with textboxes, photos, etc. | Photo of board |
-| 1.5 My two goals | Turn the vision and your favourite idea from 1.3 into one personal goal and one income goal using sentence starters (see below). | Goal card saved in app |
-| 1.6 Confidence meter | Slide a bar from "not yet" to "yes" for 8 statements. Repeat at the end of the course to show growth. | Before and after chart |
-| 1.7 Say it out loud | Record yourself for 30 seconds: "Hello, my name is ___. I make ___. The price is ___." Listen back. Delete or keep. | Practice recording (private) |
-| 1.8 Practice conversations | Text or voice roleplay with a practice partner (AI or scripted). See scenarios below. | Practice badge |
+| Lesson | Manual session | Old lessons merged | Time | Output |
+|---|---|---|---|---|
+| 1.1 Welcome and my strengths | S1 Welcome and safe space; S2 My story, my strength | 1.1, 1.6, 1.2 | about 13 min | Confidence "before" chart, skills and interests map, voice note (private) |
+| 1.2 From strengths to ideas | S3 Vision and goal setting ("Identify your idea") | 1.3 | about 12 min | Three idea cards and one favourite |
+| 1.3 My dream and my goals | S3 Vision and goal setting | 1.4, 1.5 | about 13 min | Vision board photo, goal card, first-step plan |
+| 1.4 Speak up | S4 Communication and self-expression | 1.7, 1.8 | about 14 min | Practice recording (private), practice badge |
 
-**Skills map prompts (picture cards with audio):** what I do well at home; what people ask me for help with; what I enjoy; languages I speak (a real strength when serving customers); who I know (neighbours, community groups, WhatsApp groups); what I already have (a kitchen, a sewing machine, a phone, quiet hours in the day).
+### Lesson 1.1: Welcome and my strengths (about 13 minutes)
+
+1. **Watch** (placeholder, 2 to 3 min): a welcome from a real mentor who says, "You don't need to be perfect. Today you do one small thing." She shows the course as a simple picture map: 4 modules, the Business Kit, and the market day at the end. (Manual S1: "Use visual roadmap. Focus on hope and opportunity.")
+2. **My safe space** (about 2 min; adapted from the manual's group agreement). The app reads out its promises to her:
+   - "What you make stays on your phone."
+   - "You can skip any step."
+   - "There are no wrong answers."
+   - "You can stop and come back."
+
+   Then she taps any promises she wants to make to herself: "I will be kind to myself." "I will try one small thing." "I can go slowly." "Mistakes help me learn." "I can ask for help." Skippable.
+3. **Confidence meter, before** (about 3 min; the manual's confidence line, S1). "This helps you see how you grow. There are no right or wrong answers." She slides a bar from "not yet" to "yes" for the 8 statements below. The app repeats it at the end of the course to show growth. Any statement can be skipped.
+4. **My skills and interests map** (about 4 min). She taps picture cards for the things she can do and the things she enjoys (cooking, sewing, caring for children, drawing, organising, fixing things, talking to people, using a phone), using the skills map prompts below. A new group of cards, **"Strengths people see in me"**, comes from the manual's strength mapping (S2): patience, courage, faith, kindness, hard work, staying calm. She can add her own by typing or by voice. Unlike the manual's timeline, this step never asks about past life events.
+5. **Show: say it** (about 1 min): record a 20-second voice note with your name and one thing you are good at. Private. If she prefers not to record, she taps one card from her map instead.
+6. **Feel.**
+7. **This week:** ask one person who knows you, "What am I good at?" and record the answer. Skippable.
+
+### Lesson 1.2: From strengths to ideas (about 12 minutes)
+
+1. **Recap** (about 1 min): her skills map appears. "Tap the card you are most proud of."
+2. **Watch** (placeholder, 2 to 3 min): Mariam's story. Her cooking, her phone and her neighbours who work long hours became weekly sambal orders through WhatsApp (see Example A).
+3. **Learn from examples** (about 2 min): the three overlap examples below, each as a picture card with audio. She taps to hear each one.
+4. **Do: where they overlap** (about 4 min). She drags two or three cards from her map into a circle and sees what ideas appear. She makes up to 3 idea cards. She ticks what she already has at home: a kitchen, a machine, a phone, free hours, people who can help.
+5. **Idea check** (about 2 min; from the manual's "Identify your idea" steps and Example F). For each idea she answers 3 questions with yes, not sure or no:
+   - "I can start this month with what I have."
+   - "People near me would buy it."
+   - "It is safe and legal for me to do."
+
+   Ideas with more "yes" answers are highlighted. A "not sure" shows "Ask CSB", never "wrong". TODO: check with CSB what guidance to give about which kinds of selling are safe and legal for refugees.
+6. **Show:** heart the idea that feels most doable this month, and give it a name (type, say it, or pick a suggested name).
+7. **Feel.**
+
+### Lesson 1.3: My dream and my goals (about 13 minutes)
+
+1. **Recap** (about 1 min): her favourite idea appears. "Is this still your favourite?" Keep it or choose another.
+2. **Watch** (placeholder, 2 min): "Dream without limits" (manual S3), with a mentor showing her own example vision board.
+3. **Do: vision board** (about 5 min). "If nothing stopped you, what would your life look like in 3 years?" Make a board from paper, magazines or drawings and take a picture, or make it in the app with pictures, words, stickers and photos. Skippable.
+4. **Do: my two goals** (about 3 min). Turn the vision and your favourite idea from 1.2 into one personal goal and one income goal, using the sentence starters below. She can speak instead of writing. Example to show: Mariam's first goal is "sell 20 jars a week for one month" (Example A). Keep goals realistic and home-based (manual S3).
+5. **Do: my first-step plan** (about 2 min). This step is new. The idea is that a small step with a set time is more likely to happen. Research on personal initiative training found that action-focused training raised women's business profits far more than standard business training did.
+   - "My first step is to ___." Example: take 3 photos of my product.
+   - **When?** Tap a day and a time of day (morning, afternoon, evening, child's nap time).
+   - **If something stops me:** she taps one picture card: no time, the children need me, no money to start, I feel shy, my phone or data. A suggested answer appears that she can keep or change. For example, "No time": "I will do it at nap time." Skippable.
+6. **Show:** her goal card is saved with the vision board photo and the first-step plan.
+7. **Feel.**
+8. **This week:** do your first step. She ticks it off on Home.
+
+### Lesson 1.4: Speak up (about 14 minutes)
+
+1. **Recap** (about 1 min): her goal card is read aloud. "Now let's practise talking about your idea."
+2. **Watch** (placeholder, 2 min): introducing yourself as a businesswoman (manual S4).
+3. **Learn from an example** (about 1 to 2 min). She hears Mariam say: "Hello, my name is Mariam. I make fresh sambal. The price is RM12 a jar." Then she hears the manual's sample lines: "Hello, I sell homemade traditional cakes. They are freshly made every morning." "All the ingredients are halal, and I prepare everything myself at home." She can tap any line to hear it again.
+4. **Body language** (about 1 min; manual S4): stand tall, shoulders back, look up, smile, one slow breath. Optional: use the front camera as a mirror. Nothing is recorded.
+5. **Phrasebank** (about 2 min): listen to the selling phrases below and say each one back. Malay first, then English. Nothing is recorded.
+6. **Do: say it out loud** (about 2 min). Record yourself for 30 seconds: "Hello, my name is ___. I make ___. The price is ___." Listen back. Delete or keep. Private.
+7. **Do: practice conversations** (about 4 min). Text or voice roleplay with a practice partner, using the scenarios below. She picks a scenario and a level. Scenario 1 at the friendly level is suggested first. She finishes at least one conversation to complete the lesson, then can tap "Try another". All 5 scenarios at all 3 levels stay open in this lesson, so she can come back and practise again. The AI partner is hidden in v1: she uses "pick a reply" (a scripted branching chat) or "say it" (she records her answer).
+8. **Feel.** Then the Module 1 badge.
+
+### Module 1 reference content
+
+**Skills map prompts (picture cards with audio):** what I do well at home; what people ask me for help with; what I enjoy; languages I speak (a real strength when serving customers); who I know (neighbours, community groups, WhatsApp groups); what I already have (a kitchen, a sewing machine, a phone, quiet hours in the day); strengths people see in me (patience, courage, faith, kindness, hard work, staying calm).
 
 **Overlap examples to show learners:**
 
@@ -95,18 +166,20 @@ Run the practice conversations in Malay by default, with a switch to English. Te
 
 **Phrasebank to teach alongside (selling phrases in Malay and English):** "Hello, welcome." "This is made fresh." "The price is RM___." "If you buy three, it is RM___." "Thank you for your order." "It will be ready on ___." "I'm sorry about that. I can replace it." Each phrase appears in Malay first, then English, with audio so she can say it back (for example, "Harganya RM___" for "The price is RM___"). Have a Malay speaker check the wording.
 
-## 4. Module 2: Digital Literacy for Life and Business
+## 4. Module 2: Digital Literacy for Life and Business (learner name: Phone and online)
 
-| Lesson | At-home task | Output |
-|---|---|---|
-| 2.1 Skill check and privacy | Start with a quick skill check (camera, gallery, WhatsApp, search). Set a screen lock, and learn how to hide chats and log out of apps in case the phone is ever shared. Confident learners can skip the basics. | Checklist done |
-| 2.2 Stay safe online | Game: real message or scam? Learn the warning signs: a request for your TAC, OTP or PIN, a rush to pay, payment to a personal account. | Quiz score |
-| 2.3 WhatsApp Business | Install and set up (see 5-day plan below). | Screenshot of profile |
-| 2.4 Facebook page and selling | Set up a page or profile for the business, post one item. Learn how Marketplace and local groups work, and meet-up safety. | Screenshot of first post |
-| 2.5 Product photos | Take 3 photos: whole product, close-up, in use. | 3 photos |
-| 2.6 Canva poster | Make a poster with product, price and contact. | Downloaded poster |
-| 2.7 AI as a helper | Ask a chatbot for a caption, a name idea or a translation. Check the answer yourself. | Saved caption |
-| 2.8 Content challenge | Post 3 times in a week and answer one comment. | 3 posts |
+Outline only. Write the step-by-step detail, in the same format as Module 1, when this module is designed.
+
+| Lesson | Manual session | Old lessons merged | At-home tasks | Output |
+|---|---|---|---|---|
+| 2.1 Phone basics and safety | S5 Smartphone basics and safety | 2.1, 2.2 | Start with a quick skill check (camera, gallery, WhatsApp, search); confident learners can skip the basics. Set a screen lock, and learn how to hide chats and log out of apps in case the phone is ever shared. Then a game: real message or scam? Learn the warning signs: a request for your TAC, OTP or PIN, a rush to pay, payment to a personal account. | Checklist done, quiz score |
+| 2.2 Set up my shop online | S5 (WhatsApp Business intro); S6 Facebook Marketplace and social media | 2.3, 2.4 | Install WhatsApp Business and do days 1 to 3 of the 5-day plan below. Set up a Facebook page or profile for the business and post one item. Learn how Marketplace and local groups work, and meet-up safety. **This week:** days 4 and 5. | Screenshot of profile, screenshot of first post |
+| 2.3 Photos and poster | S7 AI for simple design; S8 Content creation challenge (photos) | 2.5, 2.6 | Take 3 photos: whole product, close-up, in use. Then make a Canva poster with product, price and contact. | 3 photos, downloaded poster |
+| 2.4 Captions and posting | S8 Content creation challenge | 2.7, 2.8 | Ask a chatbot for a caption, a name idea or a translation, and check the answer yourself. Post your first item with your caption. **This week:** post 3 times and answer one comment. | Saved caption, first post |
+
+Note for 2.2: setting up WhatsApp Business and Facebook in one lesson may run over 15 minutes. Test it with learners. If it is too long, move the Facebook post into this week's challenge.
+
+Note for 2.4: the AI partner is hidden in v1 (see `CLAUDE.md`). The lesson needs a no-AI version, such as a caption template to fill in, and must say plainly that AI can be wrong.
 
 **WhatsApp Business 5-day plan (based on WhatsApp's own onboarding guide):**
 
@@ -122,35 +195,35 @@ Run the practice conversations in Malay by default, with a switch to English. Te
 
 **Safety notes to include in Facebook and WhatsApp lessons:** Marketplace is meant for physical items, and its policies on homemade food may be strict (check the current rules and teach groups and WhatsApp as the main route for food). Do not publish a home address; offer a pickup point. Meet buyers in public, daytime places and bring someone. Before sending money or goods to a stranger, check the phone number or bank account on the police's [Semak Mule](https://semakmule.rmp.gov.my) portal, and know that the National Scam Response Centre is on **997**.
 
-## 5. Module 3: Financial Literacy and Money Management
+## 5. Module 3: Financial Literacy and Money Management (learner name: Money)
 
-| Lesson | At-home task | Output |
-|---|---|---|
-| 3.1 Needs vs wants | Drag picture cards into "need" and "want". Discuss one surprising card. | Game score |
-| 3.2 Household budget | Fill in a picture budget: money in, fixed costs (rent, food), flexible costs, saving. A "practice family" option avoids using real numbers. | Budget card |
-| 3.3 Good week, bad week | Plan for irregular income: what do I do in a good week, and in a bad week? | Two-column plan |
-| 3.4 Saving habit | A 4-week "small jar" challenge. Tick off each day you save any amount. | Streak chart |
-| 3.5 Price a product | Work out the cost of one item and choose a price (worked example below). | Price sheet |
-| 3.6 Price strategies | Compare cost-plus, bundle deals, premium (handmade, halal-friendly), small discounts for loyal customers. | Pick a strategy |
-| 3.7 Unfair lenders | Warning signs of loan sharks and scams, and who to call. | Red-flag checklist |
-| 3.8 Digital payments | Practice wallet in the app first. Optional: real Touch 'n Go setup (see the safety rules in `CLAUDE.md`). | Practice complete |
+Outline only. Write the step-by-step detail, in the same format as Module 1, when this module is designed. The lesson order now follows the manual (pricing comes before saving).
+
+| Lesson | Manual session | Old lessons merged | At-home tasks | Output |
+|---|---|---|---|---|
+| 3.1 Needs, wants and my budget | S9 Needs vs wants (sorting game, household budget sheet) | 3.1, 3.2 | Drag picture cards into "need" and "want", and talk about one surprising card. Then fill in a picture budget: money in, fixed costs (rent, food), flexible costs, saving. A "practice family" option avoids using real numbers (Example C). | Game score, budget card |
+| 3.2 Price my product | S10 Business pricing (costing exercise, profit game) | 3.5, 3.6 | Walk through the worked example (Example B), then work out the cost of one item and choose a price. Compare price strategies: cost-plus, bundle deals, premium (handmade, halal-friendly), small discounts for loyal customers. Pick one. | Price sheet, chosen strategy |
+| 3.3 Saving for good and bad weeks | S11 Saving and emergency planning | 3.3, 3.4 | Hear a short "why save?" story. Plan for irregular income: what do I do in a good week, and in a bad week? Start a small jar. **This week:** the 4-week "small jar" challenge; tick off each day you save any amount. | Two-column plan, streak chart |
+| 3.4 Safe money | S12 Digital payments (Touch 'n Go) | 3.7, 3.8 | Learn the warning signs of loan sharks and scams, and who to call. Practise with the pretend-money wallet in the app. Optional: real Touch 'n Go setup (see the safety rules in `CLAUDE.md`). | Red-flag checklist, practice complete |
+
+Manual note for 3.1: "Be sensitive: some may have unstable income." The practice family option and the skip button cover this.
 
 **Pricing formula to teach:** ingredients + packaging + gas or electricity + a fair value for your time + profit = price per item.
 
 **Games to review:** [Shady Sam (loan shark game)](https://shadysam.com/) and the Play Money Magic budget and saving game ([playmoneymagic.com](https://playmoneymagic.com/)). Shady Sam is in English and appears designed for a US audience, so test with CSB whether the examples feel familiar to learners. A local version that mirrors illegal moneylending in Malaysia may work better in the long run.
 
-## 6. Module 6: Business Skills and Marketing
+## 6. Module 6: Business Skills and Marketing (learner name: My business)
 
-| Lesson | At-home task | Output |
-|---|---|---|
-| 6.1 What is a business? | Watch a 2-minute story about a neighbour who sells something. Name the five parts: product, customer, price, cost, marketing. | 5-part card |
-| 6.2 Good idea or bad idea? | Swipe game: decide whether each idea is good or bad and see why (too many sellers nearby, needs equipment I don't have, customers can't reach me). | Game score |
-| 6.3 Know your customer | Ask 3 people what they would buy and what they would pay. Record voice notes. | 3 voice notes |
-| 6.4 Look at the competition | Look at 2 sellers of something similar. What do they do well? What's missing? | Comparison card |
-| 6.5 One-page plan | Start from your favourite idea in lesson 1.3 and fill in 5 boxes (product, customer, price, cost, marketing) on paper or in the app. | One-page plan |
-| 6.6 What catches the eye? | Game: which of two posts would you tap? Then plan one week of posts. | Post calendar |
-| 6.7 Your pitch | Record a 60-second pitch, then a 2-minute version. | Pitch video |
-| 6.8 Online market day | Share your poster and pitch in the group, and vote on others' with a heart or a short voice note. | Showcase |
+Outline only. Write the step-by-step detail, in the same format as Module 1, when this module is designed. This is module 4 in the app; the manual numbers it Module 5 in the session pages and Module 6 in its overview table.
+
+| Lesson | Manual session | Old lessons merged | At-home tasks | Output |
+|---|---|---|---|---|
+| 6.1 What is a business? | S1 What is a business? | 6.1, 6.2 | Watch a 2-minute story about a neighbour who sells something, and name the five parts: product, customer, price, cost, marketing. Then a swipe game: decide whether each idea is good or bad and see why (too many sellers nearby, needs equipment I don't have, customers can't reach me). | 5-part card, game score |
+| 6.2 My customers and competition | S3 Market mapping | 6.3, 6.4 | Plan the 3 questions to ask customers, and ask the first person now if she can (skippable). Look at 2 sellers of something similar: what do they do well, and what's missing? **This week:** ask 3 people what they would buy and what they would pay, and record voice notes. | Comparison card; 3 voice notes |
+| 6.3 My plan and my posts | S2 Simple business plan; S3 Marketing strategy planning | 6.5, 6.6 | Start from your favourite idea in lesson 1.2 and fill in 5 boxes (product, customer, price, cost, marketing) on paper or in the app (Example A). Then a game: which of two posts would you tap? Then plan one week of posts. | One-page plan, post calendar |
+| 6.4 My pitch | S4 Sales pitch and practice | 6.7, 6.8 | Hear the example pitch (Example D). Record a 60-second pitch, then a 2-minute version. **This week:** online market day; share your poster and pitch in the group, and vote on others' with a heart or a short voice note. | Pitch video, showcase |
+
+The manual puts the business plan before market mapping. This outline puts customers first, so the plan can use what she learned from them.
 
 **60-second pitch structure:** hook (a sentence that makes me look up), the need I solve, my product, my price, how to contact me. Keep it under 150 words.
 
