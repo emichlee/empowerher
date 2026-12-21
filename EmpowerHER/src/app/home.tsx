@@ -5,11 +5,11 @@ import { BottomNav, DevReset, Icon, IconName, ListenButton, LogoMark, RoundButto
 import { lessonUrl } from '@/lessons/engine';
 import { challengeFor, ThisWeekCard } from '@/lessons/thisWeek';
 import { s } from '@/strings';
-import { ChallengeId, doneCount, LESSONS, LessonId, useStore } from '@/store';
+import { ChallengeId, currentLesson, doneCount, isModuleN, LESSONS, LessonId, MODULE_NS, moduleDone, moduleOf, MODULES, useStore } from '@/store';
 import { colors, fonts, shadow, Tint, tints } from '@/theme';
 
 // Prototype Home (screen 21) and new screen N12 ("This week" cards).
-// Modules 2 to 4 are not built yet, so they say "Coming soon".
+// Modules 3 and 4 are not built yet, so they say "Coming soon". A module opens when the one before it is done.
 
 const MODULE_ICONS: { icon: IconName; tint: Tint }[] = [
   { icon: 'star', tint: 'amber' },
@@ -22,14 +22,21 @@ export default function Home() {
   const nickname = useStore((st) => st.nickname);
   const lessons = useStore((st) => st.lessons);
   const lastScreen = useStore((st) => st.lastScreen);
+  const answers = useStore((st) => st.answers);
 
-  const done = doneCount(lessons);
-  const allDone = done === LESSONS.length;
-  const current = LESSONS.find((id) => !lessons[id].done);
-  const started = done > 0 || LESSONS.some((id) => lessons[id].beat > 0 || lessons[id].step > 0) || !!lastScreen;
+  const current = currentLesson(lessons);
+  const started = (m: number) => isModuleN(m) && MODULES[m].some((id) => lessons[id].done || lessons[id].beat > 0 || lessons[id].step > 0 || !!lastScreen?.startsWith(`/lesson/${id}/`));
+  // The last module she finished, for "Module 2 done. Well done!"
+  const lastDone = [...MODULE_NS].reverse().find((m) => moduleDone(lessons, m));
   const challenges = LESSONS.filter((id) => lessons[id].done)
-    .map(challengeFor)
+    .map((id) => challengeFor(id, answers))
     .filter((c): c is ChallengeId => !!c);
+  const statusOf = (n: number): ModuleStatus => {
+    if (!isModuleN(n)) return 'soon';
+    if (moduleDone(lessons, n)) return 'done';
+    if (n > 1 && !moduleDone(lessons, (n - 1) as 1)) return 'locked';
+    return started(n) ? 'going' : 'start';
+  };
 
   return (
     <Screen bottom={<BottomNav active="home" />}>
@@ -49,7 +56,7 @@ export default function Home() {
             {s.home.hi(nickname)}
           </Text>
           <Text style={{ fontFamily: fonts[700], fontSize: 16, lineHeight: 22, color: colors.muted }}>
-            {allDone ? s.home.subDone : started ? s.home.subGoing : s.home.subStart}
+            {current && started(moduleOf(current)) ? s.home.subGoing : lastDone ? s.home.subDone(lastDone) : s.home.subStart}
           </Text>
         </View>
         <ListenButton variant="pill" />
@@ -81,8 +88,8 @@ export default function Home() {
               key={name}
               n={i + 1}
               name={name}
-              status={i > 0 ? 'soon' : allDone ? 'done' : started ? 'going' : 'start'}
-              lessonN={Math.min(done + 1, LESSONS.length)}
+              status={statusOf(i + 1)}
+              lessonN={isModuleN(i + 1) ? Math.min(doneCount(lessons, (i + 1) as 1) + 1, 4) : 1}
             />
           ))}
         </View>
@@ -108,9 +115,9 @@ function StartNext({ current, resume }: { current?: LessonId; resume?: string })
   const soon = !current;
   const eyebrow = resume ? s.home.goOn : s.home.startNext;
   const title = current ? s.lesson.names[current] : s.home.nextModuleLesson;
-  const sub = current
-    ? s.home.lessonOf(s.modules[0], LESSONS.indexOf(current) + 1, LESSONS.length)
-    : `${s.modules[1]} · ${s.home.comingSoon}`;
+  const m = current ? moduleOf(current) : undefined;
+  const list = m ? (MODULES[m] as readonly LessonId[]) : [];
+  const sub = current && m ? s.home.lessonOf(s.modules[m - 1], list.indexOf(current) + 1, list.length) : `${s.modules[MODULE_NS.length]} · ${s.home.comingSoon}`;
 
   return (
     <View style={{ zIndex: hint ? 8 : 0 }}>
@@ -142,13 +149,15 @@ function StartNext({ current, resume }: { current?: LessonId; resume?: string })
   );
 }
 
-function ModuleCard({ n, name, status, lessonN }: { n: number; name: string; status: 'done' | 'going' | 'start' | 'soon'; lessonN: number }) {
+type ModuleStatus = 'done' | 'going' | 'start' | 'locked' | 'soon';
+
+function ModuleCard({ n, name, status, lessonN }: { n: number; name: string; status: ModuleStatus; lessonN: number }) {
   const [hint, showHint] = useSoon();
   const { icon, tint } = MODULE_ICONS[n - 1];
-  const soon = status === 'soon';
+  const soon = status === 'soon' || status === 'locked';
   const [bg, fg] = soon ? [colors.chipDim, colors.muted] : tints[tint];
   const statusText =
-    status === 'done' ? s.home.status.done : status === 'going' ? s.home.inProgress(lessonN, LESSONS.length) : status === 'start' ? s.home.status.start : s.home.status.soon;
+    status === 'done' ? s.home.status.done : status === 'going' ? s.home.inProgress(lessonN, 4) : status === 'start' ? s.home.status.start : status === 'locked' ? s.home.status.locked(n - 1) : s.home.status.soon;
   const label = `${s.home.moduleN(n)}. ${name}. ${statusText}`;
 
   return (
@@ -160,7 +169,7 @@ function ModuleCard({ n, name, status, lessonN }: { n: number; name: string; sta
         onPress={() => {
           if (soon) return showHint();
           tap();
-          router.push('/module/1');
+          router.push(`/module/${n}`);
         }}
         style={({ pressed }) => [
           { minHeight: 132, padding: 14, borderRadius: 24, backgroundColor: colors.white, gap: 8, opacity: pressed ? 0.9 : 1 },
@@ -178,9 +187,9 @@ function ModuleCard({ n, name, status, lessonN }: { n: number; name: string; sta
           {soon && <Icon name="lock" size={18} color={colors.muted} />}
         </View>
         <Text style={{ fontFamily: fonts[900], fontSize: 16, lineHeight: 20, color: soon ? colors.muted : colors.ink }}>{name}</Text>
-        <Text style={{ fontFamily: fonts[800], fontSize: 13, color: status === 'done' ? colors.success : status === 'soon' ? colors.muted : colors.coralText }}>{statusText}</Text>
+        <Text style={{ fontFamily: fonts[800], fontSize: 13, color: status === 'done' ? colors.success : soon ? colors.muted : colors.coralText }}>{statusText}</Text>
       </Pressable>
-      {hint && <SoonBubble text={s.home.moduleSoon} style={{ top: 118, alignSelf: 'center', width: 160 }} />}
+      {hint && <SoonBubble text={status === 'locked' ? s.home.moduleLocked(n - 1) : s.home.moduleSoon} style={{ top: 118, alignSelf: 'center', width: 160 }} />}
     </View>
   );
 }

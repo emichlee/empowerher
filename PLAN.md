@@ -194,7 +194,7 @@ These are the building blocks every screen uses. They come from `design/style-a.
 - My Kit and Settings are new screens, not in the prototype.
 - The Phone lock screen (prototype screen 4) is left out: no PIN anywhere.
 - Font rendering and shadows on iOS differ slightly from the browser prototype.
-- Modules 2–4 are "Coming soon".
+- Modules 3 and 4 are "Coming soon".
 - Module 1 build (4 lessons):
   - Body language (1.4) shows pictures only. The camera mirror needs expo-camera, which is not in the app.
   - The skills map is two pages with tabs ("My skills", "My strengths"). "Say my own" keeps a short recording as a card, because Expo Go cannot turn speech into text.
@@ -203,3 +203,10 @@ These are the building blocks every screen uses. They come from `design/style-a.
   - The goal card (1.3 Show) and the recaps for 1.3 and 1.4 are new screens built from existing parts.
   - The This week cards show on the lesson-done screens for now. Home (Phase 5) will show them too.
   - Blanks in sentences are underlined text, not the prototype's boxed pills.
+- Module 2 build (4 lessons):
+  - Saving the poster to the gallery works on a phone, not on web. In Expo Go on Android the gallery may be blocked, so the phone's share button opens instead.
+  - The caption template uses the curriculum wording ("Fresh [product]! RM[price] each. Order by [day]. Collect at [pickup].") instead of the prototype's "Only RM… a jar".
+  - The "Post it for real" sheet (2.4), the Show screens for 2.1 and 2.4, and the recaps for 2.2–2.4 are new screens built from existing parts.
+  - Poster (2.3): "Ask AI" is now a "Try with AI" card that is always on screen above "Save poster". Her poster is saved first. A new "What is AI?" screen (with "No thanks") comes before the prompt.
+  - My Kit has 5 new items: phone safety card, practice shop, photos, poster and caption card.
+  - Still to check with CSB (TODOs in the code): the iPhone Chat Lock link, the camera-location steps, the Facebook Help link, the one-number advice, whether free AI images can be used for selling, the halal reply, and the away and payment message wording.

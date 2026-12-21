@@ -3,7 +3,7 @@ import { ComponentType } from 'react';
 
 import type { Beat } from '@/components/TopBar';
 import { s } from '@/strings';
-import { LESSONS, LessonId, useStore } from '@/store';
+import { LESSONS, LessonId, MODULES, moduleOf, ModuleN, useStore } from '@/store';
 
 // Every lesson runs Watch → Do → Show → Feel, then Lesson done.
 // A lesson is a list of screens; each has a beat and (when a beat has several screens) a step.
@@ -31,13 +31,21 @@ export type ScreenDef = { beat: BeatKey; Comp: ComponentType<LessonCtx>; arg?: n
 export const lessonUrl = (id: string, beat: BeatKey | 'done', step = 0): Href =>
   (step ? `/lesson/${id}/${beat}?step=${step}` : `/lesson/${id}/${beat}`) as Href;
 
-export const MODULE_URL = '/module/1' as Href;
+export const moduleUrl = (m: ModuleN) => `/module/${m}` as Href;
+
+/** True for the last lesson of a module (it ends with the module badge). */
+export const isLastInModule = (id: LessonId) => {
+  const list = MODULES[moduleOf(id)] as readonly LessonId[];
+  return list[list.length - 1] === id;
+};
 
 /** "Lesson 1.2" for the top bar. */
 export const label = (id: LessonId) => s.lesson.label(id);
 
+/** The next lesson in the same module. */
 export function nextLessonId(id: LessonId): LessonId | undefined {
-  return LESSONS[LESSONS.indexOf(id) + 1];
+  const next = LESSONS[LESSONS.indexOf(id) + 1];
+  return next && moduleOf(next) === moduleOf(id) ? next : undefined;
 }
 
 /** Steps are counted per beat: the 2nd "do" screen is do?step=1. */
@@ -56,7 +64,7 @@ export function makeCtx(id: LessonId, list: ReturnType<typeof withSteps>, index:
     const st = useStore.getState();
     st.completeLesson(id);
     st.setLastScreen(undefined);
-    router.replace(id === LESSONS[LESSONS.length - 1] ? ('/badge/1' as Href) : lessonUrl(id, 'done'));
+    router.replace(isLastInModule(id) ? (`/badge/${moduleOf(id)}` as Href) : lessonUrl(id, 'done'));
   };
   return {
     id,
@@ -71,14 +79,15 @@ export function makeCtx(id: LessonId, list: ReturnType<typeof withSteps>, index:
     back: () => {
       if (router.canGoBack()) return router.back();
       const p = list[index - 1];
-      router.replace(p ? lessonUrl(id, p.beat, p.step) : MODULE_URL);
+      router.replace(p ? lessonUrl(id, p.beat, p.step) : moduleUrl(moduleOf(id)));
     },
     jump: (beat, step = 0) => router.replace(lessonUrl(id, beat, step)),
   };
 }
 
-/** Back to the Module 1 page, removing lesson screens from the history. */
-export function toModule() {
-  if (router.canDismiss()) router.dismissTo(MODULE_URL);
-  else router.replace(MODULE_URL);
+/** Back to the lesson's module page, removing lesson screens from the history. */
+export function toModule(id: LessonId) {
+  const url = moduleUrl(moduleOf(id));
+  if (router.canDismiss()) router.dismissTo(url);
+  else router.replace(url);
 }

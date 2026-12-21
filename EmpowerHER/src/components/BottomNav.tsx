@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { s } from '@/strings';
+import { currentLesson, MODULE_NS, moduleOf, useStore } from '@/store';
 import { colors, fonts } from '@/theme';
 
 import { tap } from './Buttons';
@@ -53,7 +54,11 @@ export function BottomNav({ active }: { active: NavTab }) {
             onPress={() => {
               if (on) return;
               tap();
-              if (t.id === 'modules') router.push(t.href);
+              if (t.id === 'modules') {
+                // Open the module she is working on.
+                const cur = currentLesson(useStore.getState().lessons);
+                router.push(`/module/${cur ? moduleOf(cur) : MODULE_NS[MODULE_NS.length - 1]}` as Href);
+              }
               else goTab(t.href);
             }}
             style={{

@@ -22,10 +22,10 @@ import {
   Blobs,
 } from '@/components';
 import { s } from '@/strings';
-import { doneCount, LESSONS, LessonId, useStore } from '@/store';
+import { doneCount, LessonId, MODULES, moduleOf, useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
-import { label, LessonCtx, lessonUrl, nextLessonId, toModule } from './engine';
+import { isLastInModule, label, LessonCtx, lessonUrl, nextLessonId, toModule } from './engine';
 import { challengeFor, ThisWeekBlock } from './thisWeek';
 
 
@@ -99,14 +99,14 @@ export function FeelScreen({ id, beat, next, back }: LessonCtx) {
   const saved = useStore((st) => st.lessons[id].feel);
   const setFeel = useStore((st) => st.setFeel);
   const [pick, setPick] = useState<FaceLevel | undefined>(saved);
-  const last = id === LESSONS[LESSONS.length - 1];
+  const last = isLastInModule(id);
   return (
     <Screen
       background={<Blobs second />}
       bottom={
         <BottomBar>
           <PrimaryButton
-            label={last ? s.lesson.finishModule : s.common.done}
+            label={last ? s.lesson.finishModule(moduleOf(id)) : s.common.done}
             icon={last ? 'arrow' : 'check'}
             disabled={pick === undefined}
             onPress={() => {
@@ -152,9 +152,11 @@ export function FeelScreen({ id, beat, next, back }: LessonCtx) {
 // Lesson done: big tick, saved message, Module 1 progress.
 export function DoneScreen({ id }: { id: LessonId }) {
   const lessons = useStore((st) => st.lessons);
-  const n = doneCount(lessons);
+  const m = moduleOf(id);
+  const n = doneCount(lessons, m);
   const nextId = nextLessonId(id);
-  const challenge = challengeFor(id);
+  const answers = useStore((st) => st.answers);
+  const challenge = challengeFor(id, answers);
   return (
     <Screen
       scroll={false}
@@ -163,7 +165,7 @@ export function DoneScreen({ id }: { id: LessonId }) {
       bottom={
         <BottomBar>
           {nextId && <PrimaryButton label={s.lesson.nextLesson} icon="arrow" onPress={() => router.replace(lessonUrl(nextId, 'watch'))} />}
-          <SecondaryButton label={s.lesson.backToLessons} onPress={toModule} />
+          <SecondaryButton label={s.lesson.backToLessons} onPress={() => toModule(id)} />
         </BottomBar>
       }>
       <View style={{ alignItems: 'center', gap: 16 }}>
@@ -188,8 +190,8 @@ export function DoneScreen({ id }: { id: LessonId }) {
         </Text>
         <View style={{ alignItems: 'center', gap: 8, marginTop: 10 }}>
           <View style={{ flexDirection: 'row', gap: 6 }}>
-            {Object.values(lessons).map((l, i) => (
-              <View key={i} style={{ width: 26, height: 10, borderRadius: 999, backgroundColor: l.done ? colors.plum : colors.track }} />
+            {MODULES[m].map((lid) => (
+              <View key={lid} style={{ width: 26, height: 10, borderRadius: 999, backgroundColor: lessons[lid].done ? colors.plum : colors.track }} />
             ))}
           </View>
           <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.muted }}>{s.lesson.lessonsDone(n)}</Text>

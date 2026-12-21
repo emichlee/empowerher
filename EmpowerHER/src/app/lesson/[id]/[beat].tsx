@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 
 import { lessonScreens } from '@/lessons';
 import { DoneScreen } from '@/lessons/common';
-import { lessonUrl, makeCtx, MODULE_URL } from '@/lessons/engine';
+import { lessonUrl, makeCtx } from '@/lessons/engine';
 import { LESSONS, LessonId, useStore } from '@/store';
 
 // One route for every lesson screen: /lesson/<id>/<watch|do|show|feel|done>?step=<n>
@@ -27,7 +27,7 @@ export default function LessonRoute() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, index]);
 
-  if (!valid) return <Redirect href={MODULE_URL} />;
+  if (!valid) return <Redirect href="/home" />;
   if (params.beat === 'done') return <DoneScreen id={id} />;
   if (index < 0) return <Redirect href={lessonUrl(id, 'watch')} />;
 

@@ -1,12 +1,18 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
-import { ReactNode } from 'react';
+import { Image } from 'expo-image';
+import { ReactNode, useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { Chip, Grid3, gridCell, Icon, IconCircle, PlayBar, PrivateNote, Screen, Title, TopBar } from '@/components';
+import { Chip, Grid3, SecondaryButton, gridCell, Icon, IconCircle, PlayBar, PrivateNote, Screen, Title, TopBar } from '@/components';
 import { GoalCardView } from '@/lessons/goals';
 import { mixLabel, yesCount } from '@/lessons/ideas';
 import { kitItem } from '@/lessons/kit';
 import { skillInfo } from '@/lessons/skills';
+import { SafetyCard } from '@/lessons/m2/l21';
+import { Screenshot, ShopPreview } from '@/lessons/m2/l22';
+import { PosterView, savePosterToGallery, SLOTS } from '@/lessons/m2/l23';
+import { CaptionCard, captionText } from '@/lessons/m2/l24';
+import { CopyButton } from '@/lessons/m2/ui';
 import { VisionPreview } from '@/lessons/vision';
 import { s } from '@/strings';
 import { Answers, useStore } from '@/store';
@@ -167,7 +173,59 @@ function Body({ id, a }: { id: string; a: Answers }) {
             })}
         </View>
       );
+    case 'safety':
+      return <SafetyCard />;
+    case 'shop':
+      return (
+        <>
+          <ShopPreview a={a} />
+          {a.shop.screenshot && <Screenshot uri={a.shop.screenshot} title={s.m2.myScreenshot} />}
+        </>
+      );
+    case 'photos':
+      return (
+        <Grid3 count={SLOTS.filter((k) => a.photos[k]).length}>
+          {SLOTS.filter((k) => a.photos[k]).map((k) => (
+            <View key={k} accessibilityLabel={s.m2.take3.slots[k]} style={[gridCell, { gap: 6, alignItems: 'center' }]}>
+              <Image source={{ uri: a.photos[k] }} style={{ width: '100%', aspectRatio: 1, borderRadius: 18 }} contentFit="cover" />
+              <Text style={{ fontFamily: fonts[800], fontSize: 13, color: colors.ink }}>{s.m2.take3.slots[k]}</Text>
+            </View>
+          ))}
+        </Grid3>
+      );
+    case 'poster':
+      return <PosterKit a={a} />;
+    case 'caption':
+      return (
+        <>
+          <CaptionCard a={a} />
+          <CopyButton text={captionText(a)} label={s.m2.caption.copy} big />
+          {a.postScreenshot && <Screenshot uri={a.postScreenshot} title={s.m2.myScreenshot} />}
+        </>
+      );
     default:
       return null;
   }
+}
+
+/** Her poster, and a button to put the picture in the phone's gallery (when the app could make one). */
+function PosterKit({ a }: { a: Answers }) {
+  const [msg, setMsg] = useState<string | null>(null);
+  const image = a.poster.image;
+  return (
+    <View style={{ alignItems: 'center', gap: 12 }}>
+      <PosterView a={a} width={260} />
+      {image && (
+        <SecondaryButton
+          label={s.m2.poster.saveGallery}
+          icon="download"
+          onPress={async () => {
+            const r = await savePosterToGallery(image);
+            setMsg(r === 'saved' ? s.m2.poster.savedGallery : r === 'web' ? s.m2.poster.cantSaveWeb : r === 'shared' ? null : s.m2.poster.shared);
+          }}
+        />
+      )}
+      {msg && <Text style={muted}>{msg}</Text>}
+    </View>
+  );
 }

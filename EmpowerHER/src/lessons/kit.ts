@@ -23,6 +23,27 @@ export const KIT: { id: KitId; icon: IconName; tint: Tint; lesson: LessonId; cou
   },
   { id: 'pitch', icon: 'mic', tint: 'coral', lesson: '1.4', count: (a) => (a.pitchRecording ? '' : null) },
   { id: 'practice', icon: 'chat', tint: 'lilac', lesson: '1.4', count: (a) => (a.practice.length ? s.kit.talks(a.practice.length) : null) },
+  // Module 2
+  {
+    id: 'safety',
+    icon: 'shield',
+    tint: 'mint',
+    lesson: '2.1',
+    count: (a) => (Object.keys(a.phoneSkills).length || Object.keys(a.privacy).length || a.scam.some(Boolean) ? '' : null),
+  },
+  { id: 'shop', icon: 'shop', tint: 'coral', lesson: '2.2', count: (a) => (a.shop.name || a.shop.product || a.shop.screenshot ? '' : null) },
+  {
+    id: 'photos',
+    icon: 'camera',
+    tint: 'amber',
+    lesson: '2.3',
+    count: (a) => {
+      const n = Object.values(a.photos).filter(Boolean).length;
+      return n ? s.kit.photosCount(n) : null;
+    },
+  },
+  { id: 'poster', icon: 'image', tint: 'lilac', lesson: '2.3', count: (a) => (a.poster.saved ? '' : null) },
+  { id: 'caption', icon: 'chat', tint: 'mint', lesson: '2.4', count: (a) => (a.caption.product || a.caption.price || a.postScreenshot ? '' : null) },
 ];
 
 export const kitItem = (id: string) => KIT.find((k) => k.id === id);

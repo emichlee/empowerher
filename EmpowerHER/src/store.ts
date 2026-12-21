@@ -8,12 +8,21 @@ import { removeAllMedia } from '@/files';
 // Everything she makes is saved on the phone (AsyncStorage) after every change.
 // Never store real names, ID numbers, addresses, phone numbers, bank details or her story.
 
-// Module 1 has 4 lessons of 10 to 15 minutes (curriculum.md section 3).
-export const LESSONS = ['1.1', '1.2', '1.3', '1.4'] as const;
+// Each module has 4 lessons of about 10 to 15 minutes (curriculum.md sections 3 and 4).
+export const MODULES = {
+  1: ['1.1', '1.2', '1.3', '1.4'],
+  2: ['2.1', '2.2', '2.3', '2.4'],
+} as const;
+export type ModuleN = keyof typeof MODULES;
+export const MODULE_NS = [1, 2] as const satisfies readonly ModuleN[];
+export const LESSONS = [...MODULES[1], ...MODULES[2]] as const;
 export type LessonId = (typeof LESSONS)[number];
 
+export const moduleOf = (id: LessonId) => Number(id[0]) as ModuleN;
+export const isModuleN = (n: number): n is ModuleN => (MODULE_NS as readonly number[]).includes(n);
+
 /** "This week" challenges: optional, done over several days, never lock a lesson. */
-export const CHALLENGES = { askSomeone: '1.1', firstStep: '1.3' } as const satisfies Record<string, LessonId>;
+export const CHALLENGES = { askSomeone: '1.1', firstStep: '1.3', labelsCatalog: '2.2', post3: '2.4' } as const satisfies Record<string, LessonId>;
 export type ChallengeId = keyof typeof CHALLENGES;
 
 export type AvatarId = 'flower' | 'star' | 'moon' | 'leaf' | 'sun' | 'heart';
@@ -109,6 +118,72 @@ export type Answers = {
 
   /** This week challenges ticked off. */
   thisWeek: Partial<Record<ChallengeId, boolean>>;
+
+  // Lesson 2.1 Phone basics and staying safe
+  /** Skill check: "I can" or "Show me", by skill id. */
+  phoneSkills: Record<string, 'yes' | 'show'>;
+  /** Privacy checklist: "done" or "later", by item id. */
+  privacy: Record<string, 'done' | 'later'>;
+  /** Real or scam game: her answer for each card (null = not answered). */
+  scam: (ScamAnswer | null)[];
+
+  // Lesson 2.2 Set up my shop on WhatsApp
+  /** One phone, one number: what she chose. */
+  numberChoice?: 'normal' | 'second' | 'move' | 'notSure';
+  /** Her practice shop. Pretend, inside the app only. Never her home address or real name. */
+  shop: Shop;
+
+  // Lesson 2.3 Photos and poster
+  /** Which photo is better: the photo she tapped in each pair. */
+  photoPairs: (number | null)[];
+  /** Her 3 photos (kept in the app's own folder). */
+  photos: Partial<Record<PhotoSlot, string>>;
+  /** Her own check of each photo (check ids she ticked). */
+  photoChecks: Partial<Record<PhotoSlot, string[]>>;
+  poster: Poster;
+
+  // Lesson 2.4 Post and sell safely
+  caption: { product?: string; price?: string; day?: string; pickup?: string; checks: string[] };
+  /** Answer comments: the reply she picked for each comment. */
+  comments: (number | null)[];
+  /** Safe selling quiz: her answer for each question. */
+  safeQuiz: (number | null)[];
+  /** Show: a screenshot of her real post (optional). */
+  postScreenshot?: string;
+};
+
+export type ScamAnswer = 'real' | 'scam';
+export type PhotoSlot = 'whole' | 'close' | 'use';
+
+export type Shop = {
+  name?: string;
+  category?: string;
+  /** The blank in "Fresh ___ made at home. Order on WhatsApp." */
+  product?: string;
+  days?: string;
+  hours?: string;
+  pickup?: string;
+  /** Price and unit, e.g. "12" and "jar". */
+  price?: string;
+  unit?: string;
+  /** Message templates she chose to use (ids). */
+  messages: string[];
+  /** She set up the real WhatsApp Business (optional), and which of days 1 to 3 she ticked. */
+  real?: boolean;
+  realDays?: number[];
+  /** Show: a screenshot of her real profile (optional). */
+  screenshot?: string;
+};
+
+export type Poster = {
+  layout: number;
+  photo?: PhotoSlot;
+  product?: string;
+  price?: string;
+  order?: string;
+  /** The poster saved as a picture, once she taps Save. */
+  image?: string;
+  saved?: boolean;
 };
 
 const emptyAnswers = (): Answers => ({
@@ -125,6 +200,17 @@ const emptyAnswers = (): Answers => ({
   practice: [],
   practiceSetup: { situation: 0, level: 0, mode: 'pick' },
   thisWeek: {},
+  phoneSkills: {},
+  privacy: {},
+  scam: [],
+  shop: { messages: [] },
+  photoPairs: [],
+  photos: {},
+  photoChecks: {},
+  poster: { layout: 0 },
+  caption: { checks: [] },
+  comments: [],
+  safeQuiz: [],
 });
 
 const emptyLessons = (): Record<LessonId, LessonProgress> =>
@@ -222,11 +308,18 @@ export const useStore = create<State>()(
   ),
 );
 
-/** Number of finished lessons in Module 1. */
-export const doneCount = (lessons: Record<LessonId, LessonProgress>) => LESSONS.filter((id) => lessons[id].done).length;
+type Lessons = Record<LessonId, LessonProgress>;
 
-/** A lesson is open when every lesson before it is done. */
-export const isUnlocked = (lessons: Record<LessonId, LessonProgress>, id: LessonId) => {
+/** Number of finished lessons in a module. */
+export const doneCount = (lessons: Lessons, m: ModuleN = 1) => MODULES[m].filter((id) => lessons[id].done).length;
+
+export const moduleDone = (lessons: Lessons, m: ModuleN) => doneCount(lessons, m) === MODULES[m].length;
+
+/** A lesson is open when every lesson before it is done (a module opens when the one before it is finished). */
+export const isUnlocked = (lessons: Lessons, id: LessonId) => {
   const i = LESSONS.indexOf(id);
   return i === 0 || lessons[LESSONS[i - 1]].done;
 };
+
+/** The first lesson she hasn't finished, in any module. */
+export const currentLesson = (lessons: Lessons) => LESSONS.find((id) => !lessons[id].done);

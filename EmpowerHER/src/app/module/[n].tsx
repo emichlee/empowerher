@@ -5,19 +5,21 @@ import { Icon, Screen, SoonBubble, tap, TopBar, useSoon } from '@/components';
 import { LESSON_ICONS } from '@/lessons';
 import { lessonUrl } from '@/lessons/engine';
 import { s } from '@/strings';
-import { doneCount, isUnlocked, LESSONS, LessonId, useStore } from '@/store';
+import { doneCount, isModuleN, isUnlocked, LessonId, MODULES, useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
-// New screen N1: Module 1's 4 lessons. Each opens after the one before it.
+// New screen N1 (Module 1) and M1 (Module 2): a module's 4 lessons. Each opens after the one before it.
 export default function ModulePage() {
   const { n } = useLocalSearchParams<{ n: string }>();
   const lessons = useStore((st) => st.lessons);
   const lastScreen = useStore((st) => st.lastScreen);
 
-  if (n !== '1') return <Redirect href="/home" />;
+  const m = Number(n);
+  if (!isModuleN(m)) return <Redirect href="/home" />;
 
-  const done = doneCount(lessons);
-  const current = LESSONS.find((id) => !lessons[id].done && isUnlocked(lessons, id));
+  const list = MODULES[m] as readonly LessonId[];
+  const done = doneCount(lessons, m);
+  const current = list.find((id) => !lessons[id].done && isUnlocked(lessons, id));
 
   const open = (id: LessonId) => {
     // Resume a half-finished lesson where she left off.
@@ -27,21 +29,21 @@ export default function ModulePage() {
 
   return (
     <Screen>
-      <TopBar label={s.module1.top} onBack={() => (router.canGoBack() ? router.back() : router.replace('/home'))} />
+      <TopBar label={s.home.moduleN(m)} onBack={() => (router.canGoBack() ? router.back() : router.replace('/home'))} />
       <View style={{ gap: 6 }}>
         <Text accessibilityRole="header" style={{ fontFamily: fonts[900], fontSize: 30, lineHeight: 36, color: colors.plum }}>
-          {s.module1.title}
+          {s.modules[m - 1]}
         </Text>
-        <Text style={{ fontFamily: fonts[700], fontSize: 16, lineHeight: 22, color: colors.muted }}>{s.module1.sub}</Text>
+        <Text style={{ fontFamily: fonts[700], fontSize: 16, lineHeight: 22, color: colors.muted }}>{s.module1.subs[m]}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 }}>
           <View style={{ flex: 1, height: 10, borderRadius: 999, backgroundColor: colors.track, overflow: 'hidden' }}>
-            <View style={{ width: `${(done / LESSONS.length) * 100}%`, height: '100%', borderRadius: 999, backgroundColor: colors.plum }} />
+            <View style={{ width: `${(done / list.length) * 100}%`, height: '100%', borderRadius: 999, backgroundColor: colors.plum }} />
           </View>
           <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.muted }}>{s.module1.progress(done)}</Text>
         </View>
       </View>
       <View style={{ gap: 12 }}>
-        {LESSONS.map((id) => (
+        {list.map((id) => (
           <Bubble
             key={id}
             id={id}
@@ -131,7 +133,7 @@ function Bubble({
           <Icon name="lock" size={20} color={colors.muted} />
         )}
       </Pressable>
-      {hint && <SoonBubble text={s.module1.lockedHint} style={{ top: 70, alignSelf: 'center' }} />}
+      {hint && <SoonBubble text={id.endsWith('.1') ? s.module1.lockedModule : s.module1.lockedHint} style={{ top: 70, alignSelf: 'center' }} />}
     </View>
   );
 }

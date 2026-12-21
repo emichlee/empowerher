@@ -5,11 +5,11 @@ import { Text, View } from 'react-native';
 import { BottomBar, Chip, Confetti, ConfettiPiece, Eyebrow, Icon, ListenButton, PrimaryButton, Screen } from '@/components';
 import { KIT, KitId } from '@/lessons/kit';
 import { s } from '@/strings';
-import { useStore } from '@/store';
+import { isModuleN, ModuleN, moduleDone, useStore } from '@/store';
 import { colors, fonts } from '@/theme';
 
 // Prototype screen 20: Module 1 badge, with what was added to her Business Kit.
-const CHIPS: KitId[] = ['map', 'ideas', 'board', 'goals'];
+const CHIPS: Record<ModuleN, KitId[]> = { 1: ['map', 'ideas', 'board', 'goals'], 2: ['shop', 'photos', 'poster', 'caption'] };
 
 const PIECES: ConfettiPiece[] = [
   [34, 70, colors.accent, 20, 'r'],
@@ -28,17 +28,18 @@ const PIECES: ConfettiPiece[] = [
 
 export default function Badge() {
   const { n } = useLocalSearchParams<{ n: string }>();
-  const finished = useStore((st) => st.lessons['1.4'].done);
+  const m = Number(n);
+  const finished = useStore((st) => isModuleN(m) && moduleDone(st.lessons, m));
   const answers = useStore((st) => st.answers);
   const addBadge = useStore((st) => st.addBadge);
 
   useEffect(() => {
-    if (finished) addBadge('module1');
-  }, [finished, addBadge]);
+    if (finished) addBadge(`module${m}`);
+  }, [finished, addBadge, m]);
 
-  if (n !== '1' || !finished) return <Redirect href="/home" />;
+  if (!isModuleN(m) || !finished) return <Redirect href="/home" />;
 
-  const chips = CHIPS.map((id) => KIT.find((k) => k.id === id)!).filter((k) => k.count(answers) !== null);
+  const chips = CHIPS[m].map((id) => KIT.find((k) => k.id === id)!).filter((k) => k.count(answers) !== null);
 
   const goHome = () => {
     if (router.canDismiss()) router.dismissAll();
@@ -57,7 +58,7 @@ export default function Badge() {
         <ListenButton />
       </View>
       <View style={{ alignItems: 'center', gap: 16, paddingTop: 8 }}>
-        <View accessibilityLabel={s.badge.label} accessibilityRole="image" style={{ width: 200, height: 220, alignItems: 'center' }}>
+        <View accessibilityLabel={s.badge.label(m)} accessibilityRole="image" style={{ width: 200, height: 220, alignItems: 'center' }}>
           {/* Ribbons behind the medal. */}
           {[-14, 14].map((r) => (
             <View
@@ -91,9 +92,9 @@ export default function Badge() {
           </View>
         </View>
         <Text accessibilityRole="header" style={{ fontFamily: fonts[900], fontSize: 34, lineHeight: 40, color: colors.plum, textAlign: 'center' }}>
-          {s.badge.title}
+          {s.badge.title(m)}
         </Text>
-        <Text style={{ maxWidth: 300, fontFamily: fonts[700], fontSize: 17, lineHeight: 24, color: colors.muted, textAlign: 'center' }}>{s.badge.text}</Text>
+        <Text style={{ maxWidth: 300, fontFamily: fonts[700], fontSize: 17, lineHeight: 24, color: colors.muted, textAlign: 'center' }}>{s.badge.text[m]}</Text>
         {chips.length > 0 && (
           <View style={{ alignItems: 'center', gap: 10, marginTop: 6 }}>
             <Eyebrow>{s.badge.kit.toUpperCase()}</Eyebrow>
