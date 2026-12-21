@@ -185,6 +185,7 @@ These are the building blocks every screen uses. They come from `design/style-a.
 - **Small jar** (3.3): a This week card on Home for 4 weeks. Ticks are enough; amounts are optional and shown only as a private total. Never show missed days as failures.
 - **Practice wallet** (3.4): pretend money only, with a "Practice" label on every screen. The practice PIN is any 6 digits and is never stored. Pretend QR codes are pictures, not the camera.
 - **Do it for real** (3.4): Touch 'n Go download links and official guides, shown after the warnings (see the money rule in `CLAUDE.md`).
+- **Word help:** a reusable `<Word>` component: dotted underline; tap or long-press opens a small card (word, Listen, meaning, example, icon); one tap closes it. Words and meanings in a glossary inside `src/strings/en.ts` (list in `curriculum.md`, Module 3 reference). Show the first-time tip once. Usable in later modules too.
 - **Check:** `npx tsc --noEmit`, web screenshots at 390×844 against the approved screens, resume-after-reload, and test that the maths is right (cost per item, profit, bundle profit, budget totals).
 
 ## Verification (every phase)

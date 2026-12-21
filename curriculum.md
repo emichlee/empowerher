@@ -49,6 +49,7 @@ She can finish with a real thing she can use, even if she never joins a group bu
 - **Trauma-informed:** every reflective task has a skip button, drawing as an alternative to writing, and no prompt that asks about the past directly.
 - **Time:** each lesson is small enough to finish during a child's nap or a pause in housework. Progress should never be lost if she leaves halfway.
 - **Language:** Malay is the main language, with English as a second language. Every instruction has audio, and text uses short, simple sentences that are easy to translate and voice.
+- **Word help (user suggestion, 21 December 2026):** new or hard words (for example *profit*, *loan shark*) are underlined with a dotted line wherever she sees them. When she taps the word (or presses and holds it), a small card opens with the word, a Listen button, a one-line meaning in simple words, an example and a picture. It closes with one tap. The first time, a short tip says: "Tap a word with dots under it to hear what it means." All words and meanings live in one glossary in the strings file, so they can be translated. Module 3 has the first list (see the Module 3 reference content); other modules can add words later.
 - **Mixed digital skills:** most learners already use WhatsApp, social media and Google, but skills vary with schooling and experience. Start each digital lesson with a quick skill check, let confident learners skip ahead, and offer "show me again" to everyone.
 
 ## 2. Things we need to consider while building (important)
@@ -478,6 +479,39 @@ This lesson has the most teaching. The main message: **a price is not a guess. L
 - A screenshot is not payment.
 - Never share a PIN, TAC or OTP.
 - Never borrow from someone who says "no documents needed".
+
+**Word help list (Module 3).** Each word has a meaning and an example. TODO: a Malay speaker to check the Malay words.
+
+| Word | Meaning (simple words) | Example |
+|---|---|---|
+| Need | Something you must have to live, stay well or work. | Rice, rent, medicine. |
+| Want | Something nice to have, but you can live without it or wait. | Snacks, a new phone case. |
+| Budget (money plan) | A plan for your money: what comes in and what goes out. | "This month, RM600 for rent." |
+| Fixed cost | A cost that is the same every month. | Rent, phone plan. |
+| Flexible cost | A cost that changes. | Food, transport. |
+| Saving | Money you keep for later. | RM1 a day in a jar. |
+| Emergency | Something bad and sudden that needs money fast. | The rice cooker breaks. |
+| Cost | The money you spend to make or buy something. | One jar costs Mariam RM7.50 to make. |
+| Batch | All the items you make in one go. | 10 jars of sambal. |
+| Profit | The money left after you pay all your costs. Price minus cost. | RM12 − RM7.50 = RM4.50 profit. |
+| Price | What the customer pays. | RM12 a jar. |
+| Strategy | A plan for how to do something. | "I will sell 3 for RM33." |
+| Bundle | A few items together, for a lower price. | 3 jars for RM33. |
+| Discount | A smaller price, as a thank-you or a deal. | RM11 for regular customers. |
+| Premium | Special, so it costs more. | Big extra-spicy jar, RM15. |
+| Market price | What other sellers charge for the same thing. | Sambal is RM10 to RM15. |
+| E-wallet | Money in an app on your phone. | Touch 'n Go eWallet. |
+| Balance | How much money is in your wallet now. | RM50. |
+| QR code | A square picture you scan with your phone to pay. | At the shop counter. |
+| Transfer | Sending money from your wallet to someone else. | Send RM5 to a friend. |
+| Receipt | A record that shows you paid. | It shows the name, amount and time. |
+| PIN, TAC, OTP | Secret numbers that keep your money safe. Never share them. | A 6-digit code sent to your phone. |
+| Loan | Money you borrow and must pay back. | Borrow RM200, pay back RM200. |
+| Interest | Extra money you pay back for borrowing. | Borrow RM200, pay back RM260. |
+| Loan shark (Ah Long) | Someone who lends money against the law. They want much more back, and they can threaten you. | "Loan in 5 minutes, no documents!" |
+| Licensed | Allowed by the government. | A licensed moneylender. |
+| Scam | A trick to take your money or your secret numbers. | "Send me your TAC." |
+| Invest | Putting money into something to get more back later. Be careful: "double your money fast" is a scam. | |
 
 **Games:** our own "Aisha's hard week" borrowing game (3.4) replaces [Shady Sam](https://shadysam.com/) in the lesson. Shady Sam (US) and the [Play Money Magic](https://playmoneymagic.com/) budget game stay in the resource library for trainers.
 
