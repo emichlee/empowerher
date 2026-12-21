@@ -45,7 +45,7 @@ export function Card({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={label}
-      accessibilityState={{ selected }}
+      aria-selected={selected}
       onPress={() => {
         tap();
         onPress();
@@ -200,7 +200,7 @@ export function Tick({ label, on, onPress }: { label: string; on: boolean; onPre
   return (
     <Pressable
       accessibilityRole="checkbox"
-      accessibilityState={{ checked: on }}
+      aria-checked={on}
       accessibilityLabel={label}
       onPress={() => {
         tap();

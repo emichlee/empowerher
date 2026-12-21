@@ -8,3 +8,6 @@ export * from './RecordButton';
 export * from './Screen';
 export * from './TopBar';
 export * from './Soon';
+export * from './Sheet';
+export * from './Voice';
+export * from './FaceSlider';

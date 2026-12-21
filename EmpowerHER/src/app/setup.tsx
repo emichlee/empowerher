@@ -96,7 +96,7 @@ export default function Setup() {
               <Pressable
                 key={id}
                 accessibilityRole="radio"
-                accessibilityState={{ selected }}
+                aria-selected={selected}
                 accessibilityLabel={s.setup.avatarLabel(s.avatars[id])}
                 onPress={() => {
                   tap();

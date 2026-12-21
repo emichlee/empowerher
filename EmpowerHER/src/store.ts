@@ -34,6 +34,17 @@ export type VisionItem = {
   rot: number;
 };
 
+export type PracticeRun = {
+  situation: number;
+  level: number;
+  mode: 'pick' | 'say';
+  /** "Pick a reply": the reply chosen at each turn. */
+  picks?: number[];
+  /** "Say it": her kept recording. */
+  recording?: string;
+  at: number;
+};
+
 export type Answers = {
   /** 1.1 voice note. */
   introRecording?: string;
@@ -55,7 +66,9 @@ export type Answers = {
   /** 1.7 pitch recording. */
   pitchRecording?: string;
   /** 1.8 practice. */
-  practice: { situation: number; level: number; mode: 'pick' | 'say'; recording?: string; at: number }[];
+  practice: PracticeRun[];
+  /** 1.8 choices on the "Practice talking" screen. */
+  practiceSetup: { situation: number; level: number; mode: 'pick' | 'say' };
 };
 
 const emptyAnswers = (): Answers => ({
@@ -67,6 +80,7 @@ const emptyAnswers = (): Answers => ({
   goalRecordings: {},
   meterBefore: Array(8).fill(null),
   practice: [],
+  practiceSetup: { situation: 0, level: 0, mode: 'pick' },
 });
 
 const emptyLessons = (): Record<LessonId, LessonProgress> =>
