@@ -35,10 +35,8 @@ This is an app version of the EmpowerHER Futures course by Cahaya Surya Bakti (C
 
 ## Privacy and safety rules
 - **Privacy by default:** everything she makes is private and stays on her phone unless she chooses to share it, through the phone's own share button.
-- Phones may be shared with family, so the app has:
-  - an optional PIN lock (store only a hash);
-  - "Lock now";
-  - "Delete my data", with a confirmation.
+- Phones may be shared with family, so the app has "Delete my data", with a confirmation.
+- **No PIN or app lock of any kind.** The user decided this on 21 December 2026; do not add one back.
 - **Never ask for or store:**
   - real names (a nickname is enough);
   - UNHCR card numbers, passport or other ID numbers;

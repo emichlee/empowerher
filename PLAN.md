@@ -68,7 +68,6 @@ These are the building blocks every screen uses. They come from `design/style-a.
   - `index` (opening)
   - `welcome`
   - `setup`
-  - `lock`
   - `module/1`
   - `lesson/[id]/[beat]`
   - `badge/1`
@@ -77,20 +76,18 @@ These are the building blocks every screen uses. They come from `design/style-a.
   - `kit`
 - Saving with `src/store.ts`, a zustand store kept on the phone with AsyncStorage. It holds:
   - nickname and avatar
-  - PIN, stored as a hash
   - per-lesson beat progress and answers (skills, ideas and favourite, vision board items, goals, the 8 meter answers, recording file paths, Feel scores)
   - badges
   - "last screen", so a half-finished lesson resumes where she left off
 - It saves on every change. Recordings and photos are copied into the app's own folder with expo-file-system, so they survive restarts.
 - **Check:** a test route shows every component. Screenshot it on web at 390×844 next to the prototype.
 
-## Phase 3: onboarding (prototype screens 1–4)
-- **Opening:** the logo screen, then automatically to Welcome. Returning users go to the PIN screen or Home.
+## Phase 3: onboarding (prototype screens 1–3)
+- **Opening:** the logo screen, then automatically to Welcome. Returning users go to Home.
 - **Welcome:** a video card (placeholder), and "I have been here before" goes to Home.
 - **Quick set-up:** nickname and 6 shape avatars.
-- **Phone lock:** PIN keypad, with "Not now" and "Set lock".
-- **Added screen** (left out of the prototype): a PIN entry screen when the app reopens. It has a "Forgot" option that clears the PIN after a warning.
-- **Check:** web screenshots match prototype screens 1–4. Reload the page and the nickname is kept.
+- **No PIN or phone lock.** The user decided on 21 December 2026 to drop prototype screen 4 (Phone lock) and any PIN entry screen. Set-up goes straight to the Module 1 page.
+- **Check:** web screenshots match prototype screens 1–3. Reload the page and the nickname is kept.
 
 ## Phase 4: Module 1 lessons (prototype screens 5–19)
 - **Module 1 page:** 8 bubbles. Each lesson unlocks after the one before it, and progress shows on the page.
@@ -135,7 +132,7 @@ These are the building blocks every screen uses. They come from `design/style-a.
   - Bottom menu.
 - **My Kit:** a simple list of what she has made, which opens the saved items. **New screen, not in the prototype.**
 - **Library, Examples and About CSB:** simple "coming soon" screens.
-- **Settings:** change the PIN, "lock now", and "delete my data" with a confirmation.
+- **Settings:** "delete my data" with a confirmation. No PIN or lock.
 - No sign-in or payment exists anywhere. If one is ever needed, it is a mockup screen only.
 
 ## Phase 6: run on the iPhone (Mac session)
@@ -158,6 +155,7 @@ These are the building blocks every screen uses. They come from `design/style-a.
 - The video and Listen buttons do nothing yet.
 - The AI partner is hidden.
 - Drawing in 1.4 is simplified.
-- My Kit, Settings and PIN re-entry are new screens, not in the prototype.
+- My Kit and Settings are new screens, not in the prototype.
+- The Phone lock screen (prototype screen 4) is left out: no PIN anywhere.
 - Font rendering and shadows on iOS differ slightly from the browser prototype.
 - Modules 2–4 are "Coming soon".
