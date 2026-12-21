@@ -69,10 +69,10 @@ Each task in another app has "Practise here" (inside the app, for everyone) and 
 - Then the badge.
 
 **Module 3: Financial literacy**
-- 3.1 Needs, wants and my budget: drag picture cards into "need" and "want", then a picture budget with a practice family option. Adds to the Business Kit.
-- 3.2 Price my product: costs, plus her time, plus profit, equals the price; then pick a price strategy. Adds to the Business Kit.
-- 3.3 Saving for good and bad weeks: plan what to do when money goes up or down. This week: the 4-week small jar challenge.
-- 3.4 Safe money: warning signs of loan sharks and scams, and who to call; a practice wallet with pretend money. Real Touch 'n Go is optional; see the safety rules in `CLAUDE.md`.
+- 3.1 Needs, wants and my money plan: what needs and wants are; a sorting game with an "It depends" pile; the 4 parts of a money plan; the practice family budget; an optional private "my own plan". Adds to the Business Kit.
+- 3.2 Price my product: teaching cards on costs (each item, the whole batch, her time, forgotten costs); Mariam's worked example; her own cost calculator; 6 price strategies with examples; a profit game; her price sheet (fills in her Module 2 poster); "Hold your price" role play. Adds to the Business Kit.
+- 3.3 Saving for good and bad weeks: a "why save?" story; two purses (business and home, pay yourself a fixed amount); good-week and bad-week plan; name and start her jar. This week: the 4-week small jar challenge (ticks, amounts optional).
+- 3.4 Safe money: what an e-wallet is; the practice wallet with pretend money; a money "Real or scam?" game; the "Aisha's hard week" borrowing game and loan shark warning signs; optional "Do it for real" with Touch 'n Go download links and official guides.
 - Then the badge.
 
 **Module 4: Business skills and marketing (curriculum 6.1 to 6.4)**

@@ -28,7 +28,7 @@ This keeps the manual's emoji feedback and reflection circle, and it makes confi
 | 1.3 | Do your first step. |
 | 2.2 | WhatsApp Business days 4 and 5: labels and catalog (only if she set it up for real). |
 | 2.4 | Post 3 times in a week and answer one comment. |
-| 3.3 | The 4-week "small jar" saving challenge. |
+| 3.3 | The 4-week "small jar" saving challenge (tick each day; amounts optional). |
 | 6.2 | Ask 3 people what they would buy and what they would pay. |
 | 6.4 | Online market day: share your poster and pitch, and vote on others'. |
 
@@ -36,7 +36,7 @@ This keeps the manual's emoji feedback and reflection circle, and it makes confi
 
 - a skills and interests map, a vision card, one personal goal and one income goal, and a first-step plan (Module 1)
 - a shop profile (practice or real WhatsApp Business), three product photos and a poster (Module 2)
-- a price sheet and a simple budget (Module 3)
+- a budget card, a price sheet and a saving plan (Module 3)
 - a one-page business plan and a 60-second recorded pitch (Module 6)
 
 She can finish with a real thing she can use, even if she never joins a group business.
@@ -288,20 +288,198 @@ Restructured on 21 December 2026 with the user: Facebook moved from 2.2 to 2.4, 
 
 ## 5. Module 3: Financial Literacy and Money Management (learner name: Money)
 
-Outline only. Write the step-by-step detail, in the same format as Module 1, when this module is designed. The lesson order now follows the manual (pricing comes before saving).
+**Goal:** she finishes believing, "I know where my money goes, I know how to set a fair price, I have a small jar for hard weeks, and I can pay and get paid safely."
 
-| Lesson | Manual session | Old lessons merged | At-home tasks | Output |
+Written in full on 21 December 2026 with the user. Decisions:
+- 3.1 has the practice family first, then an optional "my own plan".
+- The saving jar records ticks; she can add amounts if she wants.
+- The price she sets in 3.2 fills in her Module 2 poster and practice shop.
+- 3.4 has an optional "Do it for real" with the Touch 'n Go download links.
+- Loan sharks are taught with our own short game; Shady Sam moves to the library.
+- The "two purses" rule is added to 3.3.
+
+**How Module 3 works.** Money is private, and some learners have unstable income (manual, session 9: "Be sensitive: some may have unstable income"). So:
+- every task works first with the **practice family** or **Mariam's Sambal**, with pretend numbers;
+- her own numbers are always optional, rough amounts are fine, and they stay on her phone;
+- the app does all the maths, so she never has to calculate on paper;
+- money in the practice wallet is pretend. The app never moves real money and never asks for a real PIN, TAC or OTP.
+
+All numbers are examples. TODO: check with CSB that the prices feel right for learners in Klang Valley today.
+
+| Lesson | Manual session | Old lessons merged | Time | Output |
 |---|---|---|---|---|
-| 3.1 Needs, wants and my budget | S9 Needs vs wants (sorting game, household budget sheet) | 3.1, 3.2 | Drag picture cards into "need" and "want", and talk about one surprising card. Then fill in a picture budget: money in, fixed costs (rent, food), flexible costs, saving. A "practice family" option avoids using real numbers (Example C). | Game score, budget card |
-| 3.2 Price my product | S10 Business pricing (costing exercise, profit game) | 3.5, 3.6 | Walk through the worked example (Example B), then work out the cost of one item and choose a price. Compare price strategies: cost-plus, bundle deals, premium (handmade, halal-friendly), small discounts for loyal customers. Pick one. | Price sheet, chosen strategy |
-| 3.3 Saving for good and bad weeks | S11 Saving and emergency planning | 3.3, 3.4 | Hear a short "why save?" story. Plan for irregular income: what do I do in a good week, and in a bad week? Start a small jar. **This week:** the 4-week "small jar" challenge; tick off each day you save any amount. | Two-column plan, streak chart |
-| 3.4 Safe money | S12 Digital payments (Touch 'n Go) | 3.7, 3.8 | Learn the warning signs of loan sharks and scams, and who to call. Practise with the pretend-money wallet in the app. Optional: real Touch 'n Go setup (see the safety rules in `CLAUDE.md`). | Red-flag checklist, practice complete |
+| 3.1 Needs, wants and my money plan | S9 Needs vs wants | 3.1, 3.2 | about 14 min | Sorting game, budget card |
+| 3.2 Price my product | S10 Business pricing | 3.5, 3.6 | about 15 min | Price sheet, chosen strategy |
+| 3.3 Saving for good and bad weeks | S11 Saving and emergency planning | 3.3, 3.4 | about 13 min | Two-purses plan, good-week and bad-week plan, named jar |
+| 3.4 Safe money | S12 Digital payments (Touch 'n Go) | 3.7, 3.8 | about 15 min | Practice wallet done, loan game, red-flag card |
 
-Manual note for 3.1: "Be sensitive: some may have unstable income." The practice family option and the skip button cover this.
+### Lesson 3.1: Needs, wants and my money plan (about 14 minutes)
 
-**Pricing formula to teach:** ingredients + packaging + gas or electricity + a fair value for your time + profit = price per item.
+1. **Watch** (placeholder, 2 min): where does our money go? Needs, wants and a simple plan.
+2. **Needs and wants: what they mean** (about 1 min, 3 picture cards with audio):
+   - A **need** is something we must have to live, stay well, or keep working: food, a home, water and electricity, medicine, basic school things.
+   - A **want** is nice to have, but we can live without it, or wait: snacks, new clothes for a party, a new phone case.
+   - Some things **depend**. Phone data is a want for watching videos, but a need if you sell on WhatsApp. New shoes are a want, but school shoes that are too small are a need.
+3. **Sorting game** (about 3 min). 12 picture cards. She drags each one into **Need**, **Want** or **It depends**: rice and cooking oil; rent; electricity and water bill; medicine; school uniform; phone data; snacks; a new tudung for Eid; takeaway food; bus or Grab to the clinic; a new phone; gas for cooking. After each card, a short kind line ("Yes, many families put that here. Some put it in 'It depends'."). No answer is wrong; "It depends" is always accepted. At the end: "Talk to someone: which card surprised you?" (a voice note, optional).
+4. **A money plan has 4 parts** (about 1 min, picture cards):
+   - **Money in:** all the money that comes in this month (work, sales, help from family).
+   - **Fixed costs:** the same every month. Rent, phone plan.
+   - **Flexible costs:** they change. Food, transport, gas.
+   - **Saving:** a small amount for hard weeks (lesson 3.3).
 
-**Games to review:** [Shady Sam (loan shark game)](https://shadysam.com/) and the Play Money Magic budget and saving game ([playmoneymagic.com](https://playmoneymagic.com/)). Shady Sam is in English and appears designed for a US audience, so test with CSB whether the examples feel familiar to learners. A local version that mirrors illegal moneylending in Malaysia may work better in the long run.
+   Three simple rules:
+   - Pay for needs first.
+   - Put a little in saving, even RM1.
+   - Use what is left for wants.
+5. **Practice family budget** (about 3 min). The practice family (Example C). Money in is shown. She drags the money-out cards into place, and a bar fills up. The app shows "Money in RM1,440, money out RM1,280, left RM160." A question: "Food costs went up by RM100. What can this family do?" Three picture answers, all accepted:
+   - cut a want;
+   - spend less on a flexible cost;
+   - earn a little more.
+6. **My own plan** (optional, about 3 min). "This is private. Only you can see it. You can use rough numbers, or skip." The same 4 parts, with picture cards and a number pad. She can choose "about" amounts with quick buttons (RM50, RM100, RM200, more). If money changes a lot from month to month: "Use a low month. Then a good month feels like a bonus."
+7. **Show:** the practice family budget card, or her own budget card if she made one.
+8. **Feel.**
+
+### Lesson 3.2: Price my product (about 15 minutes)
+
+This lesson has the most teaching. The main message: **a price is not a guess. Look at 3 things: your costs, what others charge, and what customers value.**
+
+1. **Recap** (about 1 min): her product from lesson 1.2 and her poster from 2.3. "Today you find the right price."
+2. **Watch** (placeholder, 2 min): how Mariam priced her sambal.
+3. **Costs: what you spend to make it** (about 3 min). Teaching cards, each with a picture and audio:
+   - **Things inside each item:** ingredients, the jar, the label, the bag. The more you make, the more you spend.
+   - **Things for the whole batch:** gas or electricity for cooking, transport to buy ingredients or meet buyers, phone data. Share these across all the items in the batch.
+   - **Your time.** Your time has value. If you don't count it, you work for free. Mariam counts RM5 an hour (TODO: check with CSB what hourly amount to suggest).
+   - **Costs people forget:** free samples for tasting, items that break or don't sell, packaging, the bus to the market.
+
+   **Worked example** (Example B): Mariam's batch of 10 jars. She taps each line to see it. Total RM75. "Cost of the batch ÷ number of jars = cost of one jar." RM75 ÷ 10 = **RM7.50 a jar**.
+4. **My costs** (about 3 min). A cost calculator for her own product (or Mariam's, if she has no product yet):
+   - she picks her product;
+   - she taps cost cards (ingredients, packaging, gas or electricity, transport, my time, other) and types an amount or picks a rough one;
+   - she says how many items one batch makes.
+   - The app shows: "One [item] costs you about RM__ to make."
+   - Kind note: "Not sure of a cost? Make your best guess. You can change it after you buy things next time."
+5. **Price strategies** (about 3 min). One card per strategy, with Mariam's example. She swipes through, then picks the one or two she will use.
+   - **Cost plus profit.** Add the profit you want to your cost. Mariam: RM7.50 cost + RM4.50 profit = **RM12**. Start here, so you never sell below cost.
+   - **Look at the market.** What do others charge for something like this? Mariam sees sambal at RM10 to RM15 a jar. RM12 is in the middle, so it's fair. If your price is much higher, explain why on your poster. If your cost is higher than other sellers' prices, try a smaller size, buy ingredients in bulk, or choose a different product.
+   - **Bundle deal.** A lower price for more. Mariam: 1 jar RM12, **3 jars RM33** (the buyer saves RM3). She still makes RM10.50 profit on 3 jars (RM33 − RM22.50), sells more at once, and makes fewer trips.
+   - **Regular customer price.** A small thank-you for people who come back. Mariam: **RM11 a jar** for regulars, or "buy 5, the 6th is RM6". Keep it small: she still makes a profit (RM11 − RM7.50 = RM3.50).
+   - **Special or premium price.** Something special can cost more: handmade, a family recipe, extra fresh, halal ingredients, a gift box. Mariam's "extra spicy, big jar" is **RM15**. Say what makes it special.
+   - **Easy numbers.** Round to a simple price: RM12, not RM11.80. It's easier to say, and easier to give change.
+6. **Profit game** (about 2 min). A slider moves Mariam's price from RM6 to RM18 (then her own product). The app shows:
+   - profit on one item;
+   - profit in a week, if she sells 20.
+
+   Kind feedback:
+   - Below cost: "At RM7 you lose 50 sen on every jar. You're paying to work!"
+   - Profit near zero: "You're working for free. Count your time."
+   - Fair: "RM4.50 a jar. 20 jars a week = RM90 profit."
+   - Very high: "Check the market. Will people pay this? Tell them why it's special."
+7. **My price** (about 1 min). She sets her price and picks her strategy. The app saves her **price sheet** (cost per item, price, profit per item, strategy, bundle price if any). Her price fills in her Module 2 poster and practice shop; she can change it there.
+8. **Hold your price** (about 2 min). This is the manual's pricing role play. A customer says: "Your jar is RM10. Can I pay RM7?" She picks a reply:
+   - "OK, RM7." Feedback: "You were kind. But at RM7 you may lose money. Try offering something else."
+   - "No." Feedback: "You kept your price, well done. Try saying it kindly, and give another choice."
+   - The manual's reply: "Sorry, the price already includes the cost of ingredients and preparation. However, if you buy three, I can offer them for RM27." Feedback: "Kind, clear, and you kept your value."
+
+   Then she says the good reply out loud (record or just practise). Teaching points:
+   - Be polite, and stay firm.
+   - Say why: the price covers ingredients and your work.
+   - Offer something else instead of a lower price: a bundle, a smaller size, or a small gift for regulars.
+   - Friends and family pay too. "Family price" can be a small thank-you, not free.
+   - **When costs go up** (chillies get more expensive), it's OK to raise your price. Tell customers early and kindly: "From next week, sambal is RM13, because chillies cost more. Thank you for supporting me!"
+9. **Show:** her price sheet.
+10. **Feel.**
+
+### Lesson 3.3: Saving for good and bad weeks (about 13 minutes)
+
+1. **Recap** (about 1 min): her price and profit per item from 3.2.
+2. **Watch** (placeholder, 2 min): why save? A story.
+3. **Why save? A story** (about 1 min, audio with pictures). "Mariam sells sambal every Saturday. One month it rained every weekend and the market was quiet. She sold only 5 jars. But she had saved RM2 every good day in a small jar. She used it to buy gas and rice. She did not need to borrow." Teaching points:
+   - Small amounts add up: RM1 a day is about RM30 a month.
+   - Saving is for the hard weeks and the big things you know are coming (school things, Eid, rent).
+   - When you have saved a little, you don't need to borrow from someone who charges too much (lesson 3.4).
+4. **Two purses** (about 3 min). From research on small businesses (see `research.md`, A12): one simple rule helps more than accounting lessons.
+   - **Business purse:** all money from sales goes in here. It pays for the next batch: ingredients, jars, gas.
+   - **Home purse:** money for the family.
+   - **Pay yourself a fixed amount.** Each week, move the same amount from the business purse to the home purse, for example RM70. Don't take more on a good week; leave it for the next batch.
+   - Why? If all the money is mixed, sales money gets spent at home, and then there is no money to buy ingredients. You also can't see if your business is making money.
+
+   Activity: Mariam sold 20 jars for RM240. She taps to split it: RM120 for the next batch (ingredients, jars, labels, gas) stays in the business purse; RM70 goes to the home purse as her pay (her time plus a fixed amount); RM50 stays in the business purse as profit for later. Then a quick quiz: "A customer pays RM12. Which purse?" "You need RM5 for your child's school trip. Which purse?"
+
+   It can be 2 real purses, 2 envelopes, or 2 jars. Many people keep the business purse in an e-wallet (lesson 3.4).
+5. **Good week, bad week** (about 2 min). Two columns of picture cards. She taps what she will do.
+   - **Good week:** save a little first, before spending; buy jars or ingredients in bulk if it's cheaper; keep extra in the business purse.
+   - **Bad week:** use the small jar; make a smaller batch; sell what's left at a bundle price; ask regular customers to pre-order; talk to CSB or someone she trusts. Not: borrow from a loan shark.
+6. **Name my jar** (about 1 min). She names her small jar with a picture card or her own words: "For hard weeks", "School things", "Eid", "My business", "Other". A name helps money stay in the jar.
+7. **Start my jar** (about 1 min). She picks a small daily or weekly goal with quick buttons (any amount, RM1 a day, RM5 a week, or her own). "Any amount counts. Even 50 sen."
+8. **Show:** her two-purses plan, good-week and bad-week plan, and jar card.
+9. **Feel.**
+10. **This week: the small jar challenge (4 weeks).** A card on Home with a 4-week calendar. She ticks each day she saves any amount. **Amounts are optional:** she can tick only, or add how much she saved; if she adds amounts, the card shows a private total. Missed days are not shown as failures ("Every tick counts. Start again any day.").
+
+### Lesson 3.4: Safe money (about 15 minutes)
+
+1. **Recap** (about 1 min): her jar and how many days she has ticked.
+2. **Watch** (placeholder, 2 min): paying and getting paid with an e-wallet, safely.
+3. **What is an e-wallet?** (about 1 min). "An e-wallet is money in an app on your phone. You can pay in shops by scanning a QR code, send money to people, and get paid by customers." Touch 'n Go eWallet is one; refugees with a UNHCR card can use it (see 3.4 step 7). Good for the business purse: you can see every payment.
+4. **Practice wallet** (about 4 min). A pretend wallet inside the app, with **pretend money** and a clear "Practice" label on every screen. Tasks, one at a time with a tick:
+   - see the balance (RM50 pretend);
+   - pay in a shop: scan a pretend QR code, check the shop name and amount, pay RM8;
+   - send RM5 to a friend: pick the name, **check the name before you send**, send;
+   - get paid: a customer sends RM12 for one jar. She checks the money is in the wallet (not just a screenshot, from lesson 2.4);
+   - see the receipt and the history.
+
+   The practice PIN is any 6 digits she taps; the screen says: "This is practice. Never tell anyone your real PIN."
+5. **Real or scam: money** (about 2 min). 6 new cards; she taps Real or Scam; kind feedback each time.
+   - Scam: "Loan approved in 5 minutes! No documents needed. WhatsApp only."
+   - Scam: "I sent RM200 to your number by mistake. Please send it back to this other number." (Feedback: don't send money back yourself; tell them to contact their e-wallet or bank. Check your history.)
+   - Scam: "Invest RM100, get RM300 in one week!"
+   - Scam: a caller says he is from Touch 'n Go and asks for the code sent to her phone. (Touch 'n Go will never ask for your PIN or code.)
+   - Real: a payment shows in her wallet history from a customer.
+   - Real: a shop QR code at the counter with the shop's name.
+6. **Borrowing game: "Aisha's hard week"** (about 3 min, our own story). Aisha needs RM200 for rent this week. She can choose (each choice plays a short scene):
+   - **A WhatsApp loan ad** ("easy money, no documents"). The scene shows what happens: she gets RM200, but in a few weeks she owes much more than she borrowed, they ask for a photo of her UNHCR card and her family's photos, and they send scary messages. Feedback: "This is a loan shark (Ah Long). They are against the law and they can be dangerous."
+   - **Her small jar** plus a smaller batch this week. Feedback: "Your saving helped!"
+   - **Ask family or a friend she trusts**, and agree when to pay back. Feedback: "Agree on the amount and the day. Write it down."
+   - **Ask CSB** what help there is. Feedback: "It's OK to ask for help." (TODO: check with CSB what help they can offer, and what to say here.)
+
+   **Warning signs of a loan shark:**
+   - "No documents needed", "approved in minutes".
+   - Loans offered by WhatsApp, SMS, flyers or stickers on lamp posts.
+   - They want a copy of your ID or UNHCR card, your bank card, or photos of your family.
+   - They ask for a fee before you get the loan.
+   - You end up owing much more than you borrowed.
+   - Threats if you pay late.
+
+   **What to do:** don't borrow from them; don't send your card or photos. Licensed moneylenders can be checked on the KPKT (Ministry of Local Government Development) licence check (TODO: add the official i-Kredit link after checking). If someone threatens you, you are in danger: call **999**. For scams, call **997**. TODO: check with CSB what learners should do and who they can contact first.
+7. **Do it for real (optional, about 2 min): Touch 'n Go eWallet.**
+   - Who can use it: refugees and asylum seekers with a **UNHCR card**, or an Under Consideration (UC) letter valid for 6 months, aged 12 and over.
+   - It is **free** to sign up.
+   - **Use your own** phone number, email and UNHCR card. Never use someone else's card, or UNHCR's phone number or email.
+   - **Never share your PIN, TAC or OTP**, with anyone, even someone who says they are from Touch 'n Go, the bank, the police or UNHCR.
+   - Buttons: get the app ([Google Play](https://play.google.com/store/apps/details?id=my.com.tngdigital.ewallet), [App Store](https://apps.apple.com/app/id1344696702)); read the official guides ([UNHCR Malaysia: TNG eWallet](https://help.unhcr.org/malaysia/assistance-and-support/tng-ewallet/), [TNG Digital Handbook](https://support.tngdigital.com.my/hc/ms-my/article_attachments/41434928798489)).
+   - TODO: check with CSB that these rules are still current (Malaysia started a new refugee registration system in 2026).
+8. **Show:** her practice wallet tasks and red-flag card.
+9. **Feel.** Then the Module 3 badge.
+
+### Module 3 reference content
+
+**Pricing formula:** cost of one item (ingredients + packaging + a share of gas, transport and data + a fair value for your time) + profit = price.
+
+**Price checklist (on her price sheet):**
+- Is my price higher than my cost? (If not, I lose money.)
+- Did I count my time?
+- Is it close to what others charge? If higher, do I say why?
+- Is it an easy number?
+- Do I have a bundle or regular-customer price that still makes a profit?
+
+**Money rules of thumb (repeat across lessons):**
+- Needs first, then a little saving, then wants.
+- Two purses: business money and home money. Pay yourself a fixed amount.
+- Any amount counts when you save.
+- A screenshot is not payment.
+- Never share a PIN, TAC or OTP.
+- Never borrow from someone who says "no documents needed".
+
+**Games:** our own "Aisha's hard week" borrowing game (3.4) replaces [Shady Sam](https://shadysam.com/) in the lesson. Shady Sam (US) and the [Play Money Magic](https://playmoneymagic.com/) budget game stay in the resource library for trainers.
 
 ## 6. Module 6: Business Skills and Marketing (learner name: My business)
 
@@ -355,7 +533,7 @@ Original examples written for the audience (fictional, illustrative numbers). Ch
 
 | Money in | RM | Money out | RM |
 |---|---|---|---|
-| Husband's work | 1,200 | Rent | 600 |
+| Family member's work | 1,200 | Rent | 600 |
 | Sambal sales | 240 | Food | 450 |
 | | | Phone and data | 60 |
 | | | Transport | 120 |
@@ -386,7 +564,8 @@ Original examples written for the audience (fictional, illustrative numbers). Ch
 | WhatsApp Business | [Catalog guide and video](https://whatsappbusiness.com/resources/resource-library/whatsapp-business-app-resources/whatsapp-business-catalog), [Profile, catalog and greeting video](https://whatsappbusiness.com/resources/resource-library/how-to-create-an-ad-whatsapp-business-app/), [Onboarding plan](https://whatsappbusiness.com/resources/resource-library/onboarding-success-whatsapp-business-app/?lang=en_US) | Official; skip the ads part |
 | Product photos | [Shopify's phone photography guide](https://www.shopify.com/blog/15163633-how-to-capture-high-quality-product-photos-with-your-smartphone), [Big Cartel's handmade product photo guide](https://www.bigcartel.com/resources/blog/article/how-to-take-product-photos) | Window light, backdrops, no flash |
 | Facebook Marketplace | [Remitly's seller guide](https://www.remitly.com/blog/business/how-to-sell-on-facebook-marketplace/) | No vetted official video found, so it may be worth recording our own |
-| Touch 'n Go (refugee ID) | [UNHCR Malaysia TNG eWallet page](https://help.unhcr.org/malaysia/assistance-and-support/tng-ewallet/) and [TNG Digital Handbook](https://support.tngdigital.com.my/hc/ms-my/article_attachments/41434928798489) | Written steps with screens; make your own video |
+| Touch 'n Go (refugee ID) | [UNHCR Malaysia TNG eWallet page](https://help.unhcr.org/malaysia/assistance-and-support/tng-ewallet/) and [TNG Digital Handbook](https://support.tngdigital.com.my/hc/ms-my/article_attachments/41434928798489). App: [Google Play](https://play.google.com/store/apps/details?id=my.com.tngdigital.ewallet), [App Store](https://apps.apple.com/app/id1344696702) | Written steps with screens; make your own video. For UNHCR card or UC letter holders aged 12 and over; free to sign up. Download links are for the optional "Do it for real" in 3.4 (user decision, 21 December 2026). |
+| Loan sharks | KPKT licence check for moneylenders (i-Kredit portal, i-KrediKom app; TODO: add the official link); police 999 if threatened; [Shady Sam](https://shadysam.com/) (US game, library only) | Unlicensed lenders are a police matter ([Bernama](https://bernama.com/en/news.php?id=2439180)). |
 | Scams | [Semak Mule](https://semakmule.rmp.gov.my), [NSRC 997 page](https://www.malaysia.gov.my/en/topics/nsrc-997-hotline), [UNHCR Malaysia: beware of scams](https://help.unhcr.org/malaysia/support/beware-of-scams/) | The government page lists 997 as open 24 hours, daily (checked 21 December 2026). UNHCR says all its services are free. |
 | Screenshots | [Android help](https://support.google.com/android/answer/9075928), [iPhone help](https://support.apple.com/102616) | Lesson 2.1 |
 | WhatsApp privacy | [Chat Lock (Android)](https://whatsapp.com/faq/en/android/28000010), [One number in one app at a time](https://faq.whatsapp.com/663543925287107/) | Lessons 2.1 and 2.2 |

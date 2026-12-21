@@ -215,6 +215,24 @@ Decisions with the user: "Practise here" in the app plus optional "Do it for rea
 
 Still to check with CSB: what learners should do about WhatsApp Business and their number; whether free AI images may be used for selling (a tech site says ChatGPT's free images are non-commercial only; not confirmed on OpenAI's site); the official Facebook Help link for making a page.
 
+### A12. Module 3 detail (21 December 2026)
+
+Decisions with the user: the practice family first, then an optional private "my own plan" (3.1); saving ticks, with optional amounts (3.3); her 3.2 price fills in the Module 2 poster and practice shop; 3.4 shows the Touch 'n Go download links in an optional "Do it for real"; our own loan shark game instead of Shady Sam; the "two purses" rule added to 3.3. The user asked for real teaching points in every lesson, especially on pricing (strategies, examples, costs).
+
+| New content | Source |
+|---|---|
+| Manual sessions 9 to 12 (sorting game, budget sheet, costing exercise, profit game, pricing role play RM10 vs RM7 with the "three for RM27" reply, why-save story, savings worksheet, Touch 'n Go demo and simulated sending) | Trainer's manual, Module 3 and the role plays in Module 1 |
+| Two purses and paying yourself a fixed wage: simple rules of thumb improved business practices and record accuracy; standard accounting training had no significant effect; the effect was largest for those with the weakest starting skills | Drexler, Fischer and Schoar, "Keeping It Simple", AEJ: Applied Economics 2014 ([AEA](https://www.aeaweb.org/articles?id=10.1257/app.6.2.1), [J-PAL summary](https://www.povertyactionlab.org/evaluation/small-and-medium-enterprise-financing-and-mentoring-services-emerging-markets-dominican?lang=en)) |
+| Naming the jar: a simple, unlockable box labelled for health raised health spending by 66%; labelling the money was enough | Dupas and Robinson, Kenya ([J-PAL](https://www.povertyactionlab.org/evaluation/constraints-saving-health-expenditures-kenya)) |
+| Touch 'n Go for refugees: UNHCR card or UC letter valid 6 months, aged 12 and over; free; use your own details | [UNHCR Malaysia](https://help.unhcr.org/malaysia/assistance-and-support/tng-ewallet/), [FMT, Feb 2025](https://www.freemalaysiatoday.com/category/nation/2025/02/12/refugees-can-now-use-touch-n-go-e-wallet) |
+| App IDs: Google Play `my.com.tngdigital.ewallet`, App Store id1344696702 | App Store listing; package name from APKMirror (the Play page itself was not checked) |
+| Loan sharks are a police matter; licensed lenders can be checked through KPKT's i-Kredit portal and i-KrediKom app | [Bernama](https://bernama.com/en/news.php?id=2439180) and Malaysian news reports |
+| Pricing strategies (cost plus, market, bundle, regular customer, premium, easy numbers) and the price checklist | Common small-business practice, written for this course with Mariam's numbers from Example B; not from an official source, so CSB should review |
+
+Still to check with CSB: local prices in the examples; the hourly value of her time (Example B uses RM5); what to say in "Ask CSB" in the borrowing game and who learners should contact first; the official KPKT licence-check link; whether the Touch 'n Go rules are still current after the 2026 registration changes ([HRW, May 2026](https://www.hrw.org/news/2026/05/04/malaysia-new-refugee-registration-system-raises-concerns)).
+
+Small change: Example C's "Husband's work" is now "Family member's work", because not every learner has a husband.
+
 ---
 
 ## Part B: What the EmpowerHER Futures Trainer's Manual says

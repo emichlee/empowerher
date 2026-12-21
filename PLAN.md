@@ -177,6 +177,16 @@ These are the building blocks every screen uses. They come from `design/style-a.
 - The AI image option (2.3) follows the AI image rule in `CLAUDE.md`.
 - **Check:** as for Module 1: `npx tsc --noEmit`, web screenshots at 390×844 against the approved screens, and resume-after-reload.
 
+## Phase 8: Module 3 (Money)
+`curriculum.md` section 5 is the source for every step and every teaching card. Same cycle as Modules 1 and 2: the new screens are designed on the prototype canvas first; build only after the user approves them.
+- 4 lessons: 3.1 Needs, wants and my money plan, 3.2 Price my product, 3.3 Saving for good and bad weeks, 3.4 Safe money. Same beats, recaps from 3.2, placeholder videos.
+- **Pretend numbers first.** Every task works with the practice family or Mariam's Sambal. Her own numbers are optional, rough amounts are fine, and they stay on the phone. The app does all the maths.
+- **Price sheet** (3.2): cost per item, price, profit per item, strategy, bundle price. Save it in the store, and use her price in the Module 2 poster and practice shop (she can still change it there).
+- **Small jar** (3.3): a This week card on Home for 4 weeks. Ticks are enough; amounts are optional and shown only as a private total. Never show missed days as failures.
+- **Practice wallet** (3.4): pretend money only, with a "Practice" label on every screen. The practice PIN is any 6 digits and is never stored. Pretend QR codes are pictures, not the camera.
+- **Do it for real** (3.4): Touch 'n Go download links and official guides, shown after the warnings (see the money rule in `CLAUDE.md`).
+- **Check:** `npx tsc --noEmit`, web screenshots at 390×844 against the approved screens, resume-after-reload, and test that the maths is right (cost per item, profit, bundle profit, budget totals).
+
 ## Verification (every phase)
 - `npx tsc --noEmit` passes, with no errors.
 - `npx expo export --platform web`, then Playwright screenshots of each screen at 390×844, compared by eye with `design/prototype/` rendered the same way.
