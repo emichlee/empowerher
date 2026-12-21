@@ -13,6 +13,10 @@ import { Screenshot, ShopPreview } from '@/lessons/m2/l22';
 import { PosterView, savePosterToGallery, SLOTS } from '@/lessons/m2/l23';
 import { CaptionCard, captionText } from '@/lessons/m2/l24';
 import { CopyButton } from '@/lessons/m2/ui';
+import { BudgetCard } from '@/lessons/m3/l31';
+import { PriceSheetCard } from '@/lessons/m3/l32';
+import { SavingPlanCard } from '@/lessons/m3/l33';
+import { SafeMoneyCard } from '@/lessons/m3/l34';
 import { VisionPreview } from '@/lessons/vision';
 import { s } from '@/strings';
 import { Answers, useStore } from '@/store';
@@ -203,6 +207,14 @@ function Body({ id, a }: { id: string; a: Answers }) {
           {a.postScreenshot && <Screenshot uri={a.postScreenshot} title={s.m2.myScreenshot} />}
         </>
       );
+    case 'budget':
+      return <BudgetCard a={a} />;
+    case 'priceSheet':
+      return <PriceSheetCard ps={a.priceSheet} />;
+    case 'saving':
+      return <SavingPlanCard />;
+    case 'safeMoney':
+      return <SafeMoneyCard />;
     default:
       return null;
   }

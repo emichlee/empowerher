@@ -44,6 +44,11 @@ export const KIT: { id: KitId; icon: IconName; tint: Tint; lesson: LessonId; cou
   },
   { id: 'poster', icon: 'image', tint: 'lilac', lesson: '2.3', count: (a) => (a.poster.saved ? '' : null) },
   { id: 'caption', icon: 'chat', tint: 'mint', lesson: '2.4', count: (a) => (a.caption.product || a.caption.price || a.postScreenshot ? '' : null) },
+  // Module 3
+  { id: 'budget', icon: 'list', tint: 'mint', lesson: '3.1', count: (a) => (a.familyPlaced.length || Object.keys(a.myPlan).length ? '' : null) },
+  { id: 'priceSheet', icon: 'tag', tint: 'coral', lesson: '3.2', count: (a) => (a.priceSheet.saved ? '' : null) },
+  { id: 'saving', icon: 'jar', tint: 'mint', lesson: '3.3', count: (a) => (a.jar.start || a.pursesSplit || a.weekPlan.good.length || a.weekPlan.bad.length ? '' : null) },
+  { id: 'safeMoney', icon: 'shield', tint: 'lilac', lesson: '3.4', count: (a) => (a.wallet.length || a.moneyScam.some(Boolean) || a.aisha.length ? '' : null) },
 ];
 
 export const kitItem = (id: string) => KIT.find((k) => k.id === id);

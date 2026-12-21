@@ -15,6 +15,10 @@ import { PrivateScreen, SafetyCardScreen, ScamScreen, SignsScreen, SkillCheckScr
 import { AskAIScreen, PhotoRecap, WhatIsAIScreen, PosterScreen, SafePhotosScreen, Take3Screen, WhichPhotoScreen } from './m2/l23';
 import { CaptionScreen, CommentsScreen, PostShowScreen, PosterRecap, SafeQuizScreen, WhereSellScreen } from './m2/l24';
 import { MessagesScreen, OneNumberScreen, RealShopScreen, ShopPracticeScreen, ShopPreviewScreen, ShopRecap } from './m2/l22';
+import { BudgetCardScreen, FamilyScreen, MeaningsScreen, MineScreen, PartsScreen, SortScreen } from './m3/l31';
+import { CalcScreen, CostsScreen, ExampleScreen as MariamCostsScreen, HoldScreen, HoldTipsScreen, MyPriceScreen, PriceSheetScreen, ProductRecap, ProfitGameScreen, WaysScreen } from './m3/l32';
+import { JarScreen, PriceRecap, PurseQuizScreen, PursesScreen, SavingPlanScreen, StoryScreen, WeekScreen } from './m3/l33';
+import { AishaScreen, EWalletScreen, JarRecap, LoanSignsScreen, MoneyScamScreen, RealTngScreen, SafeMoneyScreen, WalletScreen } from './m3/l34';
 import { IntroRecord, SafeSpace } from './welcome';
 
 // Every lesson runs Watch → Do → Show → Feel (curriculum.md section 3). Steps are in curriculum order.
@@ -24,7 +28,11 @@ const LESSON_SCREENS: Record<LessonId, ScreenDef[]> = {
   '1.1': [
     { beat: 'watch', Comp: WatchScreen },
     { beat: 'do', Comp: SafeSpace },
-    ...Array.from({ length: 8 }, (_, i): ScreenDef => ({ beat: 'do', Comp: MeterScreen, arg: i })),
+    ...Array.from({ length: 8 }, (_, i): ScreenDef => ({
+      beat: 'do',
+      Comp: MeterScreen,
+      arg: i,
+    })),
     { beat: 'do', Comp: SkillsScreen },
     { beat: 'do', Comp: StrengthsScreen },
     { beat: 'show', Comp: IntroRecord },
@@ -96,6 +104,53 @@ const LESSON_SCREENS: Record<LessonId, ScreenDef[]> = {
     { beat: 'do', Comp: SafeQuizScreen },
     { beat: 'show', Comp: PostShowScreen },
   ],
+  // Module 3. Screen order: the orange note on the prototype canvas (boards P1 to P21).
+  '3.1': [
+    { beat: 'watch', Comp: WatchScreen },
+    { beat: 'do', Comp: MeaningsScreen },
+    { beat: 'do', Comp: SortScreen },
+    { beat: 'do', Comp: PartsScreen },
+    { beat: 'do', Comp: FamilyScreen },
+    // Optional: "Skip" jumps to the Show.
+    { beat: 'do', Comp: MineScreen },
+    { beat: 'show', Comp: BudgetCardScreen },
+  ],
+  '3.2': [
+    { beat: 'watch', Comp: ProductRecap },
+    { beat: 'watch', Comp: WatchScreen },
+    { beat: 'do', Comp: CostsScreen },
+    { beat: 'do', Comp: MariamCostsScreen },
+    { beat: 'do', Comp: CalcScreen },
+    { beat: 'do', Comp: WaysScreen },
+    { beat: 'do', Comp: ProfitGameScreen },
+    // Curriculum order: My price (step 7), Hold your price (step 8), then Show the price sheet (step 9).
+    { beat: 'do', Comp: MyPriceScreen },
+    { beat: 'do', Comp: HoldScreen },
+    { beat: 'do', Comp: HoldTipsScreen },
+    { beat: 'show', Comp: PriceSheetScreen },
+  ],
+  '3.3': [
+    { beat: 'watch', Comp: PriceRecap },
+    { beat: 'watch', Comp: WatchScreen },
+    { beat: 'do', Comp: StoryScreen },
+    { beat: 'do', Comp: PursesScreen },
+    { beat: 'do', Comp: PurseQuizScreen },
+    { beat: 'do', Comp: WeekScreen },
+    { beat: 'do', Comp: JarScreen },
+    { beat: 'show', Comp: SavingPlanScreen },
+  ],
+  '3.4': [
+    { beat: 'watch', Comp: JarRecap },
+    { beat: 'watch', Comp: WatchScreen },
+    { beat: 'do', Comp: EWalletScreen },
+    { beat: 'do', Comp: WalletScreen },
+    { beat: 'do', Comp: MoneyScamScreen },
+    { beat: 'do', Comp: AishaScreen },
+    { beat: 'do', Comp: LoanSignsScreen },
+    // Show: "Save" jumps to Feel; "Do it for real" goes on to the optional Touch 'n Go screen (same as 2.2).
+    { beat: 'show', Comp: SafeMoneyScreen },
+    { beat: 'show', Comp: RealTngScreen },
+  ],
 };
 
 export function lessonScreens(id: LessonId) {
@@ -111,4 +166,8 @@ export const LESSON_ICONS: Record<LessonId, IconName> = {
   '2.2': 'chat',
   '2.3': 'camera',
   '2.4': 'shop',
+  '3.1': 'list',
+  '3.2': 'tag',
+  '3.3': 'jar',
+  '3.4': 'wallet',
 };

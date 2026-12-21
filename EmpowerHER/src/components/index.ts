@@ -14,3 +14,5 @@ export * from './FaceSlider';
 export * from './BottomNav';
 export * from './Confetti';
 export * from './DevReset';
+export * from './Word';
+export * from './WordHelp';

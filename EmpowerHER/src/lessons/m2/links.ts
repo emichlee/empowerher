@@ -21,4 +21,10 @@ export const LINKS = {
   // Opens the WhatsApp app if she has it. Nothing is sent.
   whatsapp: 'whatsapp://',
   // TODO: check with CSB — the official Facebook Help link for making a page was not found (curriculum.md 2.4).
+  // Lesson 3.4 (curriculum.md 3.4 step 6 and 7). Nothing in the app connects to a real e-wallet.
+  call999: 'tel:999',
+  tngApp: store('https://play.google.com/store/apps/details?id=my.com.tngdigital.ewallet', 'https://apps.apple.com/app/id1344696702'),
+  tngUnhcr: 'https://help.unhcr.org/malaysia/assistance-and-support/tng-ewallet/',
+  tngGuide: 'https://support.tngdigital.com.my/hc/ms-my/article_attachments/41434928798489',
+  // TODO: check with CSB — add the official KPKT i-Kredit licence check link after checking (curriculum.md 3.4 step 6).
 } as const;

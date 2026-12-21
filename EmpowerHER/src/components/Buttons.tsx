@@ -1,10 +1,11 @@
 import * as Haptics from 'expo-haptics';
 import { ReactNode } from 'react';
-import { Platform, Pressable, StyleProp, Text, View, ViewStyle } from 'react-native';
+import { Platform, Pressable, StyleProp, View, ViewStyle } from 'react-native';
 
 import { colors, fonts, MIN_TOUCH, shadow } from '@/theme';
 
 import { Icon, IconName } from './Icon';
+import { plain, wordJustTapped, Words } from './Word';
 
 export function tap() {
   if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {});
@@ -26,9 +27,10 @@ export function PrimaryButton({ label, onPress, icon, grow = true, disabled, sty
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={plain(label)}
       disabled={disabled}
       onPress={() => {
+        if (wordJustTapped()) return;
         tap();
         onPress?.();
       }}
@@ -49,7 +51,7 @@ export function PrimaryButton({ label, onPress, icon, grow = true, disabled, sty
         !disabled && pressed(st),
         style,
       ]}>
-      <Text style={{ fontFamily: fonts[900], fontSize: 18, color: colors.white }}>{label}</Text>
+      <Words inButton style={{ fontFamily: fonts[900], fontSize: 18, color: colors.white }}>{label}</Words>
       {icon && <Icon name={icon} size={22} strokeWidth={2.6} color={colors.white} />}
     </Pressable>
   );
@@ -60,9 +62,10 @@ export function SecondaryButton({ label, onPress, icon, grow = false, disabled, 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={plain(label)}
       disabled={disabled}
       onPress={() => {
+        if (wordJustTapped()) return;
         tap();
         onPress?.();
       }}
@@ -84,7 +87,7 @@ export function SecondaryButton({ label, onPress, icon, grow = false, disabled, 
         style,
       ]}>
       {icon && <Icon name={icon} size={20} color={colors.plum} />}
-      <Text style={{ fontFamily: fonts[800], fontSize: 16, color: colors.plum }}>{label}</Text>
+      <Words inButton style={{ fontFamily: fonts[800], fontSize: 16, color: colors.plum }}>{label}</Words>
     </Pressable>
   );
 }
@@ -108,8 +111,9 @@ export function TextButton({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={plain(label)}
       onPress={() => {
+        if (wordJustTapped()) return;
         tap();
         onPress?.();
       }}
@@ -118,9 +122,7 @@ export function TextButton({
         pressed(st),
       ]}>
       {icon && <Icon name={icon} size={18} color={color} />}
-      <Text style={{ fontFamily: fonts[800], fontSize: size, color, textDecorationLine: underline ? 'underline' : 'none' }}>
-        {label}
-      </Text>
+      <Words inButton style={{ fontFamily: fonts[800], fontSize: size, color, textDecorationLine: underline ? 'underline' : 'none' }}>{label}</Words>
     </Pressable>
   );
 }

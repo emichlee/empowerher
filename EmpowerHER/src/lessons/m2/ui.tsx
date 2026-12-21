@@ -4,7 +4,7 @@ import { ReactNode, useState } from 'react';
 import { Linking, Platform, Pressable, Text, View } from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
 
-import { Chip, Field, Icon, IconName, PrimaryButton, SecondaryButton, Sheet, SoonBubble, tap, TextButton } from '@/components';
+import { Chip, Field, Icon, IconName, PrimaryButton, SecondaryButton, Sheet, SoonBubble, tap, TextButton, Words } from '@/components';
 import { keepMedia } from '@/files';
 import { s } from '@/strings';
 import { colors, fonts, shadow } from '@/theme';
@@ -78,7 +78,7 @@ export function Note({ icon, text, tone = 'yellow' }: { icon: IconName; text: st
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 20, backgroundColor: bg }}>
       <Icon name={icon} size={20} color={fg} />
-      <Text style={{ flex: 1, fontFamily: fonts[800], fontSize: 15, lineHeight: 20, color: fg }}>{text}</Text>
+      <Words style={{ flex: 1, fontFamily: fonts[800], fontSize: 15, lineHeight: 20, color: fg }}>{text}</Words>
     </View>
   );
 }
@@ -411,9 +411,9 @@ export function ResultBox({ tone, icon, title, text, children }: { tone: 'good' 
     <View style={{ gap: 10, padding: 18, borderRadius: 24, backgroundColor: good ? colors.successBg : colors.coralBg }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
         <Dot icon={icon} bg={good ? colors.successFill : colors.coral} color={colors.white} iconSize={22} />
-        <Text style={{ flex: 1, fontFamily: fonts[900], fontSize: good ? 19 : 18, lineHeight: 24, color: good ? colors.successText : colors.coralText }}>{title}</Text>
+        <Words style={{ flex: 1, fontFamily: fonts[900], fontSize: good ? 19 : 18, lineHeight: 24, color: good ? colors.successText : colors.coralText }}>{title}</Words>
       </View>
-      {text ? <Text style={{ fontFamily: fonts[700], fontSize: 17, lineHeight: 25, color: colors.ink }}>{text}</Text> : null}
+      {text ? <Words style={{ fontFamily: fonts[700], fontSize: 17, lineHeight: 25, color: colors.ink }}>{text}</Words> : null}
       {children}
     </View>
   );

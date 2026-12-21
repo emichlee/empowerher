@@ -205,7 +205,7 @@ These are the building blocks every screen uses. They come from `design/style-a.
 - My Kit and Settings are new screens, not in the prototype.
 - The Phone lock screen (prototype screen 4) is left out: no PIN anywhere.
 - Font rendering and shadows on iOS differ slightly from the browser prototype.
-- Modules 3 and 4 are "Coming soon".
+- Module 4 is "Coming soon".
 - Module 1 build (4 lessons):
   - Body language (1.4) shows pictures only. The camera mirror needs expo-camera, which is not in the app.
   - The skills map is two pages with tabs ("My skills", "My strengths"). "Say my own" keeps a short recording as a card, because Expo Go cannot turn speech into text.
@@ -221,3 +221,15 @@ These are the building blocks every screen uses. They come from `design/style-a.
   - Poster (2.3): "Ask AI" is now a "Try with AI" card that is always on screen above "Save poster". Her poster is saved first. A new "What is AI?" screen (with "No thanks") comes before the prompt.
   - My Kit has 5 new items: phone safety card, practice shop, photos, poster and caption card.
   - Still to check with CSB (TODOs in the code): the iPhone Chat Lock link, the camera-location steps, the Facebook Help link, the one-number advice, whether free AI images can be used for selling, the halal reply, and the away and payment message wording.
+- Module 3 build (4 lessons):
+  - 3.2 order follows the curriculum: My price, then Hold your price, then the price sheet as the Show. On the canvas the price sheet comes before Hold your price. "My price" is a new screen (set price, pick ways, optional bundle).
+  - Hold your price (3.2): the good reply uses the full curriculum wording; the prototype shortened it.
+  - Word help: on Android the underline is solid, because Android cannot draw a dotted underline. A dotted word inside a button opens the word card; the rest of the button works as normal.
+  - New screens not on the canvas: the meaning cards and the 4 parts of a plan (3.1), the budget card (3.1 Show), the recaps for 3.2–3.4, Mariam's cost sheet, the hold tips, the story, the purse quiz, the saving plan (3.3 Show), "What is an e-wallet?", the wallet's scan, PIN, receipt, get-paid and history steps, the money real-or-scam game, and the safe money card (3.4 Show).
+  - Profit game (3.2): "My product" tab appears only when she has her own costs. Thresholds for "almost no profit" (less than 15% of the cost, at least 50 sen) and "very high" (over RM15 for Mariam, over 2.5 × cost for her own) were chosen by us.
+  - My Kit has 4 new items: money plan, price sheet, saving plan and safe money card.
+  - Sort game (3.1): each card has a "usual" box chosen by us (Data is "It depends"; Uniform counts as a need). If she picks another box, the yellow note says "Maybe. But it's a need for most families." This replaces the curriculum's one line for every answer (changed at the user's request).
+  - My own plan (3.1): she types each amount. The curriculum's quick RM50 / RM100 / RM200 buttons were removed at the user's request.
+  - My costs (3.2): starts empty (not Mariam's numbers). Every cost line can be removed and added back. "Add a cost" lets her name a cost, give an amount and pick a picture (optional). This replaces the curriculum's single "Other" line.
+  - Hold your price (3.2): the customer's numbers follow her own price. The customer asks for about 30% off (rounded to 50 sen). The bundle reply uses her own bundle if she set one, or else 3 for 10% off. With no price of her own (or Mariam's), it uses the curriculum's RM10 / RM7 / 3 for RM27.
+  - Still to check with CSB (TODOs in the code): local prices, the RM5 an hour for her time, what "Ask CSB" offers, the KPKT i-Kredit licence link, whether the Touch 'n Go rules are still current, and a Malay speaker to check the Malay words.

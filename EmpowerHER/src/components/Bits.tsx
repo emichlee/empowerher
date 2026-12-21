@@ -6,15 +6,16 @@ import { colors, fonts, radius, shadow, Tint, tints } from '@/theme';
 
 import { tap } from './Buttons';
 import { Icon, IconName } from './Icon';
+import { plain, Words } from './Word';
 
-// Screen title 26/32 plum 900, optional muted subtitle 16/23.
+// Screen title 26/32 plum 900, optional muted subtitle 16/23. Both may hold [[word]] marks (word help).
 export function Title({ children, sub, size = 26 }: { children: string; sub?: string; size?: number }) {
   return (
     <View style={{ gap: 6 }}>
-      <Text accessibilityRole="header" style={{ fontFamily: fonts[900], fontSize: size, lineHeight: size + 6, color: colors.plum }}>
-        {children}
-      </Text>
-      {sub && <Text style={{ fontFamily: fonts[700], fontSize: 16, lineHeight: 23, color: colors.muted }}>{sub}</Text>}
+      <View accessibilityRole="header" aria-label={plain(children)}>
+        <Words style={{ fontFamily: fonts[900], fontSize: size, lineHeight: size + 6, color: colors.plum }}>{children}</Words>
+      </View>
+      {sub && <Words style={{ fontFamily: fonts[700], fontSize: 16, lineHeight: 23, color: colors.muted }}>{sub}</Words>}
     </View>
   );
 }

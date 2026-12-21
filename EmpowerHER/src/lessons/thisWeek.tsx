@@ -7,11 +7,18 @@ import { Answers, CHALLENGES, ChallengeId, useStore } from '@/store';
 import { colors, fonts, shadow, Tint } from '@/theme';
 
 import { whenText } from './goals';
+import { JarCard } from './m3/l33';
 
 // "This week" challenges (curriculum.md 1.1 and 1.3): optional, done over several days, never lock a lesson.
 // Shown on the lesson-done screen now, and on Home in Phase 5 (new screen N12).
 
 export function ThisWeekCard({ challenge }: { challenge: ChallengeId }) {
+  // The small jar has its own card: a 4-week calendar (3.3, screen P16).
+  if (challenge === 'smallJar') return <JarCard />;
+  return <TickCard challenge={challenge} />;
+}
+
+function TickCard({ challenge }: { challenge: ChallengeId }) {
   const done = useStore((st) => !!st.answers.thisWeek[challenge]);
   const askRecording = useStore((st) => st.answers.askRecording);
   const plan = useStore((st) => st.answers.firstStep);
@@ -32,7 +39,19 @@ export function ThisWeekCard({ challenge }: { challenge: ChallengeId }) {
           : [s.thisWeek.post3, s.thisWeek.post3Sub];
 
   return (
-    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 22, backgroundColor: colors.white }, shadow.card]}>
+    <View
+      style={[
+        {
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 12,
+          paddingVertical: 12,
+          paddingHorizontal: 14,
+          borderRadius: 22,
+          backgroundColor: colors.white,
+        },
+        shadow.card,
+      ]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={title}
@@ -44,8 +63,23 @@ export function ThisWeekCard({ challenge }: { challenge: ChallengeId }) {
         style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
         <IconCircle icon={icon} tint={tint} size={40} iconSize={20} />
         <View style={{ flex: 1, gap: 1 }}>
-          <Text style={{ fontFamily: fonts[900], fontSize: 16, lineHeight: 21, color: done ? colors.muted : colors.ink }}>{title}</Text>
-          <Text style={{ fontFamily: fonts[700], fontSize: 13, color: colors.muted }}>{sub || s.thisWeek.from(CHALLENGES[challenge])}</Text>
+          <Text
+            style={{
+              fontFamily: fonts[900],
+              fontSize: 16,
+              lineHeight: 21,
+              color: done ? colors.muted : colors.ink,
+            }}>
+            {title}
+          </Text>
+          <Text
+            style={{
+              fontFamily: fonts[700],
+              fontSize: 13,
+              color: colors.muted,
+            }}>
+            {sub || s.thisWeek.from(CHALLENGES[challenge])}
+          </Text>
         </View>
       </Pressable>
       <Pressable
@@ -76,7 +110,10 @@ export function ThisWeekCard({ challenge }: { challenge: ChallengeId }) {
           saved={askRecording}
           onClose={() => setRecording(false)}
           onKeep={(uri) => {
-            setAnswers((a) => ({ askRecording: uri, thisWeek: { ...a.thisWeek, askSomeone: true } }));
+            setAnswers((a) => ({
+              askRecording: uri,
+              thisWeek: { ...a.thisWeek, askSomeone: true },
+            }));
             setRecording(false);
           }}
           onDelete={() => setAnswers({ askRecording: undefined })}
@@ -91,6 +128,7 @@ const LOOK: Record<ChallengeId, { icon: IconName; tint: Tint }> = {
   firstStep: { icon: 'arrow', tint: 'amber' },
   labelsCatalog: { icon: 'list', tint: 'lilac' },
   post3: { icon: 'chat', tint: 'mint' },
+  smallJar: { icon: 'jar', tint: 'mint' },
 };
 
 /** The challenge a lesson adds, if any. Labels and catalog only if she set up WhatsApp Business for real. */
@@ -103,7 +141,12 @@ export function challengeFor(id: string, answers: Answers): ChallengeId | undefi
 export function ThisWeekBlock({ challenge }: { challenge: ChallengeId }) {
   return (
     <View style={{ alignSelf: 'stretch', gap: 8 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'baseline',
+          justifyContent: 'space-between',
+        }}>
         <Text style={{ fontFamily: fonts[900], fontSize: 18, color: colors.plum }}>{s.thisWeek.title}</Text>
         <Text style={{ fontFamily: fonts[800], fontSize: 13, color: colors.muted }}>{s.thisWeek.optional}</Text>
       </View>

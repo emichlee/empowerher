@@ -42,7 +42,7 @@ export function PhotoRecap({ id, beat, next, back }: LessonCtx) {
 
 // ---- Which photo is better? Drawn examples of a jar, following the product photo rules. ----
 
-function Jar({ w = 96, good = true }: { w?: number; good?: boolean }) {
+export function Jar({ w = 96, good = true }: { w?: number; good?: boolean }) {
   return (
     <Svg width={w} height={Math.round(w * 1.15)} viewBox="0 0 100 115">
       <Ellipse cx={50} cy={110} rx={38} ry={5} fill={`rgba(0,0,0,${good ? 0.12 : 0.35})`} />

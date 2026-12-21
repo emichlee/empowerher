@@ -30,7 +30,9 @@ export default function Home() {
   const lastDone = [...MODULE_NS].reverse().find((m) => moduleDone(lessons, m));
   const challenges = LESSONS.filter((id) => lessons[id].done)
     .map((id) => challengeFor(id, answers))
-    .filter((c): c is ChallengeId => !!c);
+    .filter((c): c is ChallengeId => !!c)
+    // The small jar is used every day, so it comes first.
+    .sort((x, y) => Number(y === 'smallJar') - Number(x === 'smallJar'));
   const statusOf = (n: number): ModuleStatus => {
     if (!isModuleN(n)) return 'soon';
     if (moduleDone(lessons, n)) return 'done';

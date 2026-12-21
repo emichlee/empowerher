@@ -9,7 +9,7 @@ import { isModuleN, ModuleN, moduleDone, useStore } from '@/store';
 import { colors, fonts } from '@/theme';
 
 // Prototype screen 20: Module 1 badge, with what was added to her Business Kit.
-const CHIPS: Record<ModuleN, KitId[]> = { 1: ['map', 'ideas', 'board', 'goals'], 2: ['shop', 'photos', 'poster', 'caption'] };
+const CHIPS: Record<ModuleN, KitId[]> = { 1: ['map', 'ideas', 'board', 'goals'], 2: ['shop', 'photos', 'poster', 'caption'], 3: ['budget', 'priceSheet', 'saving', 'safeMoney'] };
 
 const PIECES: ConfettiPiece[] = [
   [34, 70, colors.accent, 20, 'r'],

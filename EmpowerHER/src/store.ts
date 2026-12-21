@@ -12,17 +12,18 @@ import { removeAllMedia } from '@/files';
 export const MODULES = {
   1: ['1.1', '1.2', '1.3', '1.4'],
   2: ['2.1', '2.2', '2.3', '2.4'],
+  3: ['3.1', '3.2', '3.3', '3.4'],
 } as const;
 export type ModuleN = keyof typeof MODULES;
-export const MODULE_NS = [1, 2] as const satisfies readonly ModuleN[];
-export const LESSONS = [...MODULES[1], ...MODULES[2]] as const;
+export const MODULE_NS = [1, 2, 3] as const satisfies readonly ModuleN[];
+export const LESSONS = [...MODULES[1], ...MODULES[2], ...MODULES[3]] as const;
 export type LessonId = (typeof LESSONS)[number];
 
 export const moduleOf = (id: LessonId) => Number(id[0]) as ModuleN;
 export const isModuleN = (n: number): n is ModuleN => (MODULE_NS as readonly number[]).includes(n);
 
 /** "This week" challenges: optional, done over several days, never lock a lesson. */
-export const CHALLENGES = { askSomeone: '1.1', firstStep: '1.3', labelsCatalog: '2.2', post3: '2.4' } as const satisfies Record<string, LessonId>;
+export const CHALLENGES = { askSomeone: '1.1', firstStep: '1.3', labelsCatalog: '2.2', post3: '2.4', smallJar: '3.3' } as const satisfies Record<string, LessonId>;
 export type ChallengeId = keyof typeof CHALLENGES;
 
 export type AvatarId = 'flower' | 'star' | 'moon' | 'leaf' | 'sun' | 'heart';
@@ -150,6 +151,84 @@ export type Answers = {
   safeQuiz: (number | null)[];
   /** Show: a screenshot of her real post (optional). */
   postScreenshot?: string;
+
+  // Lesson 3.1 Needs, wants and my money plan
+  /** Sorting game: the pile she put each of the 12 cards in (null = not sorted yet). */
+  sort: (SortPile | null)[];
+  /** "Which card surprised you?" voice note (optional). */
+  sortRecording?: string;
+  /** Practice family: money-out cards she has put in the plan, and her answer to "food went up". */
+  familyPlaced: string[];
+  familyFix?: number;
+  /** Her own plan (optional, private, rough numbers): amount by line id. */
+  myPlan: Record<string, number>;
+
+  // Lesson 3.2 Price my product
+  priceSheet: PriceSheet;
+  /** Hold your price: the reply she picked, and her recording (optional). */
+  holdPick?: number;
+  holdRecording?: string;
+
+  // Lesson 3.3 Saving for good and bad weeks
+  /** Two purses: she split Mariam's sales, and her answers to the 2 quiz questions. */
+  pursesSplit?: boolean;
+  purseQuiz: (Purse | null)[];
+  /** Good week, bad week: the cards she tapped. */
+  weekPlan: { good: string[]; bad: string[] };
+  jar: SmallJar;
+
+  // Lesson 3.4 Safe money
+  /** Practice wallet tasks done (pretend money only). The practice PIN is never stored. */
+  wallet: string[];
+  /** The practice friend she sent pretend money to (a made-up name, never a real contact). */
+  walletFriend?: string;
+  /** Money real or scam: her answer for each card. */
+  moneyScam: (ScamAnswer | null)[];
+  /** Aisha's hard week: the choices she has tried. */
+  aisha: number[];
+};
+
+export type SortPile = 'need' | 'want' | 'depends';
+export type Purse = 'business' | 'home';
+
+export type PriceSheet = {
+  /** Her product and unit ("sambal", "jar"). Empty: she uses Mariam's. */
+  product?: string;
+  unit?: string;
+  /** How many items one batch makes. */
+  batch?: number;
+  /** She chose to practise with Mariam's sambal instead of her own product. */
+  mariam?: boolean;
+  /** Batch costs in RM, by cost id (ingredients, packaging, ... or her own cost's id). */
+  costs: Record<string, number>;
+  /** Cost lines she removed (not every business has them). */
+  hidden?: string[];
+  /** Costs she added herself: a name, and a picture if she picked one. */
+  custom?: { id: string; name: string; icon?: string }[];
+  /** Her price for one item, in RM. */
+  price?: number;
+  /** The price strategies she will use (ids). */
+  strategies: string[];
+  /** Bundle deal: how many, for how much (optional). */
+  bundleN?: number;
+  bundlePrice?: number;
+  /** Set when she saves it on "My price". */
+  saved?: boolean;
+  /** She tapped "Close to others?" on the price check. */
+  checkedOthers?: boolean;
+};
+
+/** The small jar challenge (3.3): 4 weeks from the day she starts. Amounts are optional and private. */
+export type SmallJar = {
+  /** Name card id, or her own words. */
+  name?: string;
+  goal?: string;
+  /** Local date "YYYY-MM-DD" she started. */
+  start?: string;
+  /** Days she ticked ("YYYY-MM-DD"). */
+  days: string[];
+  /** Amounts in RM by day (optional). */
+  amounts: Record<string, number>;
 };
 
 export type ScamAnswer = 'real' | 'scam';
@@ -211,6 +290,16 @@ const emptyAnswers = (): Answers => ({
   caption: { checks: [] },
   comments: [],
   safeQuiz: [],
+  sort: [],
+  familyPlaced: [],
+  myPlan: {},
+  priceSheet: { costs: {}, strategies: [] },
+  purseQuiz: [],
+  weekPlan: { good: [], bad: [] },
+  jar: { days: [], amounts: {} },
+  wallet: [],
+  moneyScam: [],
+  aisha: [],
 });
 
 const emptyLessons = (): Record<LessonId, LessonProgress> =>
@@ -226,6 +315,8 @@ type Saved = {
   badges: string[];
   /** Route to resume at, e.g. "/lesson/1.3/1". */
   lastScreen?: string;
+  /** One-time tips she has seen, e.g. "wordTip". */
+  seen: Record<string, boolean>;
 };
 
 type State = Saved & {
@@ -242,6 +333,7 @@ type State = Saved & {
   setAnswers: (patch: Partial<Answers> | ((a: Answers) => Partial<Answers>)) => void;
   addBadge: (badge: string) => void;
   setLastScreen: (route?: string) => void;
+  markSeen: (key: string) => void;
 
   /** "Delete my data": wipes everything, including kept recordings and photos. */
   deleteAll: () => void;
@@ -253,6 +345,7 @@ const initial = (): Saved => ({
   lessons: emptyLessons(),
   answers: emptyAnswers(),
   badges: [],
+  seen: {},
 });
 
 export const useStore = create<State>()(
@@ -277,6 +370,7 @@ export const useStore = create<State>()(
         set((st) => ({ answers: { ...st.answers, ...(typeof patch === 'function' ? patch(st.answers) : patch) } })),
       addBadge: (badge) => set((st) => (st.badges.includes(badge) ? {} : { badges: [...st.badges, badge] })),
       setLastScreen: (route) => set({ lastScreen: route }),
+      markSeen: (key) => set((st) => (st.seen[key] ? {} : { seen: { ...st.seen, [key]: true } })),
 
       deleteAll: () => {
         removeAllMedia();
@@ -301,6 +395,7 @@ export const useStore = create<State>()(
             LESSONS.map((id) => [id, p.lessons?.[id] ?? emptyLessons()[id]]),
           ) as Record<LessonId, LessonProgress>,
           answers: { ...emptyAnswers(), ...p.answers },
+          seen: { ...p.seen },
         };
       },
       onRehydrateStorage: () => () => useStore.setState({ hydrated: true }),

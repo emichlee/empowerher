@@ -189,29 +189,44 @@ export function PrivateScreen({ id, beat, next, back }: LessonCtx) {
 
 const CARDS = s.m2.scam.cards;
 
-export const scamScore = (answers: (ScamAnswer | null)[]) => CARDS.filter((c, i) => answers[i] === c.answer).length;
+export type ScamCard = { title: string; from: string; icon: string; text: string; answer: ScamAnswer; why: string; todo: string; sign?: string; receipt?: string };
+
+export const scamScore = (answers: (ScamAnswer | null)[], cards: readonly ScamCard[] = CARDS) => cards.filter((c, i) => answers[i] === c.answer).length;
 
 // M5 and M6: real or scam? 8 cards. After each, kind feedback and the warning sign.
-export function ScamScreen({ id, beat, next, back }: LessonCtx) {
+export function ScamScreen(ctx: LessonCtx) {
   const answers = useStore((st) => st.answers.scam);
   const setAnswers = useStore((st) => st.setAnswers);
+  return <ScamGame ctx={ctx} cards={CARDS} answers={answers} save={(scam) => setAnswers({ scam })} />;
+}
+
+/** The Real or scam game, also used for the money cards in lesson 3.4. Saves after every answer. */
+export function ScamGame({
+  ctx: { id, beat, next, back },
+  cards,
+  answers,
+  save,
+}: {
+  ctx: LessonCtx;
+  cards: readonly ScamCard[];
+  answers: (ScamAnswer | null)[];
+  save: (answers: (ScamAnswer | null)[]) => void;
+}) {
   // Start at the first card she hasn't answered.
-  const firstOpen = CARDS.findIndex((_, i) => !answers[i]);
-  const [i, setI] = useState(firstOpen < 0 ? CARDS.length : firstOpen);
+  const firstOpen = cards.findIndex((_, i) => !answers[i]);
+  const [i, setI] = useState(firstOpen < 0 ? cards.length : firstOpen);
   const [showing, setShowing] = useState(false);
 
   const answer = (v: ScamAnswer) => {
-    setAnswers((a) => {
-      const scam = [...a.scam];
-      while (scam.length < CARDS.length) scam.push(null);
-      scam[i] = v;
-      return { scam };
-    });
+    const list = [...answers];
+    while (list.length < cards.length) list.push(null);
+    list[i] = v;
+    save(list);
     setShowing(true);
   };
 
-  if (i >= CARDS.length) {
-    const score = scamScore(answers);
+  if (i >= cards.length) {
+    const score = scamScore(answers, cards);
     return (
       <Screen
         bottom={
@@ -220,14 +235,14 @@ export function ScamScreen({ id, beat, next, back }: LessonCtx) {
           </BottomBar>
         }>
         <TopBar label={label(id)} beat={beat} onBack={back} />
-        <LabelRow label={s.m2.scam.eyebrow} meta={s.m2.of(CARDS.length, CARDS.length)} />
-        <ResultBox tone="good" icon="star" title={s.m2.scam.scoreTitle} text={`${s.m2.scam.score(score, CARDS.length)} ${s.m2.scam.scoreSub}`} />
+        <LabelRow label={s.m2.scam.eyebrow} meta={s.m2.of(cards.length, cards.length)} />
+        <ResultBox tone="good" icon="star" title={s.m2.scam.scoreTitle} text={`${s.m2.scam.score(score, cards.length)} ${s.m2.scam.scoreSub}`} />
         <LinkRow
           icon="refresh"
           title={s.m2.scam.playAgain}
           dashed
           onPress={() => {
-            setAnswers({ scam: [] });
+            save([]);
             setI(0);
             setShowing(false);
           }}
@@ -236,10 +251,10 @@ export function ScamScreen({ id, beat, next, back }: LessonCtx) {
     );
   }
 
-  const card = CARDS[i];
+  const card = cards[i];
   const picked = answers[i];
   const right = picked === card.answer;
-  const meta = s.m2.of(i + 1, CARDS.length);
+  const meta = s.m2.of(i + 1, cards.length);
 
   if (showing && picked) {
     const title = card.answer === 'scam' ? (right ? s.m2.scam.goodScam : s.m2.scam.trickyScam) : right ? s.m2.scam.goodReal : s.m2.scam.trickyReal;
@@ -261,7 +276,7 @@ export function ScamScreen({ id, beat, next, back }: LessonCtx) {
         <LabelRow label={s.m2.scam.eyebrow} meta={meta} />
         <ResultBox tone="good" icon={right ? 'check' : 'eye'} title={title} text={card.why} />
         <ResultBox tone="coral" icon="bulb" title={s.m2.whatToDo} text={card.todo} />
-        {'sign' in card && card.sign ? <Note icon="warn" text={card.sign} /> : null}
+        {card.sign ? <Note icon="warn" text={card.sign} /> : null}
       </Screen>
     );
   }
@@ -288,7 +303,7 @@ export function ScamScreen({ id, beat, next, back }: LessonCtx) {
           <Text style={{ fontFamily: fonts[800], fontSize: 19, lineHeight: 27, color: colors.ink }}>{card.text}</Text>
         </View>
       </WhiteCard>
-      {'receipt' in card && card.receipt ? (
+      {card.receipt ? (
         <View style={{ alignSelf: 'center', width: 200, padding: 14, borderRadius: 18, backgroundColor: colors.white, borderWidth: 2, borderColor: colors.inputBorder, alignItems: 'center', gap: 6 }}>
           <Icon name="check" size={28} strokeWidth={3} color={colors.successFill} />
           <Text style={{ fontFamily: fonts[900], fontSize: 14, color: colors.ink }}>{s.m2.scam.receipt}</Text>
