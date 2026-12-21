@@ -169,6 +169,14 @@ These are the building blocks every screen uses. They come from `design/style-a.
    - Allow local network access if iOS asks.
 4. If the phone can't connect: `npx expo install @expo/ngrok` (a local install, so no password is needed). Then restart with `npx expo start --go --tunnel` and give the new QR code and `exp://` link.
 
+## Phase 7: Module 2 (Phone and online)
+`curriculum.md` section 4 is the source for every step. Same cycle as Module 1: the new screens are designed on the prototype canvas first; build only after the user approves them.
+- 4 lessons: 2.1 Phone basics and staying safe, 2.2 Set up my shop on WhatsApp, 2.3 Photos and poster, 2.4 Post and sell safely. Same Watch → Do → Show → Feel beats, recaps from 2.2, placeholder videos.
+- **Practise here / Do it for real.** Every task in another app has a pretend version inside the app, plus optional buttons that open the real app's store page and the official instructions (links in the curriculum). Open links with expo-linking or `Linking.openURL`. Nothing inside the app connects to WhatsApp, Facebook or any AI.
+- Likely libraries (check each is in Expo Go before `npx expo install`): `expo-clipboard` (copy the caption and the AI prompt), `react-native-view-shot` and `expo-media-library` (save the poster to the phone), `expo-image-picker` (camera and gallery, already installed).
+- The AI image option (2.3) follows the AI image rule in `CLAUDE.md`.
+- **Check:** as for Module 1: `npx tsc --noEmit`, web screenshots at 390×844 against the approved screens, and resume-after-reload.
+
 ## Verification (every phase)
 - `npx tsc --noEmit` passes, with no errors.
 - `npx expo export --platform web`, then Playwright screenshots of each screen at 390×844, compared by eye with `design/prototype/` rendered the same way.

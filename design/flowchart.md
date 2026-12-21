@@ -61,10 +61,11 @@ Learner-facing module numbers are 1 to 4. Curriculum Module 6 shows as **Module 
 Outlines only; each module is designed in detail before it is built. Lesson numbers follow `curriculum.md`.
 
 **Module 2: Digital literacy**
-- 2.1 Phone basics and safety: a quick phone check she can skip; screen lock, hiding chats, logging out; a game, "real message or scam?" Never share a TAC, OTP or PIN.
-- 2.2 Set up my shop online: WhatsApp Business days 1 to 3 (profile, greeting, quick replies), a Facebook page and one post; Marketplace, groups, meeting safely. This week: labels and catalog. Adds to the Business Kit.
-- 2.3 Photos and poster: take 3 photos (whole, close-up, in use) with window light and no flash, then make a Canva poster with product, price and contact. Adds to the Business Kit.
-- 2.4 Captions and posting: write a caption (with a no-AI template in v1) and check it yourself, then post. This week: post 3 times and answer one comment.
+Each task in another app has "Practise here" (inside the app, for everyone) and an optional "Do it for real" (links to the real app and the official instructions).
+- 2.1 Phone basics and staying safe: a skill check she can skip (including taking a screenshot); screen lock, WhatsApp Chat Lock, logging out; a game, "real message or scam?", including scams aimed at sellers; Semak Mule and 997.
+- 2.2 Set up my shop on WhatsApp: what one number on one phone means (everyone who chats with her sees the business); a practice shop profile, greeting and quick replies; the real WhatsApp Business is optional. This week: labels and catalog. Adds to the Business Kit.
+- 2.3 Photos and poster: which photo is better; safe photos; take 3 photos (whole, close-up, in use); an in-app poster maker, or an optional AI image prompt for ChatGPT or Gemini. Adds to the Business Kit.
+- 2.4 Post and sell safely: where to sell; a caption template; answering 3 comments; a safe selling quiz (a screenshot is not payment); posting for real on WhatsApp or a Facebook page is optional. This week: post 3 times and answer one comment.
 - Then the badge.
 
 **Module 3: Financial literacy**
