@@ -11,9 +11,9 @@ Learner-facing module numbers are 1 to 4. Curriculum Module 6 shows as **Module 
 1. **Open the app.** On her own phone, or a phone she shares.
 2. **First time here?**
    - Yes: go to Welcome.
-   - No: go to Home. If a privacy lock is set, she enters her PIN first.
+   - No: go to Home. There is no PIN or app lock (decided 21 December 2026).
 3. **Welcome page:** the logo, "Welcome!", a big play button for the welcome video, and a next arrow.
-4. **Quick set-up** *(my suggestion)*: pick a nickname and a picture, with an optional privacy lock. No real name or ID.
+4. **Quick set-up** *(my suggestion)*: pick a nickname and a picture. No real name or ID.
 
 **Module 1: Orientation and confidence.** Guided, one lesson after another.
 - **1.1 Welcome and my strengths:** the welcome video, the safe-space promises, the confidence meter (8 statements, each level a different face), the skills and interests map, and a 20-second voice note (private). Adds to the Business Kit.
@@ -29,7 +29,7 @@ Learner-facing module numbers are 1 to 4. Curriculum Module 6 shows as **Module 
   - **Resource library:** short videos and guides (Canva, WhatsApp Business, photos, scams, Touch 'n Go).
   - **Examples library:** Mariam's Sambal (plan, price sheet, budget, pitch and messages).
   - **About CSB:** who CSB is, how to reach them, and the group chat.
-  - **Settings and privacy** *(my suggestion)*: privacy lock, log out, delete my things. Language comes later.
+  - **Settings and privacy** *(my suggestion)*: delete my data (with a confirmation). Language comes later.
 - Tapping a module opens its Activity page, which shows its lessons as bubbles.
 - Each module ends with a badge and comes back to Home.
 

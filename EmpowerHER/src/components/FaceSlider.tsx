@@ -78,7 +78,7 @@ export function FaceSlider({ value, onChange }: { value: FaceLevel | null; onCha
         {...pan.panHandlers}
         accessible
         accessibilityRole="adjustable"
-        accessibilityLabel={s.l16.slider}
+        accessibilityLabel={s.meter.slider}
         accessibilityValue={{ text: value === null ? undefined : s.faces[value] }}
         accessibilityActions={[{ name: 'increment' }, { name: 'decrement' }]}
         onAccessibilityAction={(e) => {
@@ -110,8 +110,8 @@ export function FaceSlider({ value, onChange }: { value: FaceLevel | null; onCha
       </View>
 
       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-        <Text style={{ fontFamily: fonts[900], fontSize: 15, color: colors.muted }}>{s.l16.low}</Text>
-        <Text style={{ fontFamily: fonts[900], fontSize: 15, color: colors.muted }}>{s.l16.high}</Text>
+        <Text style={{ fontFamily: fonts[900], fontSize: 15, color: colors.muted }}>{s.meter.low}</Text>
+        <Text style={{ fontFamily: fonts[900], fontSize: 15, color: colors.muted }}>{s.meter.high}</Text>
       </View>
     </View>
   );

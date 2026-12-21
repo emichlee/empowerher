@@ -21,8 +21,7 @@ import { s } from '@/strings';
 import { useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
-import { label } from './common';
-import { LessonCtx } from './engine';
+import { label, LessonCtx } from './engine';
 
 const LEVEL_COLOURS = [
   [colors.successBg, colors.success],
@@ -34,7 +33,7 @@ function LevelPill({ level }: { level: number }) {
   const [bg, fg] = LEVEL_COLOURS[level];
   return (
     <View style={{ paddingVertical: 2, paddingHorizontal: 10, borderRadius: 999, backgroundColor: bg }}>
-      <Text style={{ fontFamily: fonts[800], fontSize: 14, color: fg }}>{s.l18.levels[level]}</Text>
+      <Text style={{ fontFamily: fonts[800], fontSize: 14, color: fg }}>{s.practice.levels[level]}</Text>
     </View>
   );
 }
@@ -42,7 +41,7 @@ function LevelPill({ level }: { level: number }) {
 function Header({ situation, level }: { situation: number; level: number }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', flexWrap: 'wrap', gap: 8 }}>
-      <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.muted }}>{s.l18.situations[situation]}</Text>
+      <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.muted }}>{s.practice.situations[situation]}</Text>
       <LevelPill level={level} />
     </View>
   );
@@ -67,9 +66,14 @@ function Me({ text }: { text: string }) {
   );
 }
 
-// 1.8 Do: choose a situation, a level and a way to practise. The AI partner is hidden in v1.
-export function L18Choose({ id, beat, next, back }: LessonCtx) {
+/** The chooser's step in lesson 1.4's Do beat (after Example, Body, Phrases, Say it out loud). */
+export const CHOOSE_STEP = 4;
+
+// 1.4 Do: choose a situation, a level and a way to practise. All 5 x 3 stay open. The AI partner is hidden in v1.
+// Prototype screen 17.
+export function ChooseScreen({ id, beat, next, back }: LessonCtx) {
   const setup = useStore((st) => st.answers.practiceSetup);
+  const runs = useStore((st) => st.answers.practice);
   const setAnswers = useStore((st) => st.setAnswers);
   const set = (p: Partial<typeof setup>) => setAnswers((a) => ({ practiceSetup: { ...a.practiceSetup, ...p } }));
   const modes: { id: 'pick' | 'say'; icon: IconName }[] = [
@@ -81,13 +85,13 @@ export function L18Choose({ id, beat, next, back }: LessonCtx) {
     <Screen
       bottom={
         <BottomBar>
-          <PrimaryButton label={s.l18.start} icon="play" onPress={next} />
+          <PrimaryButton label={s.practice.start} icon="play" onPress={next} />
         </BottomBar>
       }>
       <TopBar label={label(id)} beat={beat} onBack={back} />
-      <Title size={24}>{s.l18.title}</Title>
+      <Title size={24}>{s.practice.title}</Title>
       <View style={{ gap: 8 }}>
-        {s.l18.situations.map((t, i) => {
+        {s.practice.situations.map((t, i) => {
           const on = setup.situation === i;
           return (
             <Pressable
@@ -108,12 +112,18 @@ export function L18Choose({ id, beat, next, back }: LessonCtx) {
                 <Text style={{ fontFamily: fonts[900], fontSize: 13, color: on ? colors.white : colors.muted }}>{i + 1}</Text>
               </View>
               <Text style={{ flex: 1, fontFamily: fonts[800], fontSize: 15, color: colors.ink }}>{t}</Text>
+              {runs.some((r) => r.situation === i) && (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
+                  <Icon name="check" size={14} strokeWidth={3} color={colors.success} />
+                  <Text style={{ fontFamily: fonts[800], fontSize: 12, color: colors.success }}>{s.practice.practised}</Text>
+                </View>
+              )}
             </Pressable>
           );
         })}
       </View>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        {s.l18.levels.map((t, i) => {
+        {s.practice.levels.map((t, i) => {
           const on = setup.level === i;
           return (
             <Pressable
@@ -134,7 +144,7 @@ export function L18Choose({ id, beat, next, back }: LessonCtx) {
       <View style={{ flexDirection: 'row', gap: 10 }}>
         {modes.map((m) => {
           const on = setup.mode === m.id;
-          const [name, desc] = s.l18.modes[m.id];
+          const [name, desc] = s.practice.modes[m.id];
           return (
             <Pressable
               key={m.id}
@@ -161,8 +171,8 @@ export function L18Choose({ id, beat, next, back }: LessonCtx) {
   );
 }
 
-// 1.8 Show: "Pick a reply" chat, or "Say it" recording, depending on her choice.
-export function L18Practice(ctx: LessonCtx) {
+// 1.4 Show: "Pick a reply" chat, or "Say it" recording, depending on her choice. Prototype screen 18.
+export function PracticeScreen(ctx: LessonCtx) {
   const mode = useStore((st) => st.answers.practiceSetup.mode);
   return mode === 'say' ? <L18Say {...ctx} /> : <L18Chat {...ctx} />;
 }
@@ -180,7 +190,7 @@ const orderFor = (situation: number, turn: number) => ORDERS[(situation * 2 + tu
 function L18Chat({ id, beat, next, back }: LessonCtx) {
   const { situation, level } = useStore((st) => st.answers.practiceSetup);
   const setAnswers = useStore((st) => st.setAnswers);
-  const script = s.l18.scripts[situation];
+  const script = s.practice.scripts[situation];
   const [picks, setPicks] = useState<number[]>([]);
   const turn = picks.length;
 
@@ -207,7 +217,7 @@ function L18Chat({ id, beat, next, back }: LessonCtx) {
       </View>
       {turn < script.turns.length && (
         <View style={{ gap: 8, marginTop: 4 }}>
-          <Text style={{ fontFamily: fonts[900], fontSize: 15, color: colors.plum }}>{s.l18.chooseReply}</Text>
+          <Text style={{ fontFamily: fonts[900], fontSize: 15, color: colors.plum }}>{s.practice.chooseReply}</Text>
           {orderFor(situation, turn).map((i, pos) => {
             const r = script.turns[turn].replies[i];
             return (
@@ -241,7 +251,7 @@ function L18Say({ id, beat, next, back }: LessonCtx) {
   const { situation, level } = useStore((st) => st.answers.practiceSetup);
   const setAnswers = useStore((st) => st.setAnswers);
   const v = useVoice(30);
-  const first = s.l18.scripts[situation].turns[0];
+  const first = s.practice.scripts[situation].turns[0];
   const best = first.replies.find((r) => r.q === 2) ?? first.replies[0];
 
   const keep = async () => {
@@ -261,9 +271,9 @@ function L18Say({ id, beat, next, back }: LessonCtx) {
       <TopBar label={label(id)} beat={beat} onBack={back} />
       <Header situation={situation} level={level} />
       <Them text={first.them[level]} />
-      <Title size={20}>{s.l18.yourTurn}</Title>
+      <Title size={20}>{s.practice.yourTurn}</Title>
       <View style={{ gap: 4, padding: 14, borderRadius: 20, backgroundColor: colors.coralBg }}>
-        <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.coralText }}>{s.l18.youCouldSay}</Text>
+        <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.coralText }}>{s.practice.youCouldSay}</Text>
         <Text style={{ fontFamily: fonts[800], fontSize: 16, lineHeight: 22, color: colors.ink }}>“{best.text}”</Text>
       </View>
       <RecordPanel v={v} privateText={s.recorder.privateKeep} />
@@ -271,8 +281,9 @@ function L18Say({ id, beat, next, back }: LessonCtx) {
   );
 }
 
-// 1.8 Show: kind feedback. One thing she did well first, then one thing to try.
-export function L18Feedback({ id, beat, next, back, jump }: LessonCtx) {
+// 1.4 Show: kind feedback. One thing she did well first, then one thing to try. Prototype screen 19.
+// She must finish one practice to end the lesson; "Try another" goes back to the chooser.
+export function FeedbackScreen({ id, beat, next, back, jump }: LessonCtx) {
   const nickname = useStore((st) => st.nickname);
   const last = useStore((st) => st.answers.practice[st.answers.practice.length - 1]);
   const addBadge = useStore((st) => st.addBadge);
@@ -281,11 +292,11 @@ export function L18Feedback({ id, beat, next, back, jump }: LessonCtx) {
     if (last) addBadge('practice');
   }, [last, addBadge]);
 
-  const script = s.l18.scripts[last?.situation ?? 0];
-  let well: string = s.l18.genericWell;
+  const script = s.practice.scripts[last?.situation ?? 0];
+  let well: string = s.practice.genericWell;
   let tryNext = script.extra;
   if (last?.mode === 'say') {
-    well = s.l18.sayWell;
+    well = s.practice.sayWell;
   } else if (last?.picks) {
     const chosen = last.picks.map((p, t) => script.turns[t].replies[p]);
     well = chosen.find((r) => r.q === 2)?.well ?? chosen.find((r) => r.well)?.well ?? well;
@@ -296,33 +307,42 @@ export function L18Feedback({ id, beat, next, back, jump }: LessonCtx) {
     <Screen
       bottom={
         <BottomBar>
-          <PrimaryButton label={s.common.next} icon="arrow" onPress={next} />
-          <SecondaryButton label={s.l18.again} icon="refresh" onPress={() => jump('do')} />
+          <PrimaryButton label={s.common.next} icon="arrow" onPress={next} disabled={!last} />
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <SecondaryButton label={s.practice.again} icon="refresh" grow onPress={() => jump('show')} />
+            <SecondaryButton label={s.practice.tryAnother} icon="arrow" grow onPress={() => jump('do', CHOOSE_STEP)} />
+          </View>
         </BottomBar>
       }>
       <TopBar label={label(id)} beat={beat} onBack={back} />
-      <Title size={28}>{s.l18.niceWork(nickname.trim())}</Title>
-      <View style={{ gap: 10, padding: 18, borderRadius: 24, backgroundColor: colors.successBg }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.successFill, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="check" size={20} strokeWidth={3} color={colors.white} />
+      {!last ? (
+        <Title size={24}>{s.practice.needOne}</Title>
+      ) : (
+        <>
+          <Title size={28}>{s.practice.niceWork(nickname.trim())}</Title>
+          <View style={{ gap: 10, padding: 18, borderRadius: 24, backgroundColor: colors.successBg }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.successFill, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="check" size={20} strokeWidth={3} color={colors.white} />
+              </View>
+              <Text style={{ fontFamily: fonts[900], fontSize: 17, color: colors.successText }}>{s.practice.didWell}</Text>
+            </View>
+            <Text style={{ fontFamily: fonts[700], fontSize: 17, lineHeight: 25, color: colors.ink }}>{well}</Text>
           </View>
-          <Text style={{ fontFamily: fonts[900], fontSize: 17, color: colors.successText }}>{s.l18.didWell}</Text>
-        </View>
-        <Text style={{ fontFamily: fonts[700], fontSize: 17, lineHeight: 25, color: colors.ink }}>{well}</Text>
-      </View>
-      <View style={{ gap: 10, padding: 18, borderRadius: 24, backgroundColor: colors.coralBg }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <IconCircle icon="bulb" size={36} iconSize={20} bg={colors.coral} color={colors.white} />
-          <Text style={{ fontFamily: fonts[900], fontSize: 17, color: colors.coralText }}>{s.l18.tryNext}</Text>
-        </View>
-        <Text style={{ fontFamily: fonts[700], fontSize: 17, lineHeight: 25, color: colors.ink }}>{tryNext}</Text>
-      </View>
-      {last && (
-        <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 999, backgroundColor: colors.white }, shadow.card]}>
-          <IconCircle icon="medal" tint="yellow" size={44} iconSize={24} />
-          <Text style={{ flex: 1, fontFamily: fonts[900], fontSize: 16, color: colors.ink }}>{s.l18.badge}</Text>
-        </View>
+          <View style={{ gap: 10, padding: 18, borderRadius: 24, backgroundColor: colors.coralBg }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+              <IconCircle icon="bulb" size={36} iconSize={20} bg={colors.coral} color={colors.white} />
+              <Text style={{ fontFamily: fonts[900], fontSize: 17, color: colors.coralText }}>{s.practice.tryNext}</Text>
+            </View>
+            <Text style={{ fontFamily: fonts[700], fontSize: 17, lineHeight: 25, color: colors.ink }}>{tryNext}</Text>
+          </View>
+          {last && (
+            <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 16, borderRadius: 999, backgroundColor: colors.white }, shadow.card]}>
+              <IconCircle icon="medal" tint="yellow" size={44} iconSize={24} />
+              <Text style={{ flex: 1, fontFamily: fonts[900], fontSize: 16, color: colors.ink }}>{s.practice.badge}</Text>
+            </View>
+          )}
+        </>
       )}
     </Screen>
   );

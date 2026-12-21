@@ -30,7 +30,7 @@ export type LessonProgress = {
 export type IdeaAnswer = 'yes' | 'notSure' | 'no';
 
 /** check: answers to the 3 idea-check questions in lesson 1.2 (null = not answered). */
-export type Idea = { id: string; name: string; mix: string[]; have: string[]; check: (IdeaAnswer | null)[] };
+export type Idea = { id: string; name: string; mix: string[]; have: string[]; check: (IdeaAnswer | null)[]; nameRecording?: string };
 
 export type FirstStepPlan = {
   step?: string;
@@ -70,9 +70,11 @@ export type Answers = {
   promises: string[];
   /** Confidence meter "before" (8 answers, null = not answered). */
   meterBefore: (FaceLevel | null)[];
-  /** Picked skill and strength card ids, and her own added skills. */
+  /** Picked card keys: skill ids, strength ids, and her own cards. */
   skills: string[];
+  /** Her own cards, as keys: "own:<text>" (typed) or "voice:<uri>" (said). */
   ownSkills: string[];
+  ownStrengths: string[];
   /** Show: voice note, or the one card she tapped instead of recording. */
   introRecording?: string;
   introCard?: string;
@@ -109,6 +111,7 @@ const emptyAnswers = (): Answers => ({
   promises: [],
   skills: [],
   ownSkills: [],
+  ownStrengths: [],
   ideas: [],
   vision: [],
   goals: {},

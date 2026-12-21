@@ -9,6 +9,9 @@ export const en = {
     listenSoon: 'Listen is coming soon.',
     next: 'Next',
     skip: 'Skip for now',
+    skipShort: 'Skip',
+    change: 'Change',
+    save: 'Save',
     again: 'Again',
     done: 'Done',
     keep: 'Keep it',
@@ -59,34 +62,31 @@ export const en = {
   module1: {
     top: 'Module 1',
     title: 'My strengths',
-    sub: '8 short lessons. About 10 minutes each.',
-    progress: (n: number) => `${n} of 8`,
+    sub: '4 lessons. About 10 to 15 minutes each. You can stop and come back.',
+    progress: (n: number) => `${n} of 4`,
     start: 'Start',
     continue: 'Go on',
     lockedHint: 'Finish the lesson before this one first.',
     doneLabel: 'Done',
+    open: 'Open',
+    minutes: (n: number) => `About ${n} min`,
   },
   lesson: {
     label: (id: string) => `Lesson ${id}`,
+    // Learner-facing names. Source: curriculum.md section 3.
     names: {
-      '1.1': 'Welcome video',
-      '1.2': 'My skills',
-      '1.3': 'Mix into ideas',
-      '1.4': 'Vision board',
-      '1.5': 'My two goals',
-      '1.6': 'Confidence meter',
-      '1.7': 'Say it out loud',
-      '1.8': 'Practice talking',
+      '1.1': 'Welcome and my strengths',
+      '1.2': 'From strengths to ideas',
+      '1.3': 'My dream and my goals',
+      '1.4': 'Speak up',
     },
+    minutes: { '1.1': 13, '1.2': 12, '1.3': 13, '1.4': 14 },
+    // Placeholder video cards. CSB will record the videos later.
     watch: {
       '1.1': ['A welcome from your mentor', '“You don’t need to be perfect. Today you do one small thing.”'],
-      '1.2': ['What are you good at?', '“Think about what you do well, and what you enjoy.”'],
-      '1.3': ['Mix your skills into ideas', '“Two skills together can make a business idea.”'],
-      '1.4': ['Picture your future', '“If nothing stopped you, what would your life look like in 3 years?”'],
-      '1.5': ['Set two goals', '“One goal for you. One goal for money.”'],
-      '1.6': ['How do you feel today?', '“There are no wrong answers. You will do this again at the end.”'],
-      '1.7': ['Say it out loud', '“Practise telling a customer what you make.”'],
-      '1.8': ['Talk with customers', '“Practise what to say. Mistakes are fine here.”'],
+      '1.2': ['Mariam’s story', '“My cooking, my phone and my neighbours became weekly orders.”'],
+      '1.3': ['Dream without limits', '“If nothing stopped you, what would your life look like in 3 years?”'],
+      '1.4': ['Speak like a businesswoman', '“Say who you are and what you make. Short and clear is fine.”'],
     },
     watchMeta: ['2 min', 'Captions on'],
     play: 'Play',
@@ -94,19 +94,51 @@ export const en = {
     feelSub: 'Tap one face. There is no wrong answer.',
     doneTitle: (id: string) => `Lesson ${id} done!`,
     doneText: {
-      '1.1': 'Your voice note is saved. Only you can hear it.',
-      '1.2': 'Your skills map is in your Business Kit.',
-      '1.3': 'Your ideas are saved. Your favourite is ready.',
-      '1.4': 'Your vision board is in your Business Kit.',
-      '1.5': 'Your goals are in your Business Kit.',
-      '1.6': 'Your answers are saved. Only you can see them.',
-      '1.7': 'Well done for saying it out loud.',
-      '1.8': 'Well done for practising.',
+      '1.1': 'Your map and your voice note are saved. Only you can see them.',
+      '1.2': 'Your ideas are saved. Your favourite is ready.',
+      '1.3': 'Your goal card is in your Business Kit.',
+      '1.4': 'Well done for speaking up.',
     },
-    lessonsDone: (n: number) => `${n} of 8 lessons`,
+    lessonsDone: (n: number) => `${n} of 4 lessons`,
     nextLesson: 'Next lesson',
     finishModule: 'Finish Module 1',
     backToLessons: 'Back to lessons',
+  },
+  thisWeek: {
+    title: 'This week',
+    optional: 'Optional',
+    from: (id: string) => `From lesson ${id}`,
+    askSomeone: 'Ask someone: “What am I good at?”',
+    askSub: 'Record their answer. You can skip.',
+    firstStep: (step?: string) => (step ? `Do my first step: ${step}` : 'Do my first step'),
+    firstStepSub: 'Tick it when you have done it.',
+    when: (day?: string, time?: string) => [day, time].filter(Boolean).join(', '),
+    done: 'Done',
+    tick: (name: string) => `Tick: ${name}`,
+  },
+  recap: {
+    eyebrow: 'Quick recap',
+    mapTitle: 'Last time, you made your map',
+    mapSub: 'Tap the card you are most proud of.',
+    proud: (name: string) => `${name}! That is a real strength. Today we turn it into ideas.`,
+    noCards: 'Your map is empty. That is okay. Today you will see ideas from other women.',
+    ideaTitle: 'Your favourite idea',
+    ideaSub: 'Is this still your favourite? Keep it or choose another.',
+    keep: 'Keep it',
+    choose: 'Choose another',
+    noIdea: 'No idea yet. That is okay. You can make one later.',
+    goalTitle: 'Your goal card',
+    goalSub: 'Listen to your goal. Now let’s practise talking about your idea.',
+    noGoal: 'Your goal card is empty. That is okay. Let’s practise talking.',
+  },
+  safe: {
+    title: 'This is your safe space',
+    ours: 'Our promises to you',
+    // Source: curriculum.md 1.1 "My safe space".
+    promises: ['What you make stays on your phone.', 'You can skip any step.', 'There are no wrong answers.', 'You can stop and come back.'],
+    yours: 'Your promises to yourself',
+    yoursSub: 'Tap any that feel right.',
+    mine: ['I will be kind to myself', 'I will try one small thing', 'I can go slowly', 'Mistakes help me learn', 'I can ask for help'],
   },
   recorder: {
     tapToRecord: 'Tap to record',
@@ -117,14 +149,21 @@ export const en = {
     needMic: 'To record, allow the microphone in your phone settings.',
     cantRecord: 'Recording does not work here. You can skip.',
   },
-  l11: {
+  intro: {
     title: 'Say your name and one thing you are good at',
     examplePrefix: 'For example: ',
     example: '“My name is Mariam. I am good at cooking.”',
+    tapCard: 'Tap a card instead',
+    cardTitle: 'Tap one thing you are good at',
+    cardSaved: (name: string) => `You picked: ${name}`,
+    noCards: 'Your map is empty. You can skip.',
   },
-  l12: {
+  skills: {
+    tabSkills: 'My skills',
+    tabStrengths: 'My strengths',
     title: 'What do you do well? What do you enjoy?',
     sub: 'Tap all that fit you.',
+    // Source: curriculum.md 1.1 "My skills and interests map".
     skills: {
       cooking: 'Cooking',
       sewing: 'Sewing',
@@ -135,18 +174,28 @@ export const en = {
       talking: 'Talking to people',
       phone: 'Using a phone',
     },
+    strengthsTitle: 'What strengths do people see in you?',
+    // Source: curriculum.md 1.1 "Strengths people see in me".
+    strengths: {
+      patience: 'Patience',
+      courage: 'Courage',
+      faith: 'Faith',
+      kindness: 'Kindness',
+      hardWork: 'Hard work',
+      calm: 'Staying calm',
+    },
     addOwn: 'Add my own',
+    writeOwn: 'Write my own',
+    sayOwn: 'Say my own',
     addOwnTitle: 'Add my own',
     addOwnPlaceholder: 'For example: baking',
     add: 'Add',
-    remove: 'Remove',
-    ask: 'Ask someone who knows you: “What am I good at?”',
-    askOptional: 'Optional',
-    askSaved: 'Saved',
-    askTitle: 'Ask someone',
-    askSub: 'Ask: “What am I good at?” Record their answer.',
+    sayOwnTitle: 'Say your own',
+    sayOwnSub: 'Say one thing you are good at. Only you can hear it.',
+    voiceCard: 'In my voice',
+    voiceCardN: (n: number) => `In my voice ${n}`,
   },
-  l13: {
+  ideas: {
     title: 'Mix your cards',
     sub: 'Drag 2 or 3 cards into the circle. Or tap them.',
     dropHere: 'Put cards here',
@@ -180,8 +229,36 @@ export const en = {
     } as Record<string, readonly [string, string]>,
     ownIdeaName: (a: string, b: string) => `${a} + ${b}`,
     ownIdeaText: 'Your own idea. Tap the pencil to name it.',
+    namesFor: (nick: string) => (nick ? [`${nick}'s Home Shop`, `Made by ${nick}`] : ['My Home Shop']),
+    sayName: 'Say the name',
+    sayNameTitle: 'Say your business name',
+    sayNameSub: 'Only you can hear it.',
+    recorded: 'Recorded',
+    yesCount: (n: number) => `${n} of 3 yes`,
   },
-  l14: {
+  examples: {
+    title: 'Mix what you have',
+    sub: 'Other women mixed their cards like this. Tap to hear.',
+    watched: 'Mariam’s story · 3 min',
+    go: 'Now mix my cards',
+    // Overlap examples. Source: curriculum.md section 3 "Overlap examples".
+    items: [
+      { parts: ['Cooking', 'Phone', 'Neighbours'], result: 'Weekly meal orders on WhatsApp' },
+      { parts: ['Sewing', 'Two languages'], result: 'Repairs for families who speak your language' },
+      { parts: ['Drawing', 'Canva'], result: 'Name labels and greeting cards' },
+    ],
+  },
+  ideaCheck: {
+    eyebrow: (n: number, of: number) => `Check idea ${n} of ${of}`,
+    // Source: curriculum.md 1.2 "Idea check".
+    questions: ['I can start this month with what I have.', 'People near me would buy it.', 'It is safe and legal for me to do.'],
+    answers: { yes: 'Yes', notSure: 'Not sure', no: 'No' },
+    // TODO: check with CSB what guidance to give about which kinds of selling are safe and legal for refugees.
+    askCsb: 'That is okay. Ask CSB. They can help you check.',
+    noIdeas: 'No ideas to check yet. That is okay.',
+    nextIdea: 'Next idea',
+  },
+  vision: {
     title: 'Your life in 3 years',
     sub: 'If nothing stopped you, what would it look like?',
     tools: { picture: 'Picture', words: 'Words', draw: 'Draw', photo: 'Photo' },
@@ -217,17 +294,17 @@ export const en = {
     save: 'Save my board',
     add: 'Add',
   },
-  l15: {
+  goals: {
     title: 'My two goals',
     sub: 'Fill in the gaps. Tap the microphone to speak instead.',
     personal: 'My personal goal',
     income: 'My income goal',
-    first: 'My first step',
+    // Source: curriculum.md 1.3 (Example A).
+    example: 'Mariam’s first goal: “Sell 20 jars a week for one month.”',
     // Sentence starters. Source: curriculum.md section 3.
     parts: {
       personal: ['In 3 months I want to ', '{p1}', '. This week I will ', '{p2}', '.'],
       income: ['I want to earn RM ', '{i1}', ' a month by selling ', '{i2}', ' to ', '{i3}', '.'],
-      first: ['My first step is to ', '{f1}', '.'],
     },
     blankTitles: {
       p1: 'In 3 months I want to …',
@@ -235,7 +312,6 @@ export const en = {
       i1: 'I want to earn RM … a month',
       i2: 'by selling …',
       i3: 'to …',
-      f1: 'My first step is to …',
     } as Record<string, string>,
     // Examples from the prototype and curriculum.
     suggestions: {
@@ -244,7 +320,6 @@ export const en = {
       i1: ['100', '300', '500'],
       i2: ['home meals', 'kuih', 'sewing repairs'],
       i3: ['busy neighbours', 'families nearby', 'my community group'],
-      f1: ['take 3 photos of my product', 'ask a neighbour what they need', 'make a price list'],
     } as Record<string, string[]>,
     sayIt: 'Say it',
     sayTitle: 'Say your goal',
@@ -257,7 +332,102 @@ export const en = {
     save: 'Save my goals',
     saveBlank: 'Save',
   },
-  l16: {
+  firstStep: {
+    title: 'My first step',
+    sub: 'A small step with a set time is easier to do.',
+    what: 'What will I do?',
+    parts: ['My first step is to ', '{step}', '.'],
+    blankTitle: 'My first step is to …',
+    // Source: curriculum.md 1.3 and the goal sentence starters.
+    suggestions: ['take 3 photos of my product', 'ask a neighbour what they need', 'make a price list'],
+    sayTitle: 'Say your first step',
+    when: 'When?',
+    days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+    dayNames: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],
+    times: { morning: 'Morning', afternoon: 'Afternoon', evening: 'Evening', nap: 'Nap time' },
+  },
+  ifThen: {
+    title: 'What could stop you?',
+    sub: 'Pick one. Then make a small plan.',
+    // Source: curriculum.md 1.3 "If something stops me".
+    barriers: {
+      time: 'No time',
+      children: 'The children need me',
+      money: 'No money to start',
+      shy: 'I feel shy',
+      phone: 'My phone or data',
+      other: 'Something else',
+    },
+    plan: 'My plan',
+    ifs: {
+      time: 'If I have no time',
+      children: 'If the children need me',
+      money: 'If I have no money to start',
+      shy: 'If I feel shy',
+      phone: 'If my phone or data stops me',
+      other: 'If something stops me',
+    },
+    will: ', I will ',
+    // Suggested answers she can keep or change. "No time" comes from curriculum.md;
+    // TODO: check with CSB — the other suggestions.
+    answers: {
+      time: 'do it at nap time',
+      children: 'do it when they sleep',
+      money: 'start with what I already have',
+      shy: 'ask a friend to come with me',
+      phone: 'ask a friend to help me',
+      other: '',
+    },
+    changeTitle: 'What will you do?',
+    save: 'Save my plan',
+  },
+  goalCard: {
+    title: 'My goal card',
+    sub: 'It is saved in your Business Kit.',
+    vision: 'My vision board',
+    goals: 'My goals',
+    plan: 'My first step',
+    empty: 'Not filled in yet. That is okay.',
+    save: 'Save my goal card',
+  },
+  speak: {
+    exampleTitle: 'Hear Mariam say it',
+    exampleSub: 'Listen. Then you will try.',
+    mariam: 'Mariam',
+    // Source: curriculum.md 1.4 "Learn from an example".
+    mariamLine: '“Hello, my name is Mariam. I make fresh sambal. The price is RM12 a jar.”',
+    more: 'More ways to say it',
+    lines: [
+      '“Hello, I sell homemade traditional cakes. They are freshly made every morning.”',
+      '“All the ingredients are halal, and I prepare everything myself at home.”',
+    ],
+    bodyTitle: 'Get ready to speak',
+    bodySub: 'Try each one now.',
+    // Source: curriculum.md 1.4 "Body language".
+    tips: [
+      ['Stand tall', 'Shoulders back.'],
+      ['Look up', 'Look at the person.'],
+      ['Smile', 'It helps you feel ready.'],
+      ['Breathe', 'One slow breath in and out.'],
+    ],
+    ready: 'I’m ready',
+    phrasesTitle: 'Useful phrases',
+    phrasesSub: 'Listen. Then say it out loud.',
+    sayIt: 'Say it',
+    nothingRecorded: 'Just practise. Nothing is recorded.',
+    // Phrasebank. Source: curriculum.md "Phrasebank". [English, Malay].
+    // TODO: check with CSB — have a Malay speaker check the Malay, and the example prices and day.
+    phrases: [
+      ['Hello, welcome.', 'Selamat datang.'],
+      ['This is made fresh.', 'Ini dibuat segar.'],
+      ['The price is RM12.', 'Harganya RM12.'],
+      ['If you buy three, it is RM33.', 'Kalau beli tiga, harganya RM33.'],
+      ['Thank you for your order.', 'Terima kasih atas pesanan anda.'],
+      ['It will be ready on Friday.', 'Ia akan siap pada hari Jumaat.'],
+      ['I’m sorry about that. I can replace it.', 'Saya minta maaf. Saya boleh gantikan.'],
+    ],
+  },
+  meter: {
     eyebrow: 'Confidence meter',
     count: (n: number) => `${n} of 8`,
     ask: 'How true is this for you?',
@@ -277,7 +447,7 @@ export const en = {
     slider: 'How true it is',
     skip: 'Skip this one',
   },
-  l17: {
+  say: {
     title: 'Say it out loud',
     sub: 'Read this aloud for 30 seconds. Then listen back.',
     // Source: curriculum.md 1.7 ("Hello, my name is ___. I make ___. The price is ___.")
@@ -286,7 +456,7 @@ export const en = {
     priceBlank: 'RM ___',
     gapHint: 'Say your own words in the gaps.',
   },
-  l18: {
+  practice: {
     title: 'Practice talking',
     situations: [
       'A customer is not sure',
@@ -311,6 +481,9 @@ export const en = {
     genericWell: 'You finished the practice. That takes courage.',
     badge: 'Practice badge earned!',
     again: 'Practise again',
+    tryAnother: 'Try another',
+    practised: 'Practised',
+    needOne: 'Finish one practice to end the lesson. Pick a reply is quick.',
     // Practice scripts. Built from the curriculum scenarios and phrasebank (section 3).
     // TODO: check with CSB — wording, prices and the "best" replies.
     // Each turn: the other person's line for [Friendly, Unsure, Tough], then 3 replies (q 2 = best).

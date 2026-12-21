@@ -8,7 +8,7 @@ import { s } from '@/strings';
 import { doneCount, isUnlocked, LESSONS, LessonId, useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
-// Prototype screen 5: Module 1 lessons as bubbles. Each opens after the one before it.
+// New screen N1: Module 1's 4 lessons. Each opens after the one before it.
 export default function ModulePage() {
   const { n } = useLocalSearchParams<{ n: string }>();
   const lessons = useStore((st) => st.lessons);
@@ -35,17 +35,16 @@ export default function ModulePage() {
         <Text style={{ fontFamily: fonts[700], fontSize: 16, lineHeight: 22, color: colors.muted }}>{s.module1.sub}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 }}>
           <View style={{ flex: 1, height: 10, borderRadius: 999, backgroundColor: colors.track, overflow: 'hidden' }}>
-            <View style={{ width: `${(done / 8) * 100}%`, height: '100%', borderRadius: 999, backgroundColor: colors.plum }} />
+            <View style={{ width: `${(done / LESSONS.length) * 100}%`, height: '100%', borderRadius: 999, backgroundColor: colors.plum }} />
           </View>
           <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.muted }}>{s.module1.progress(done)}</Text>
         </View>
       </View>
-      <View style={{ gap: 10 }}>
-        {LESSONS.map((id, i) => (
+      <View style={{ gap: 12 }}>
+        {LESSONS.map((id) => (
           <Bubble
             key={id}
             id={id}
-            align={i % 2 === 0 ? 'flex-start' : 'flex-end'}
             state={lessons[id].done ? 'done' : id === current ? 'current' : 'locked'}
             resuming={id === current && !!lastScreen?.startsWith(`/lesson/${id}/`)}
             onPress={() => open(id)}
@@ -58,55 +57,45 @@ export default function ModulePage() {
 
 function Bubble({
   id,
-  align,
   state,
   resuming,
   onPress,
 }: {
   id: LessonId;
-  align: 'flex-start' | 'flex-end';
   state: 'done' | 'current' | 'locked';
   resuming: boolean;
   onPress: () => void;
 }) {
   const [hint, showHint] = useSoon();
-  const name = `${id} ${s.lesson.names[id]}`;
+  const name = s.lesson.names[id];
+  const minutes = s.module1.minutes(s.lesson.minutes[id]);
   const icon = LESSON_ICONS[id];
 
   if (state === 'current') {
+    const action = resuming ? s.module1.continue : s.module1.start;
     return (
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${name}. ${resuming ? s.module1.continue : s.module1.start}`}
+        accessibilityLabel={`${s.lesson.label(id)}. ${name}. ${minutes}. ${action}`}
         onPress={() => {
           tap();
           onPress();
         }}
         style={({ pressed }) => [
-          {
-            alignSelf: align,
-            width: 300,
-            minHeight: 58,
-            paddingLeft: 10,
-            paddingRight: 8,
-            borderRadius: 999,
-            backgroundColor: colors.plum,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 10,
-            opacity: pressed ? 0.9 : 1,
-          },
+          { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingLeft: 14, paddingRight: 12, borderRadius: 28, backgroundColor: colors.plum, opacity: pressed ? 0.9 : 1 },
           shadow.button,
         ]}>
-        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name={icon} size={20} color={colors.white} />
+        <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: 'rgba(255,255,255,0.18)', alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name={icon} size={26} color={colors.white} />
         </View>
-        <Text numberOfLines={2} style={{ flex: 1, fontFamily: fonts[900], fontSize: 16, lineHeight: 19, color: colors.white }}>
-          {name}
-        </Text>
-        <View style={{ height: 40, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={{ fontFamily: fonts[800], fontSize: 13, color: '#FFC9BC' }}>{s.lesson.label(id)}</Text>
+          <Text style={{ fontFamily: fonts[900], fontSize: 18, lineHeight: 23, color: colors.white }}>{name}</Text>
+          <Text style={{ fontFamily: fonts[700], fontSize: 13, color: '#EBD9F0' }}>{minutes}</Text>
+        </View>
+        <View style={{ height: 44, paddingHorizontal: 14, borderRadius: 999, backgroundColor: colors.white, flexDirection: 'row', alignItems: 'center', gap: 4 }}>
           <Icon name="play" size={16} color={colors.coral} />
-          <Text style={{ fontFamily: fonts[900], fontSize: 15, color: colors.coral }}>{resuming ? s.module1.continue : s.module1.start}</Text>
+          <Text style={{ fontFamily: fonts[900], fontSize: 15, color: colors.coral }}>{action}</Text>
         </View>
       </Pressable>
     );
@@ -114,10 +103,10 @@ function Bubble({
 
   const done = state === 'done';
   return (
-    <View style={{ alignSelf: align, zIndex: hint ? 10 : 0 }}>
+    <View style={{ zIndex: hint ? 10 : 0 }}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${name}. ${done ? s.module1.doneLabel : ''}`}
+        accessibilityLabel={`${s.lesson.label(id)}. ${name}. ${done ? s.module1.doneLabel : minutes}`}
         aria-disabled={!done}
         onPress={() => {
           if (done) {
@@ -125,35 +114,24 @@ function Bubble({
             onPress();
           } else showHint();
         }}
-        style={[
-          {
-            width: 268,
-            height: 52,
-            paddingLeft: 8,
-            paddingRight: 16,
-            borderRadius: 999,
-            backgroundColor: colors.white,
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 10,
-          },
-          shadow.card,
-        ]}>
-        <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: done ? colors.successBg : colors.chipDim, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name={icon} size={18} color={done ? colors.success : colors.muted} />
+        style={[{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 28, backgroundColor: colors.white }, shadow.card]}>
+        <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: done ? colors.successBg : colors.chipDim, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name={icon} size={24} color={done ? colors.success : colors.muted} />
         </View>
-        <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts[800], fontSize: 15, color: done ? colors.ink : colors.muted }}>
-          {name}
-        </Text>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={{ fontFamily: fonts[800], fontSize: 13, color: colors.muted }}>{s.lesson.label(id)}</Text>
+          <Text style={{ fontFamily: fonts[900], fontSize: 17, lineHeight: 22, color: colors.ink }}>{name}</Text>
+          <Text style={{ fontFamily: fonts[700], fontSize: 13, color: done ? colors.success : colors.muted }}>{done ? s.module1.doneLabel : minutes}</Text>
+        </View>
         {done ? (
-          <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: colors.successFill, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: colors.successFill, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="check" size={16} strokeWidth={3} color={colors.white} />
           </View>
         ) : (
-          <Icon name="lock" size={18} color={colors.muted} />
+          <Icon name="lock" size={20} color={colors.muted} />
         )}
       </Pressable>
-      {hint && <SoonBubble text={s.module1.lockedHint} style={{ top: 56, alignSelf: 'center' }} />}
+      {hint && <SoonBubble text={s.module1.lockedHint} style={{ top: 70, alignSelf: 'center' }} />}
     </View>
   );
 }

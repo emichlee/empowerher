@@ -10,13 +10,15 @@ import {
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
+import { keepMedia, removeMedia } from '@/files';
 import { s } from '@/strings';
 import { colors, fonts, shadow } from '@/theme';
 
 import { PrivateNote } from './Bits';
-import { tap } from './Buttons';
+import { PrimaryButton, SecondaryButton, tap, TextButton } from './Buttons';
 import { Icon } from './Icon';
 import { RecordButton } from './RecordButton';
+import { Sheet } from './Sheet';
 
 // A recording she can make, play back, delete or keep. Nothing is sent anywhere.
 
@@ -209,5 +211,56 @@ export function RecordPanel({ v, privateText = s.recorder.privateHear }: { v: Vo
       )}
       <PrivateNote text={privateText} />
     </View>
+  );
+}
+
+/**
+ * A sheet to record something short, then keep or delete it.
+ * onKeep gets the kept file (copied into the app's own folder); the old one is removed.
+ */
+export function VoiceSheet({
+  title,
+  sub,
+  saved,
+  maxSec = 30,
+  onClose,
+  onKeep,
+  onDelete,
+}: {
+  title: string;
+  sub?: string;
+  saved?: string;
+  maxSec?: number;
+  onClose: () => void;
+  onKeep: (kept: string) => void;
+  onDelete?: () => void;
+}) {
+  const v = useVoice(maxSec, saved);
+  const keep = async () => {
+    if (!v.uri || v.uri === saved) return onClose();
+    const kept = await keepMedia(v.uri, 'audio');
+    removeMedia(saved);
+    onKeep(kept);
+  };
+  return (
+    <Sheet visible onClose={onClose} title={title} sub={sub}>
+      <RecordPanel v={v} />
+      <View style={{ flexDirection: 'row', gap: 10 }}>
+        <SecondaryButton
+          label={s.common.delete}
+          icon="trash"
+          disabled={!v.uri || v.recording}
+          onPress={() => {
+            v.clear();
+            if (saved) {
+              removeMedia(saved);
+              onDelete?.();
+            }
+          }}
+        />
+        <PrimaryButton label={s.common.keep} icon="check" disabled={!v.uri || v.recording} onPress={keep} />
+      </View>
+      <TextButton label={s.common.skip} onPress={onClose} />
+    </Sheet>
   );
 }

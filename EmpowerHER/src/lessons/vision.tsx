@@ -22,8 +22,7 @@ import { s } from '@/strings';
 import { useStore, VisionItem } from '@/store';
 import { colors, fonts, shadow, Tint, tints } from '@/theme';
 
-import { label } from './common';
-import { LessonCtx } from './engine';
+import { label, LessonCtx } from './engine';
 
 // Ready-made pictures (icon + tint).
 const PICTURES: { icon: IconName; tint: Tint }[] = [
@@ -91,9 +90,22 @@ function slotFor(i: number) {
   return { x: col, y: row, rot: [-4, 3, -2, 2, -3, 4, -1, 3, -4][i] };
 }
 
-function BoardItem({ item, selected, onPress, onRemove }: { item: VisionItem; selected: boolean; onPress: () => void; onRemove: () => void }) {
+function BoardItem({
+  item,
+  selected,
+  onPress,
+  onRemove,
+  tile = TILE,
+}: {
+  item: VisionItem;
+  selected: boolean;
+  onPress?: () => void;
+  onRemove?: () => void;
+  tile?: number;
+}) {
+  const small = tile < TILE;
   const base = [
-    { width: '100%' as const, height: TILE, borderRadius: 18, alignItems: 'center' as const, justifyContent: 'center' as const, overflow: 'hidden' as const },
+    { width: '100%' as const, height: tile, borderRadius: 18, alignItems: 'center' as const, justifyContent: 'center' as const, overflow: 'hidden' as const },
     shadow.tile,
   ];
   let body;
@@ -102,14 +114,14 @@ function BoardItem({ item, selected, onPress, onRemove }: { item: VisionItem; se
     const [bg, fg] = tints[p.tint];
     body = (
       <View style={[base, { backgroundColor: bg, gap: 4 }]}>
-        <Icon name={p.icon} size={34} strokeWidth={2} color={fg} />
-        <Text style={{ fontFamily: fonts[800], fontSize: 12, color: fg }}>{s.l14.pictures[p.icon]}</Text>
+        <Icon name={p.icon} size={small ? 26 : 34} strokeWidth={2} color={fg} />
+        {!small && <Text style={{ fontFamily: fonts[800], fontSize: 12, color: fg }}>{s.vision.pictures[p.icon]}</Text>}
       </View>
     );
   } else if (item.kind === 'words') {
     body = (
       <View style={[base, { backgroundColor: NOTE_COLOURS[Math.abs(item.x + item.y) % NOTE_COLOURS.length], padding: 10, borderRadius: 12 }]}>
-        <Text numberOfLines={4} style={{ fontFamily: fonts[900], fontSize: 14, lineHeight: 18, color: colors.ink, textAlign: 'center' }}>
+        <Text numberOfLines={small ? 3 : 4} style={{ fontFamily: fonts[900], fontSize: small ? 12 : 14, lineHeight: small ? 15 : 18, color: colors.ink, textAlign: 'center' }}>
           {item.value}
         </Text>
       </View>
@@ -117,7 +129,7 @@ function BoardItem({ item, selected, onPress, onRemove }: { item: VisionItem; se
   } else if (item.kind === 'sticker') {
     body = (
       <View style={[base, { backgroundColor: colors.white }]}>
-        <Sticker id={item.value} size={64} />
+        <Sticker id={item.value} size={small ? 40 : 64} />
       </View>
     );
   } else {
@@ -130,11 +142,12 @@ function BoardItem({ item, selected, onPress, onRemove }: { item: VisionItem; se
   return (
     <View style={{ width: '31%', transform: [{ rotate: `${item.rot}deg` }] }}>
       <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={item.kind === 'words' ? item.value : item.kind === 'picture' ? s.l14.pictures[item.value] : s.l14.tools[item.kind === 'sticker' ? 'draw' : 'photo']}
+        disabled={!onPress}
+        accessibilityRole={onPress ? 'button' : 'image'}
+        accessibilityLabel={item.kind === 'words' ? item.value : item.kind === 'picture' ? s.vision.pictures[item.value] : s.vision.tools[item.kind === 'sticker' ? 'draw' : 'photo']}
         onPress={() => {
           tap();
-          onPress();
+          onPress?.();
         }}
         style={selected ? { outlineWidth: 3, outlineStyle: 'solid', outlineColor: colors.plum, borderRadius: 18 } : undefined}>
         {body}
@@ -142,10 +155,10 @@ function BoardItem({ item, selected, onPress, onRemove }: { item: VisionItem; se
       {selected && (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={s.l14.removeItem}
+          accessibilityLabel={s.vision.removeItem}
           onPress={() => {
             tap();
-            onRemove();
+            onRemove?.();
           }}
           hitSlop={8}
           style={{ position: 'absolute', right: -10, top: -10, width: 36, height: 36, borderRadius: 18, backgroundColor: colors.coral, alignItems: 'center', justifyContent: 'center' }}>
@@ -164,8 +177,8 @@ const TOOLS: { id: Tool; icon: IconName }[] = [
   { id: 'photo', icon: 'camera' },
 ];
 
-// 1.4 Do: vision board. Skip is allowed.
-export function L14Vision({ id, beat, next, back }: LessonCtx) {
+// 1.3 Do: vision board. Skip is allowed. Prototype screen 13.
+export function VisionScreen({ id, beat, next, back }: LessonCtx) {
   const vision = useStore((st) => st.answers.vision);
   const setAnswers = useStore((st) => st.setAnswers);
   const [tool, setTool] = useState<Tool | null>(null);
@@ -196,7 +209,7 @@ export function L14Vision({ id, beat, next, back }: LessonCtx) {
     try {
       const perm = from === 'camera' ? await ImagePicker.requestCameraPermissionsAsync() : await ImagePicker.requestMediaLibraryPermissionsAsync();
       if (!perm.granted) {
-        setPhotoError(from === 'camera' ? s.l14.needCamera : s.l14.needPhotos);
+        setPhotoError(from === 'camera' ? s.vision.needCamera : s.vision.needPhotos);
         return;
       }
       const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.6, allowsEditing: true, aspect: [1, 1] };
@@ -204,7 +217,7 @@ export function L14Vision({ id, beat, next, back }: LessonCtx) {
       if (res.canceled || !res.assets[0]) return;
       add('photo', await keepMedia(res.assets[0].uri, 'photo'));
     } catch {
-      setPhotoError(from === 'camera' ? s.l14.needCamera : s.l14.needPhotos);
+      setPhotoError(from === 'camera' ? s.vision.needCamera : s.vision.needPhotos);
     }
   };
 
@@ -213,14 +226,14 @@ export function L14Vision({ id, beat, next, back }: LessonCtx) {
       bottom={
         <BottomBar>
           <View style={{ flexDirection: 'row', gap: 10 }}>
-            <SecondaryButton label={s.l14.skip} onPress={next} />
-            <PrimaryButton label={s.l14.save} icon="check" onPress={next} disabled={!vision.length} />
+            <SecondaryButton label={s.vision.skip} onPress={next} />
+            <PrimaryButton label={s.vision.save} icon="check" onPress={next} disabled={!vision.length} />
           </View>
         </BottomBar>
       }>
       <TopBar label={label(id)} beat={beat} onBack={back} />
-      <Title size={24} sub={s.l14.sub}>
-        {s.l14.title}
+      <Title size={24} sub={s.vision.sub}>
+        {s.vision.title}
       </Title>
 
       <Pressable
@@ -230,7 +243,7 @@ export function L14Vision({ id, beat, next, back }: LessonCtx) {
         {vision.length === 0 ? (
           <View style={{ flex: 1, minHeight: 322, alignItems: 'center', justifyContent: 'center', gap: 10 }}>
             <Icon name="image" size={40} strokeWidth={2} color={colors.dashed} />
-            <Text style={{ maxWidth: 220, fontFamily: fonts[800], fontSize: 15, lineHeight: 21, color: colors.muted, textAlign: 'center' }}>{s.l14.empty}</Text>
+            <Text style={{ maxWidth: 220, fontFamily: fonts[800], fontSize: 15, lineHeight: 21, color: colors.muted, textAlign: 'center' }}>{s.vision.empty}</Text>
           </View>
         ) : (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 14 }}>
@@ -249,14 +262,14 @@ export function L14Vision({ id, beat, next, back }: LessonCtx) {
           </View>
         )}
       </Pressable>
-      {full && <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.muted, textAlign: 'center' }}>{s.l14.full}</Text>}
+      {full && <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.muted, textAlign: 'center' }}>{s.vision.full}</Text>}
 
       <View style={{ flexDirection: 'row', gap: 10 }}>
         {TOOLS.map((t) => (
           <Pressable
             key={t.id}
             accessibilityRole="button"
-            accessibilityLabel={s.l14.tools[t.id]}
+            accessibilityLabel={s.vision.tools[t.id]}
             aria-disabled={full}
             disabled={full}
             onPress={() => {
@@ -269,12 +282,12 @@ export function L14Vision({ id, beat, next, back }: LessonCtx) {
               shadow.card,
             ]}>
             <Icon name={t.icon} size={22} color={colors.plum} />
-            <Text style={{ fontFamily: fonts[800], fontSize: 13, color: colors.plum }}>{s.l14.tools[t.id]}</Text>
+            <Text style={{ fontFamily: fonts[800], fontSize: 13, color: colors.plum }}>{s.vision.tools[t.id]}</Text>
           </Pressable>
         ))}
       </View>
 
-      <Sheet visible={tool === 'picture'} onClose={() => setTool(null)} title={s.l14.pictureTitle}>
+      <Sheet visible={tool === 'picture'} onClose={() => setTool(null)} title={s.vision.pictureTitle}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           {PICTURES.map((p) => {
             const [bg, fg] = tints[p.tint];
@@ -282,24 +295,24 @@ export function L14Vision({ id, beat, next, back }: LessonCtx) {
               <Pressable
                 key={p.icon}
                 accessibilityRole="button"
-                accessibilityLabel={s.l14.pictures[p.icon]}
+                accessibilityLabel={s.vision.pictures[p.icon]}
                 onPress={() => {
                   tap();
                   add('picture', p.icon);
                 }}
                 style={{ width: '30%', flexGrow: 1, height: 88, borderRadius: 18, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', gap: 4 }}>
                 <Icon name={p.icon} size={30} strokeWidth={2} color={fg} />
-                <Text style={{ fontFamily: fonts[800], fontSize: 12, color: fg }}>{s.l14.pictures[p.icon]}</Text>
+                <Text style={{ fontFamily: fonts[800], fontSize: 12, color: fg }}>{s.vision.pictures[p.icon]}</Text>
               </Pressable>
             );
           })}
         </View>
       </Sheet>
 
-      <Sheet visible={tool === 'words'} onClose={() => setTool(null)} title={s.l14.wordsTitle}>
-        <Field value={words} onChangeText={setWords} placeholder={s.l14.wordsPlaceholder} maxLength={40} autoFocus multiline />
+      <Sheet visible={tool === 'words'} onClose={() => setTool(null)} title={s.vision.wordsTitle}>
+        <Field value={words} onChangeText={setWords} placeholder={s.vision.wordsPlaceholder} maxLength={40} autoFocus multiline />
         <PrimaryButton
-          label={s.l14.add}
+          label={s.vision.add}
           icon="plus"
           grow={false}
           disabled={!words.trim()}
@@ -310,13 +323,13 @@ export function L14Vision({ id, beat, next, back }: LessonCtx) {
         />
       </Sheet>
 
-      <Sheet visible={tool === 'draw'} onClose={() => setTool(null)} title={s.l14.drawTitle}>
+      <Sheet visible={tool === 'draw'} onClose={() => setTool(null)} title={s.vision.drawTitle}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
           {STICKERS.map((st) => (
             <Pressable
               key={st}
               accessibilityRole="button"
-              accessibilityLabel={s.l14.shapes[st.split('-')[0]]}
+              accessibilityLabel={s.vision.shapes[st.split('-')[0]]}
               onPress={() => {
                 tap();
                 add('sticker', st);
@@ -328,11 +341,26 @@ export function L14Vision({ id, beat, next, back }: LessonCtx) {
         </View>
       </Sheet>
 
-      <Sheet visible={tool === 'photo'} onClose={() => setTool(null)} title={s.l14.photoTitle} sub={s.l14.photoSub}>
-        <PrimaryButton label={s.l14.takePhoto} icon="camera" grow={false} onPress={() => photo('camera')} />
-        <SecondaryButton label={s.l14.choosePhoto} icon="image" onPress={() => photo('library')} />
+      <Sheet visible={tool === 'photo'} onClose={() => setTool(null)} title={s.vision.photoTitle} sub={s.vision.photoSub}>
+        <PrimaryButton label={s.vision.takePhoto} icon="camera" grow={false} onPress={() => photo('camera')} />
+        <SecondaryButton label={s.vision.choosePhoto} icon="image" onPress={() => photo('library')} />
         {photoError && <Text style={{ fontFamily: fonts[800], fontSize: 14, lineHeight: 20, color: colors.coralText, textAlign: 'center' }}>{photoError}</Text>}
       </Sheet>
     </Screen>
+  );
+}
+
+/** Small, read-only copy of her board (goal card). */
+export function VisionPreview() {
+  const vision = useStore((st) => st.answers.vision);
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 }}>
+      {vision.map((item) => (
+        <BoardItem key={item.id} item={item} selected={false} tile={64} />
+      ))}
+      {Array.from({ length: (3 - (vision.length % 3)) % 3 }, (_, i) => (
+        <View key={`pad${i}`} style={{ width: '31%' }} />
+      ))}
+    </View>
   );
 }

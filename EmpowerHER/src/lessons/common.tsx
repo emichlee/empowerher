@@ -21,12 +21,12 @@ import {
   Blobs,
 } from '@/components';
 import { s } from '@/strings';
-import { doneCount, LessonId, useStore } from '@/store';
+import { doneCount, LESSONS, LessonId, useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
-import { LessonCtx, lessonUrl, nextLessonId, toModule } from './engine';
+import { label, LessonCtx, lessonUrl, nextLessonId, toModule } from './engine';
+import { challengeFor, ThisWeekBlock } from './thisWeek';
 
-export const label = (id: LessonId) => s.lesson.label(id);
 
 // Watch: the 1.1 pattern, used for every lesson. The video is a placeholder.
 export function WatchScreen({ id, beat, next, back }: LessonCtx) {
@@ -98,14 +98,15 @@ export function FeelScreen({ id, beat, next, back }: LessonCtx) {
   const saved = useStore((st) => st.lessons[id].feel);
   const setFeel = useStore((st) => st.setFeel);
   const [pick, setPick] = useState<FaceLevel | undefined>(saved);
+  const last = id === LESSONS[LESSONS.length - 1];
   return (
     <Screen
       background={<Blobs second />}
       bottom={
         <BottomBar>
           <PrimaryButton
-            label={id === '1.8' ? s.lesson.finishModule : s.common.done}
-            icon={id === '1.8' ? 'arrow' : 'check'}
+            label={last ? s.lesson.finishModule : s.common.done}
+            icon={last ? 'arrow' : 'check'}
             disabled={pick === undefined}
             onPress={() => {
               if (pick !== undefined) setFeel(id, pick);
@@ -150,10 +151,10 @@ export function FeelScreen({ id, beat, next, back }: LessonCtx) {
 const CONFETTI: [number, number, string, number, 'r' | 'c'][] = [
   [40, 90, colors.accent, 20, 'r'],
   [320, 120, colors.gold, -15, 'c'],
-  [80, 260, colors.plum, 35, 'r'],
-  [300, 300, colors.successFill, 10, 'r'],
+  [22, 250, colors.plum, 35, 'r'],
+  [362, 330, colors.successFill, 10, 'r'],
   [190, 70, colors.successFill, 0, 'c'],
-  [350, 220, colors.accent, -30, 'r'],
+  [352, 190, colors.accent, -30, 'r'],
   [30, 360, colors.gold, 45, 'r'],
   [260, 60, colors.plum, 60, 'c'],
 ];
@@ -188,6 +189,7 @@ export function DoneScreen({ id }: { id: LessonId }) {
   const lessons = useStore((st) => st.lessons);
   const n = doneCount(lessons);
   const nextId = nextLessonId(id);
+  const challenge = challengeFor(id);
   return (
     <Screen
       scroll={false}
@@ -227,6 +229,7 @@ export function DoneScreen({ id }: { id: LessonId }) {
           </View>
           <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.muted }}>{s.lesson.lessonsDone(n)}</Text>
         </View>
+        {challenge && <ThisWeekBlock challenge={challenge} />}
       </View>
     </Screen>
   );

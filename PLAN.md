@@ -186,3 +186,11 @@ These are the building blocks every screen uses. They come from `design/style-a.
 - The Phone lock screen (prototype screen 4) is left out: no PIN anywhere.
 - Font rendering and shadows on iOS differ slightly from the browser prototype.
 - Modules 2–4 are "Coming soon".
+- Module 1 build (4 lessons):
+  - Body language (1.4) shows pictures only. The camera mirror needs expo-camera, which is not in the app.
+  - The skills map is two pages with tabs ("My skills", "My strengths"). "Say my own" keeps a short recording as a card, because Expo Go cannot turn speech into text.
+  - The voice-note screen (1.1) has a "Tap a card instead" link, and the first-step screen (1.3) has a Skip button. Neither is in the prototype.
+  - The phrasebank shows all 7 curriculum phrases, English first and Malay below, as in the prototype. The curriculum says Malay first.
+  - The goal card (1.3 Show) and the recaps for 1.3 and 1.4 are new screens built from existing parts.
+  - The This week cards show on the lesson-done screens for now. Home (Phase 5) will show them too.
+  - Blanks in sentences are underlined text, not the prototype's boxed pills.
