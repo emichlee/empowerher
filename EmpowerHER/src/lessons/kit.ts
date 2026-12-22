@@ -49,7 +49,17 @@ export const KIT: { id: KitId; icon: IconName; tint: Tint; lesson: LessonId; cou
   { id: 'priceSheet', icon: 'tag', tint: 'coral', lesson: '3.2', count: (a) => (a.priceSheet.saved ? '' : null) },
   { id: 'saving', icon: 'jar', tint: 'mint', lesson: '3.3', count: (a) => (a.jar.start || a.pursesSplit || a.weekPlan.good.length || a.weekPlan.bad.length ? '' : null) },
   { id: 'safeMoney', icon: 'shield', tint: 'lilac', lesson: '3.4', count: (a) => (a.wallet.length || a.moneyScam.some(Boolean) || a.aisha.length ? '' : null) },
+  // Module 4
+  { id: 'productCard', icon: 'tag', tint: 'coral', lesson: '4.1', count: (a) => (a.productCard.saved ? '' : null) },
+  { id: 'planCard', icon: 'flag', tint: 'lilac', lesson: '4.1', count: (a) => (a.plan.checked ? '' : null) },
+  { id: 'advert', icon: 'mic', tint: 'amber', lesson: '4.1', count: (a) => (a.advert.mode ? '' : null) },
+  { id: 'results', icon: 'trend', tint: 'mint', lesson: '4.3', count: (a) => (a.launch.ended ? '' : null) },
+  { id: 'proudWall', icon: 'image', tint: 'pink', lesson: '4.3', count: (a) => (a.proud.length ? s.kit.photosCount(a.proud.length) : a.launch.start ? '' : null) },
+  { id: 'certificate', icon: 'award', tint: 'yellow', lesson: '4.4', count: (a) => (a.certMade ? '' : null) },
 ];
+
+/** Business Kit sections, by module (4.4 "My Business Kit"). */
+export const kitModule = (k: { lesson: LessonId }) => Number(k.lesson[0]) as 1 | 2 | 3 | 4;
 
 export const kitItem = (id: string) => KIT.find((k) => k.id === id);
 

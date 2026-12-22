@@ -89,6 +89,13 @@ const ICONS = {
   box: [['p', 'M3 7l9-4 9 4v10l-9 4-9-4z'], ['p', 'M3 7l9 4 9-4M12 11v10']],
   pill: [['r', 3, 9, 18, 7, 3.5], ['p', 'M12 9v7']],
   scale: [['p', 'M12 4v16M6 20h12M4 8h16'], ['p', 'M4 8l-2 6h6zM20 8l-2 6h6z']],
+  // Module 4 (design/source/proto_screens_m4.py)
+  video: [['r', 3, 6, 13, 12, 2], ['p', 'M16 10l5-3v10l-5-3z']],
+  flag: [['p', 'M5 21V4M5 4h11l-2 4 2 4H5']],
+  rocket: [['p', 'M12 15l-3-3c1-5 4-8 9-9-1 5-4 8-9 9'], ['p', 'M9 12l-4 1 2-4 3-1M12 15l-1 4 4-2 1-3']],
+  award: [['c', 12, 9, 6], ['p', 'M8.5 14L7 21l5-3 5 3-1.5-7']],
+  trend: [['p', 'M3 17l6-6 4 4 8-8'], ['p', 'M15 7h6v6']],
+  dots: [['c', 5, 12, 1], ['c', 12, 12, 1], ['c', 19, 12, 1]],
 } satisfies Record<string, Shape[]>;
 
 export type IconName = keyof typeof ICONS;

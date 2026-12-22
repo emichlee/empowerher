@@ -9,7 +9,7 @@ import { isModuleN, ModuleN, moduleDone, useStore } from '@/store';
 import { colors, fonts } from '@/theme';
 
 // Prototype screen 20: Module 1 badge, with what was added to her Business Kit.
-const CHIPS: Record<ModuleN, KitId[]> = { 1: ['map', 'ideas', 'board', 'goals'], 2: ['shop', 'photos', 'poster', 'caption'], 3: ['budget', 'priceSheet', 'saving', 'safeMoney'] };
+const CHIPS: Record<ModuleN, KitId[]> = { 1: ['map', 'ideas', 'board', 'goals'], 2: ['shop', 'photos', 'poster', 'caption'], 3: ['budget', 'priceSheet', 'saving', 'safeMoney'], 4: ['productCard', 'planCard', 'advert', 'results', 'proudWall'] };
 
 const PIECES: ConfettiPiece[] = [
   [34, 70, colors.accent, 20, 'r'],
@@ -45,13 +45,15 @@ export default function Badge() {
     if (router.canDismiss()) router.dismissAll();
     router.replace('/home');
   };
+  // After the last module: the course-complete screen.
+  const last = m === 4;
 
   return (
     <Screen
       background={<Confetti pieces={PIECES} big />}
       bottom={
         <BottomBar>
-          <PrimaryButton label={s.badge.home} icon="home" onPress={goHome} />
+          {last ? <PrimaryButton label={s.badge.next} icon="arrow" onPress={() => router.replace('/complete')} /> : <PrimaryButton label={s.badge.home} icon="home" onPress={goHome} />}
         </BottomBar>
       }>
       <View style={{ flexDirection: 'row', justifyContent: 'flex-end' }}>

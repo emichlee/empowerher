@@ -19,6 +19,10 @@ import { BudgetCardScreen, FamilyScreen, MeaningsScreen, MineScreen, PartsScreen
 import { CalcScreen, CostsScreen, ExampleScreen as MariamCostsScreen, HoldScreen, HoldTipsScreen, MyPriceScreen, PriceSheetScreen, ProductRecap, ProfitGameScreen, WaysScreen } from './m3/l32';
 import { JarScreen, PriceRecap, PurseQuizScreen, PursesScreen, SavingPlanScreen, StoryScreen, WeekScreen } from './m3/l33';
 import { AishaScreen, EWalletScreen, JarRecap, LoanSignsScreen, MoneyScamScreen, RealTngScreen, SafeMoneyScreen, WalletScreen } from './m3/l34';
+import { AdvertScreen, CustomersScreen, KitRecap, LengthScreen, PathScreen, PlanScreen, ProductScreen, RecordScreen, SmallScreen } from './m4/l41';
+import { BoardScreen, DepositCardsScreen, DepositQuizScreen, MessagesScreen as ReadyMessagesScreen, PlanRecap, ReadyScreen, SayNoScreen } from './m4/l42';
+import { BetterScreen, HeardScreen, KstScreen, ProudScreen, ResultsCardScreen, ResultsScreen } from './m4/l43';
+import { CertScreen, KitPageScreen, KstRecap, NextStepScreen, ThenNowScreen } from './m4/l44';
 import { IntroRecord, SafeSpace } from './welcome';
 
 // Every lesson runs Watch → Do → Show → Feel (curriculum.md section 3). Steps are in curriculum order.
@@ -151,6 +155,48 @@ const LESSON_SCREENS: Record<LessonId, ScreenDef[]> = {
     { beat: 'show', Comp: SafeMoneyScreen },
     { beat: 'show', Comp: RealTngScreen },
   ],
+  // Module 4. Screen order: the orange note on the prototype canvas (boards S1 to S21, and S4b).
+  '4.1': [
+    { beat: 'watch', Comp: KitRecap },
+    { beat: 'watch', Comp: WatchScreen },
+    // The start choice: selling, learning for now (Mariam's Sambal), or a service. Changeable from the Module 4 page.
+    { beat: 'do', Comp: PathScreen },
+    { beat: 'do', Comp: SmallScreen },
+    { beat: 'do', Comp: ProductScreen },
+    { beat: 'do', Comp: CustomersScreen },
+    { beat: 'do', Comp: PlanScreen },
+    { beat: 'do', Comp: LengthScreen },
+    { beat: 'do', Comp: AdvertScreen },
+    { beat: 'show', Comp: RecordScreen },
+  ],
+  '4.2': [
+    { beat: 'watch', Comp: PlanRecap },
+    { beat: 'watch', Comp: WatchScreen },
+    { beat: 'do', Comp: BoardScreen },
+    { beat: 'do', Comp: ReadyMessagesScreen },
+    { beat: 'do', Comp: DepositCardsScreen },
+    { beat: 'do', Comp: DepositQuizScreen },
+    { beat: 'do', Comp: SayNoScreen },
+    // Show: "Ready to launch". "Start my launch" puts the launch card on Home.
+    { beat: 'show', Comp: ReadyScreen },
+  ],
+  // The launch runs between 4.2 and 4.3 (Home card). 4.3 has no Watch: it starts by celebrating.
+  // Keep the "sold little" jump in ResultsScreen (to Keep, stop, try: do step 2) in step with this order.
+  '4.3': [
+    { beat: 'do', Comp: ResultsScreen },
+    { beat: 'do', Comp: HeardScreen },
+    { beat: 'do', Comp: KstScreen },
+    { beat: 'do', Comp: BetterScreen },
+    { beat: 'do', Comp: ProudScreen },
+    { beat: 'show', Comp: ResultsCardScreen },
+  ],
+  '4.4': [
+    { beat: 'watch', Comp: KstRecap },
+    { beat: 'do', Comp: NextStepScreen },
+    { beat: 'do', Comp: ThenNowScreen },
+    { beat: 'show', Comp: KitPageScreen },
+    { beat: 'show', Comp: CertScreen },
+  ],
 };
 
 export function lessonScreens(id: LessonId) {
@@ -170,4 +216,8 @@ export const LESSON_ICONS: Record<LessonId, IconName> = {
   '3.2': 'tag',
   '3.3': 'jar',
   '3.4': 'wallet',
+  '4.1': 'flag',
+  '4.2': 'list',
+  '4.3': 'trend',
+  '4.4': 'star',
 };

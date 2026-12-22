@@ -21,9 +21,9 @@ function extOf(uri: string, fallback: string) {
  * Keep a recording or photo. Returns the saved URI to store.
  * On web, files can't be kept on disk, so it is turned into a data URL instead (kept in storage).
  */
-export async function keepMedia(uri: string, kind: 'audio' | 'photo'): Promise<string> {
+export async function keepMedia(uri: string, kind: 'audio' | 'photo' | 'video'): Promise<string> {
   if (Platform.OS === 'web') return toDataUrl(uri);
-  const name = `${kind}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${extOf(uri, kind === 'audio' ? 'm4a' : 'jpg')}`;
+  const name = `${kind}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${extOf(uri, kind === 'audio' ? 'm4a' : kind === 'video' ? 'mp4' : 'jpg')}`;
   const dest = new File(mediaDir(), name);
   await new File(uri).copy(dest);
   return dest.uri;

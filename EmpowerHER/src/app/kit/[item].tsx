@@ -1,6 +1,6 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { Image } from 'expo-image';
-import { ReactNode, useState } from 'react';
+import { ComponentRef, ReactNode, useRef, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { Chip, Grid3, SecondaryButton, gridCell, Icon, IconCircle, PlayBar, PrivateNote, Screen, Title, TopBar } from '@/components';
@@ -17,9 +17,13 @@ import { BudgetCard } from '@/lessons/m3/l31';
 import { PriceSheetCard } from '@/lessons/m3/l32';
 import { SavingPlanCard } from '@/lessons/m3/l33';
 import { SafeMoneyCard } from '@/lessons/m3/l34';
+import { advertText, PlanCard, VideoPlayer } from '@/lessons/m4/l41';
+import { ResultsCardView } from '@/lessons/m4/l43';
+import { CertificateBlock } from '@/lessons/m4/l44';
+import { AddProudSheet, capture, ProductCardView, ProudPhotoSheet, ProudWall, salesInfo, shareImage } from '@/lessons/m4/ui';
 import { VisionPreview } from '@/lessons/vision';
 import { s } from '@/strings';
-import { Answers, useStore } from '@/store';
+import { Answers, ProudPhoto, useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
 // One saved item from My Kit, read-only. She changes it by doing the lesson again.
@@ -215,6 +219,37 @@ function Body({ id, a }: { id: string; a: Answers }) {
       return <SavingPlanCard />;
     case 'safeMoney':
       return <SafeMoneyCard />;
+    // Module 4
+    case 'productCard':
+      return (
+        <ShareCard label={s.m4.card.share} file="product-card.png">
+          <ProductCardView info={salesInfo(a)} />
+        </ShareCard>
+      );
+    case 'planCard':
+      return <PlanCard a={a} info={salesInfo(a)} />;
+    case 'advert':
+      return (
+        <>
+          {a.advert.mode === 'video' && a.advert.video && <VideoPlayer uri={a.advert.video} />}
+          {a.advert.mode === 'voice' && a.advert.recording && <PlayBar uri={a.advert.recording} />}
+          <Box>
+            <Text style={muted}>{s.m4.record.words}</Text>
+            <Text style={line}>{advertText(a)}</Text>
+          </Box>
+          <CopyButton text={advertText(a)} label={s.m4.record.copy} big />
+        </>
+      );
+    case 'results':
+      return (
+        <ShareCard label={s.m4.resultsCard.share} file="my-results.png">
+          <ResultsCardView a={a} />
+        </ShareCard>
+      );
+    case 'proudWall':
+      return <ProudKit photos={a.proud} />;
+    case 'certificate':
+      return <CertificateBlock />;
     default:
       return null;
   }
@@ -239,5 +274,42 @@ function PosterKit({ a }: { a: Answers }) {
       )}
       {msg && <Text style={muted}>{msg}</Text>}
     </View>
+  );
+}
+
+/** A Module 4 card she can share as a picture, through the phone's own share button. */
+function ShareCard({ children, label, file }: { children: ReactNode; label: string; file: string }) {
+  const ref = useRef<ComponentRef<typeof View>>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  return (
+    <>
+      <View ref={ref} collapsable={false}>
+        {children}
+      </View>
+      <SecondaryButton
+        label={label}
+        icon="share"
+        onPress={async () => {
+          setMsg(null);
+          const image = await capture(ref);
+          if (!image || !(await shareImage(image, file))) setMsg(s.m4.card.cantShare);
+        }}
+      />
+      {msg && <Text style={muted}>{msg}</Text>}
+    </>
+  );
+}
+
+/** Her proud wall, with a button to add a photo. */
+function ProudKit({ photos }: { photos: ProudPhoto[] }) {
+  const [adding, setAdding] = useState(false);
+  const [open, setOpen] = useState<ProudPhoto | null>(null);
+  return (
+    <>
+      {photos.length === 0 && <Text style={muted}>{s.m4.proud.empty}</Text>}
+      <ProudWall photos={photos} onAdd={() => setAdding(true)} onOpen={setOpen} />
+      <AddProudSheet visible={adding} onClose={() => setAdding(false)} />
+      <ProudPhotoSheet photo={open} onClose={() => setOpen(null)} />
+    </>
   );
 }

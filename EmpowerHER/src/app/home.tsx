@@ -3,13 +3,14 @@ import { Pressable, Text, View } from 'react-native';
 
 import { BottomNav, DevReset, Icon, IconName, ListenButton, LogoMark, RoundButton, Screen, SoonBubble, tap, useSoon } from '@/components';
 import { lessonUrl } from '@/lessons/engine';
+import { LaunchCard, launchRunning } from '@/lessons/m4/launch';
 import { challengeFor, ThisWeekCard } from '@/lessons/thisWeek';
 import { s } from '@/strings';
 import { ChallengeId, currentLesson, doneCount, isModuleN, LESSONS, LessonId, MODULE_NS, moduleDone, moduleOf, MODULES, useStore } from '@/store';
 import { colors, fonts, shadow, Tint, tints } from '@/theme';
 
-// Prototype Home (screen 21) and new screen N12 ("This week" cards).
-// Modules 3 and 4 are not built yet, so they say "Coming soon". A module opens when the one before it is done.
+// Prototype Home (screen 21), new screen N12 ("This week" cards) and S14 (the launch card).
+// A module opens when the one before it is done. Finished modules and lessons stay open, to do again.
 
 const MODULE_ICONS: { icon: IconName; tint: Tint }[] = [
   { icon: 'star', tint: 'amber' },
@@ -25,6 +26,9 @@ export default function Home() {
   const answers = useStore((st) => st.answers);
 
   const current = currentLesson(lessons);
+  const launch = useStore((st) => st.answers.launch);
+  // During the launch, 4.3 waits: the launch card shows today's task instead.
+  const waitLaunch = current === '4.3' && launchRunning(launch);
   const started = (m: number) => isModuleN(m) && MODULES[m].some((id) => lessons[id].done || lessons[id].beat > 0 || lessons[id].step > 0 || !!lastScreen?.startsWith(`/lesson/${id}/`));
   // The last module she finished, for "Module 2 done. Well done!"
   const lastDone = [...MODULE_NS].reverse().find((m) => moduleDone(lessons, m));
@@ -64,7 +68,8 @@ export default function Home() {
         <ListenButton variant="pill" />
       </View>
 
-      <StartNext current={current} resume={current && lastScreen?.startsWith(`/lesson/${current}/`) ? lastScreen : undefined} />
+      {launchRunning(launch) && <LaunchCard />}
+      {!waitLaunch && <StartNext current={current} resume={current && lastScreen?.startsWith(`/lesson/${current}/`) ? lastScreen : undefined} />}
 
       {challenges.length > 0 && (
         <View style={{ gap: 10 }}>
@@ -111,15 +116,17 @@ export default function Home() {
 
 const sectionTitle = { fontFamily: fonts[900], fontSize: 19, color: colors.plum } as const;
 
-/** The plum "Start next" card: the lesson she is on, or Module 2 (coming soon) once Module 1 is done. */
+/** The plum "Start next" card: the lesson she is on, or "Course complete" (her certificate) once every module is done. */
 function StartNext({ current, resume }: { current?: LessonId; resume?: string }) {
   const [hint, showHint] = useSoon();
-  const soon = !current;
-  const eyebrow = resume ? s.home.goOn : s.home.startNext;
-  const title = current ? s.lesson.names[current] : s.home.nextModuleLesson;
+  // Every module is built, so with no lesson left the course is complete.
+  const complete = !current;
+  const soon = false;
+  const eyebrow = complete ? s.home.courseDone : resume ? s.home.goOn : s.home.startNext;
+  const title = current ? s.lesson.names[current] : s.kit.items.certificate;
   const m = current ? moduleOf(current) : undefined;
   const list = m ? (MODULES[m] as readonly LessonId[]) : [];
-  const sub = current && m ? s.home.lessonOf(s.modules[m - 1], list.indexOf(current) + 1, list.length) : `${s.modules[MODULE_NS.length]} · ${s.home.comingSoon}`;
+  const sub = current && m ? s.home.lessonOf(s.modules[m - 1], list.indexOf(current) + 1, list.length) : s.home.courseDoneSub;
 
   return (
     <View style={{ zIndex: hint ? 8 : 0 }}>
@@ -130,6 +137,7 @@ function StartNext({ current, resume }: { current?: LessonId; resume?: string })
         onPress={() => {
           if (soon) return showHint();
           tap();
+          if (complete) return router.push('/kit/certificate' as Href);
           router.push((resume ?? lessonUrl(current, 'watch')) as Href);
         }}
         style={({ pressed }) => [
@@ -143,7 +151,7 @@ function StartNext({ current, resume }: { current?: LessonId; resume?: string })
           <Text style={{ fontFamily: fonts[700], fontSize: 14, lineHeight: 19, color: '#EBD9F0' }}>{sub}</Text>
         </View>
         <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name={soon ? 'lock' : 'play'} size={soon ? 24 : 28} color={soon ? colors.muted : colors.coral} />
+          <Icon name={complete ? 'award' : 'play'} size={28} color={colors.coral} />
         </View>
       </Pressable>
       {hint && <SoonBubble text={s.home.moduleSoon} style={{ top: 112, alignSelf: 'center' }} />}

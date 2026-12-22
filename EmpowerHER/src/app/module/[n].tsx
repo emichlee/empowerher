@@ -1,11 +1,15 @@
 import { Href, Redirect, router, useLocalSearchParams } from 'expo-router';
+import { Fragment, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
-import { Icon, Screen, SoonBubble, tap, TopBar, useSoon } from '@/components';
+import { Icon, Screen, Sheet, SoonBubble, tap, TopBar, useSoon } from '@/components';
 import { LESSON_ICONS } from '@/lessons';
 import { lessonUrl } from '@/lessons/engine';
+import { PathChoices, PathFeedback } from '@/lessons/m4/l41';
+import { launchDay } from '@/lessons/m4/sales';
+import { todayKey } from '@/lessons/m4/ui';
 import { s } from '@/strings';
-import { doneCount, isModuleN, isUnlocked, LessonId, MODULES, useStore } from '@/store';
+import { doneCount, isModuleN, isUnlocked, Launch, LessonId, MODULES, SalesPath, useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
 // New screen N1 (Module 1) and M1 (Module 2): a module's 4 lessons. Each opens after the one before it.
@@ -13,13 +17,16 @@ export default function ModulePage() {
   const { n } = useLocalSearchParams<{ n: string }>();
   const lessons = useStore((st) => st.lessons);
   const lastScreen = useStore((st) => st.lastScreen);
+  const launch = useStore((st) => st.answers.launch);
+  const path = useStore((st) => st.answers.path);
 
   const m = Number(n);
   if (!isModuleN(m)) return <Redirect href="/home" />;
 
   const list = MODULES[m] as readonly LessonId[];
   const done = doneCount(lessons, m);
-  const current = list.find((id) => !lessons[id].done && isUnlocked(lessons, id));
+  // 4.3 waits for the launch to end (curriculum.md section 6).
+  const current = list.find((id) => !lessons[id].done && isUnlocked(lessons, id, launch));
 
   const open = (id: LessonId) => {
     // Resume a half-finished lesson where she left off.
@@ -41,19 +48,100 @@ export default function ModulePage() {
           </View>
           <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.muted }}>{s.module1.progress(done)}</Text>
         </View>
+        {m === 4 && path && <PathChip path={path} />}
       </View>
       <View style={{ gap: 12 }}>
         {list.map((id) => (
-          <Bubble
-            key={id}
-            id={id}
-            state={lessons[id].done ? 'done' : id === current ? 'current' : 'locked'}
-            resuming={id === current && !!lastScreen?.startsWith(`/lesson/${id}/`)}
-            onPress={() => open(id)}
-          />
+          <Fragment key={id}>
+            <Bubble
+              id={id}
+              state={lessons[id].done ? 'done' : id === current ? 'current' : 'locked'}
+              resuming={id === current && !!lastScreen?.startsWith(`/lesson/${id}/`)}
+              onPress={() => open(id)}
+            />
+            {id === '4.2' && <LaunchRow launch={launch} ready={lessons['4.2'].done} practice={path === 'learn'} />}
+          </Fragment>
         ))}
       </View>
+      {done > 0 && (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 4 }}>
+          <Icon name="refresh" size={18} color={colors.muted} />
+          <Text style={{ flex: 1, fontFamily: fonts[700], fontSize: 14, lineHeight: 20, color: colors.muted }}>{s.m4.modulePage.redoHint}</Text>
+        </View>
+      )}
     </Screen>
+  );
+}
+
+const P = s.m4.path;
+const MP = s.m4.modulePage;
+
+/** Module 4: her start choice, which she can change any time. */
+function PathChip({ path }: { path: SalesPath }) {
+  const [open, setOpen] = useState(false);
+  const setAnswers = useStore((st) => st.setAnswers);
+  return (
+    <>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
+        <View style={{ paddingHorizontal: 12, paddingVertical: 6, borderRadius: 999, backgroundColor: colors.accentBg }}>
+          <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.plum }}>{P.now(P.choices[path][1])}</Text>
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={P.change}
+          onPress={() => {
+            tap();
+            setOpen(true);
+          }}
+          style={{ minHeight: 44, justifyContent: 'center', paddingHorizontal: 6 }}>
+          <Text style={{ fontFamily: fonts[900], fontSize: 14, color: colors.coral, textDecorationLine: 'underline' }}>{P.change}</Text>
+        </Pressable>
+      </View>
+      <Sheet visible={open} onClose={() => setOpen(false)} title={P.changeTitle}>
+        <Text style={{ fontFamily: fonts[700], fontSize: 15, lineHeight: 21, color: colors.muted }}>{P.changeSub}</Text>
+        <PathChoices path={path} onPick={(p) => setAnswers({ path: p })} />
+        <PathFeedback path={path} />
+      </Sheet>
+    </>
+  );
+}
+
+/** Module 4: the launch sits between lesson 4.2 and 4.3. */
+function LaunchRow({ launch, ready, practice }: { launch: Launch; ready: boolean; practice: boolean }) {
+  const running = !!launch.start && !launch.ended;
+  const over = !!launch.ended;
+  const day = launch.start ? Math.min(launch.days, launchDay(launch.start, todayKey(), launch.pausedOn) + 1) : 0;
+  const line = over ? MP.launchDone : running ? MP.launchGoing(day, launch.days) : ready ? MP.launchOpen : MP.launchLocked;
+  const live = running || over;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${MP.launch}. ${line}`}
+      aria-disabled={!running}
+      onPress={() => {
+        if (!running) return;
+        tap();
+        router.push('/home');
+      }}
+      style={[
+        { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 28, borderWidth: 2, borderStyle: live ? 'solid' : 'dashed', borderColor: running ? colors.coral : colors.track, backgroundColor: running ? '#FFF4F0' : colors.white },
+      ]}>
+      <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: over ? colors.successBg : running ? colors.coral : colors.chipDim, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="rocket" size={24} color={over ? colors.success : running ? colors.white : colors.muted} />
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={{ fontFamily: fonts[800], fontSize: 13, color: colors.muted }}>{practice || launch.pretend ? MP.launchPractice : MP.launchLabel}</Text>
+        <Text style={{ fontFamily: fonts[900], fontSize: 17, lineHeight: 22, color: colors.ink }}>{MP.launch}</Text>
+        <Text style={{ fontFamily: fonts[700], fontSize: 13, lineHeight: 18, color: over ? colors.success : running ? colors.coral : colors.muted }}>{line}</Text>
+      </View>
+      {over ? (
+        <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: colors.successFill, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="check" size={16} strokeWidth={3} color={colors.white} />
+        </View>
+      ) : running ? (
+        <Icon name="arrow" size={20} color={colors.coral} />
+      ) : null}
+    </Pressable>
   );
 }
 

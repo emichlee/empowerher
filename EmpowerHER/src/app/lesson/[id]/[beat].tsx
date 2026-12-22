@@ -29,7 +29,8 @@ export default function LessonRoute() {
 
   if (!valid) return <Redirect href="/home" />;
   if (params.beat === 'done') return <DoneScreen id={id} />;
-  if (index < 0) return <Redirect href={lessonUrl(id, 'watch')} />;
+  // Unknown step, or a lesson with no Watch (4.3): start at its first screen.
+  if (index < 0) return <Redirect href={lessonUrl(id, list[0].beat, list[0].step)} />;
 
   const { Comp } = list[index];
   return <Comp key={`${id}-${index}`} {...makeCtx(id, list, index)} />;

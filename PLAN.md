@@ -220,7 +220,6 @@ These are the building blocks every screen uses. They come from `design/style-a.
 - My Kit and Settings are new screens, not in the prototype.
 - The Phone lock screen (prototype screen 4) is left out: no PIN anywhere.
 - Font rendering and shadows on iOS differ slightly from the browser prototype.
-- Module 4 is "Coming soon".
 - Module 1 build (4 lessons):
   - Body language (1.4) shows pictures only. The camera mirror needs expo-camera, which is not in the app.
   - The skills map is two pages with tabs ("My skills", "My strengths"). "Say my own" keeps a short recording as a card, because Expo Go cannot turn speech into text.
@@ -248,3 +247,17 @@ These are the building blocks every screen uses. They come from `design/style-a.
   - My costs (3.2): starts empty (not Mariam's numbers). Every cost line can be removed and added back. "Add a cost" lets her name a cost, give an amount and pick a picture (optional). This replaces the curriculum's single "Other" line.
   - Hold your price (3.2): the customer's numbers follow her own price. The customer asks for about 30% off (rounded to 50 sen). The bundle reply uses her own bundle if she set one, or else 3 for 10% off. With no price of her own (or Mariam's), it uses the curriculum's RM10 / RM7 / 3 for RM27.
   - Still to check with CSB (TODOs in the code): local prices, the RM5 an hour for her time, what "Ask CSB" offers, the KPKT i-Kredit licence link, whether the Touch 'n Go rules are still current, and a Malay speaker to check the Malay words.
+- Module 4 build (4 lessons and the launch):
+  - Order board: tap a card to move it on (New, Ready, Done) instead of dragging. Tap again to change paid, the number or the total.
+  - 4.2 order: the deposit teaching cards are their own screen before the quiz, and a new "Ready to launch" Show screen ("Start my launch") comes before Feel.
+  - 4.3 has no Watch: it starts with the celebration and results. If she sold little (none, or under a third of her goal), "What did I learn?" goes straight to Keep, stop, try.
+  - Then and now (4.4): one face for today, next to the average of her 1.1 confidence meter.
+  - Practice orders in 4.2 are cleared when the real launch starts. The pretend launch ("learning for now") is 1 week with fixed pretend orders: 8 jars sold and paid at RM12, and Lina's 1 jar ready but not paid, so 4.3 shows RM96 in, RM60 cost, RM36 profit.
+  - Her own advert starts "Hello! Are you looking for …?" (a template we chose). "How they hear" in the plan says "WhatsApp Status and groups", because 2.4 does not save a choice. She can change it.
+  - If she has no price yet, copyable messages show "RM ___" instead of a number.
+  - Service path: the unit is "job", there is no batch, and "Make your first batch" becomes "Get your tools ready".
+  - Video advert: filmed with expo-image-picker and played with expo-video. On the web the video is kept only until the page closes. Not yet tested in Expo Go on a phone.
+  - The certificate shows the EmpowerHER logo and CSB's name only (no CSB logo yet).
+  - Module page: a "My launch" row sits between 4.2 and 4.3, and a "Change my choice" link sits under the title. Every module page says "Tap a done lesson to do it again."
+  - My Kit is grouped by module and has 6 new items: product card, plan card, advert, results, proud wall and certificate.
+  - Still to check with CSB (TODOs in the code): food hygiene for home sellers ("Clean and safe" card), whether the CSB logo may go on the certificate, and what learners may legally do (selling, services, growing).

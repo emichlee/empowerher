@@ -13,10 +13,12 @@ export const MODULES = {
   1: ['1.1', '1.2', '1.3', '1.4'],
   2: ['2.1', '2.2', '2.3', '2.4'],
   3: ['3.1', '3.2', '3.3', '3.4'],
+  // Module 4 "My first sales" (curriculum.md section 6). The launch runs between 4.2 and 4.3.
+  4: ['4.1', '4.2', '4.3', '4.4'],
 } as const;
 export type ModuleN = keyof typeof MODULES;
-export const MODULE_NS = [1, 2, 3] as const satisfies readonly ModuleN[];
-export const LESSONS = [...MODULES[1], ...MODULES[2], ...MODULES[3]] as const;
+export const MODULE_NS = [1, 2, 3, 4] as const satisfies readonly ModuleN[];
+export const LESSONS = [...MODULES[1], ...MODULES[2], ...MODULES[3], ...MODULES[4]] as const;
 export type LessonId = (typeof LESSONS)[number];
 
 export const moduleOf = (id: LessonId) => Number(id[0]) as ModuleN;
@@ -186,7 +188,101 @@ export type Answers = {
   moneyScam: (ScamAnswer | null)[];
   /** Aisha's hard week: the choices she has tried. */
   aisha: number[];
+
+  // Module 4 My first sales. Customers are nicknames only: never a phone number or an address.
+  /** Start choice in 4.1. "learn" practises with Mariam's Sambal and a pretend 1-week launch. Changeable from the Module 4 page. */
+  path?: SalesPath;
+  productCard: ProductCard;
+  customers: Customer[];
+  /** Plan card lines she changed (the rest are filled in from earlier lessons), and her goal and first batch. */
+  plan: SalesPlan;
+  /** Launch length in days (3 days to 12 weeks). Default 14. */
+  launchDays: number;
+  advert: Advert;
+  orders: Order[];
+  /** Big orders quiz (4.2): the answer she picked. */
+  depositPick?: number;
+  launch: Launch;
+  /** 4.3 What customers said: the words she tapped. */
+  heard: string[];
+  keepStopTry: { keep: string[]; stop: string[]; try: string[]; recording?: string };
+  proud: ProudPhoto[];
+  /** 4.4 */
+  nextStep?: 'again' | 'grow' | 'break';
+  /** "Grow a little": the first step she picked. */
+  growStep?: number;
+  confidenceNow?: FaceLevel;
+  /** Certificate: show her nickname on it. certMade: the day she first saw it (it is then in her Business Kit). */
+  certName: boolean;
+  certMade?: string;
 };
+
+export type SalesPath = 'sell' | 'learn' | 'service';
+
+export type ProductCard = {
+  /** Shop or product name on the card, and what it is ("Sewing repairs"). Empty: filled in from earlier lessons. */
+  name?: string;
+  product?: string;
+  /** What makes it special: her own words (selling or service), or her picks for Mariam's card (practice). */
+  words: string[];
+  mariamWords?: string[];
+  /** The card saved as a picture. */
+  image?: string;
+  saved?: boolean;
+};
+
+export type CustomerTag = 'neighbour' | 'friend' | 'family' | 'csb' | 'school' | 'other';
+/** A first customer: a nickname and a picture tag. Never a phone number or address. */
+export type Customer = { id: string; nick: string; tag: CustomerTag };
+
+/** checked: she pressed "Looks good" on her plan card. */
+export type SalesPlan = { product?: string; who?: string; hear?: string; goal?: number; batch?: number; checked?: boolean };
+
+export type Advert = {
+  /** Her changes to the 5 blocks (by index). Empty: filled in from her product card and price sheet. */
+  blocks: Record<number, string>;
+  /** How she recorded it. "text": Not now, the words are kept to copy. */
+  mode?: 'video' | 'voice' | 'text';
+  recording?: string;
+  video?: string;
+};
+
+export type OrderStage = 'new' | 'ready' | 'done';
+/** One order on the board. Nickname only. "Paid" means the money is really there. */
+export type Order = {
+  id: string;
+  nick: string;
+  qty: number;
+  /** Total for the order in RM (her price, or her bundle). */
+  total: number;
+  day?: string;
+  stage: OrderStage;
+  paid: boolean;
+  /** A sample order (practice in 4.2, or the pretend launch). */
+  sample?: boolean;
+  /** Which launch round it belongs to (0 before the first launch). */
+  round: number;
+};
+
+export type LaunchTick = { at: string; recording?: string; photo?: string };
+export type Launch = {
+  /** Local date "YYYY-MM-DD" the launch started (moved on by pauses). Empty: not started. */
+  start?: string;
+  /** Length in days. */
+  days: number;
+  /** Pretend 1-week practice launch ("I'm learning for now"). */
+  pretend?: boolean;
+  /** Task key → when she ticked it (and an optional voice note or photo). */
+  ticks: Record<string, LaunchTick>;
+  /** Paused on this day. */
+  pausedOn?: string;
+  /** Ended (early, or after the last task) on this day. */
+  ended?: string;
+  /** Round number: 1 for the first launch, 2 for "Do another round", and so on. */
+  round: number;
+};
+
+export type ProudPhoto = { id: string; uri: string; label?: string; at: string };
 
 export type SortPile = 'need' | 'want' | 'depends';
 export type Purse = 'business' | 'home';
@@ -300,6 +396,17 @@ const emptyAnswers = (): Answers => ({
   wallet: [],
   moneyScam: [],
   aisha: [],
+  productCard: { words: [] },
+  customers: [],
+  plan: {},
+  launchDays: 14,
+  advert: { blocks: {} },
+  orders: [],
+  launch: { days: 14, ticks: {}, round: 0 },
+  heard: [],
+  keepStopTry: { keep: [], stop: [], try: [] },
+  proud: [],
+  certName: true,
 });
 
 const emptyLessons = (): Record<LessonId, LessonProgress> =>
@@ -410,10 +517,19 @@ export const doneCount = (lessons: Lessons, m: ModuleN = 1) => MODULES[m].filter
 
 export const moduleDone = (lessons: Lessons, m: ModuleN) => doneCount(lessons, m) === MODULES[m].length;
 
-/** A lesson is open when every lesson before it is done (a module opens when the one before it is finished). */
-export const isUnlocked = (lessons: Lessons, id: LessonId) => {
+/** The launch is over when she ended it, or ticked the last task (4.3 opens then). */
+export const launchOver = (l: Launch) => !!l.ended;
+
+/**
+ * A lesson is open when every lesson before it is done (a module opens when the one before it is finished).
+ * Finished lessons always stay open, so she can do them again. 4.3 also waits for the launch to end.
+ */
+export const isUnlocked = (lessons: Lessons, id: LessonId, launch?: Launch) => {
+  if (lessons[id].done) return true;
   const i = LESSONS.indexOf(id);
-  return i === 0 || lessons[LESSONS[i - 1]].done;
+  if (i > 0 && !lessons[LESSONS[i - 1]].done) return false;
+  if (id === '4.3' && launch && !launchOver(launch)) return false;
+  return true;
 };
 
 /** The first lesson she hasn't finished, in any module. */
