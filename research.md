@@ -233,6 +233,22 @@ Still to check with CSB: local prices in the examples; the hourly value of her t
 
 Small change: Example C's "Husband's work" is now "Family member's work", because not every learner has a husband.
 
+### A13. Module 4 redesign: "My first sales" (22 December 2026)
+
+The user asked for a fresh idea, free from the manual and the draft. I offered 4 versions (A "My first sales", B "Grow together", C "Customers who come back", D "My path"). The user chose **Version A**, plus a **product card** and a **proud wall**; a **launch length slider** in weeks with a custom option (default 2 weeks); a pitch as **video if she is comfortable, voice note if not**; and "find work" moved to a later module.
+
+| Idea | Source |
+|---|---|
+| Act, try, fix, try again (a small test and a real launch, not a written plan) | Personal initiative training in Togo: women's profits rose about 40% vs about 5% for classic training (see A10) |
+| Learning with a friend raises business activity, most for women with restricted mobility (not chosen for v1, kept for later) | Field, Jayachandran, Pande and Rigol, "Friendship at Work", AEJ: Economic Policy 2016 ([NBER](https://www.nber.org/papers/w21093), [AEA summary](https://www.aeaweb.org/research/can-strong-peer-networks-gender-gap-entrepreneurship)) |
+| Ask customers about what they did, not what they would do | "The Mom Test" by Rob Fitzpatrick ([summary](https://www.indiehackers.com/post/how-to-nail-customer-conversations-and-validate-your-business-idea-5-simple-steps-from-the-mom-test-e8eb0cccfe)); used in the follow-up and feedback questions |
+| Refugees' right to work is limited to the informal sector; a conditional formal-work route came with the 2026 DPP registration; self-employment is unclear | [Bernama](https://bernama.com/en/bfokus/news.php?id=2601181), [SCMP](https://www.scmp.com/week-asia/economics/article/3374464/malaysian-plan-let-refugees-work-spurs-advocates-call-safeguards), [HRW, May 2026](https://www.hrw.org/news/2026/05/04/malaysia-new-refugee-registration-system-raises-concerns). So the manual's "register with SSM" step is left out, pending CSB advice. |
+| Deposits for big orders, order tracking, saying no, keep-stop-try, quality and labels | Common small-business practice, written for this course; the manual's vocational sessions (peer testing, label design, quality checklist, cost again) |
+
+Ideas kept for later: business buddy, selling calendar for Malaysia (Ramadan, Hari Raya, Deepavali, Chinese New Year, school start, weddings), selling through shops with a written agreement, group buying, teach-back and peer mentoring, the "find work" path.
+
+Still to check with CSB: food hygiene guidance for home sellers; using the CSB logo on the certificate; what learners may legally do (business registration, the DPP rules).
+
 ---
 
 ## Part B: What the EmpowerHER Futures Trainer's Manual says

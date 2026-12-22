@@ -56,5 +56,6 @@ This is an app version of the EmpowerHER Futures course by Cahaya Surya Bakti (C
   - Teach her never to share a TAC, OTP or PIN.
   - Teach her to check accounts on Semak Mule, and that the National Scam Response Centre is on 997.
   - Confirm phone numbers and opening hours against official sources before showing them.
+- **Customers (Module 4):** the order board and first-customers list use nicknames only. Never ask for or store a customer's phone number or address; chats stay in her own WhatsApp.
 - **Selling safety:** never show or suggest publishing a home address; suggest a pickup point instead. Meet buyers in public, in daytime, and bring someone.
 - Lesson content about laws, rights or money must come from `curriculum.md` or an official source. If unsure, leave a clear `TODO: check with CSB` note rather than guessing.

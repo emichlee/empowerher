@@ -29,15 +29,14 @@ This keeps the manual's emoji feedback and reflection circle, and it makes confi
 | 2.2 | WhatsApp Business days 4 and 5: labels and catalog (only if she set it up for real). |
 | 2.4 | Post 3 times in a week and answer one comment. |
 | 3.3 | The 4-week "small jar" saving challenge (tick each day; amounts optional). |
-| 6.2 | Ask 3 people what they would buy and what they would pay. |
-| 6.4 | Online market day: share your poster and pitch, and vote on others'. |
+| Launch (after 4.2) | Her first sales, over the time she chooses (1 to 6 weeks or her own; 2 weeks by default), with one small task a day. |
 
 **One anchor project ties the whole course together: the Business Kit.** Each learner leaves with a kit she built herself, piece by piece:
 
 - a skills and interests map, a vision card, one personal goal and one income goal, and a first-step plan (Module 1)
 - a shop profile (practice or real WhatsApp Business), three product photos and a poster (Module 2)
 - a budget card, a price sheet and a saving plan (Module 3)
-- a one-page business plan and a 60-second recorded pitch (Module 6)
+- a product card, a plan card, an advert (video or voice note), her launch results and a proud wall (Module 4)
 
 She can finish with a real thing she can use, even if she never joins a group business.
 
@@ -515,22 +514,180 @@ This lesson has the most teaching. The main message: **a price is not a guess. L
 
 **Games:** our own "Aisha's hard week" borrowing game (3.4) replaces [Shady Sam](https://shadysam.com/) in the lesson. Shady Sam (US) and the [Play Money Magic](https://playmoneymagic.com/) budget game stay in the resource library for trainers.
 
-## 6. Module 6: Business Skills and Marketing (learner name: My business)
+## 6. Module 4: My first sales (learner name: My business)
 
-Outline only. Write the step-by-step detail, in the same format as Module 1, when this module is designed. This is module 4 in the app; the manual numbers it Module 5 in the session pages and Module 6 in its overview table.
+**Goal:** she finishes believing, "I planned a small test, I sold to real customers, I know what worked, and I know my next step."
 
-| Lesson | Manual session | Old lessons merged | At-home tasks | Output |
-|---|---|---|---|---|
-| 6.1 What is a business? | S1 What is a business? | 6.1, 6.2 | Watch a 2-minute story about a neighbour who sells something, and name the five parts: product, customer, price, cost, marketing. Then a swipe game: decide whether each idea is good or bad and see why (too many sellers nearby, needs equipment I don't have, customers can't reach me). | 5-part card, game score |
-| 6.2 My customers and competition | S3 Market mapping | 6.3, 6.4 | Plan the 3 questions to ask customers, and ask the first person now if she can (skippable). Look at 2 sellers of something similar: what do they do well, and what's missing? **This week:** ask 3 people what they would buy and what they would pay, and record voice notes. | Comparison card; 3 voice notes |
-| 6.3 My plan and my posts | S2 Simple business plan; S3 Marketing strategy planning | 6.5, 6.6 | Start from your favourite idea in lesson 1.2 and fill in 5 boxes (product, customer, price, cost, marketing) on paper or in the app (Example A). Then a game: which of two posts would you tap? Then plan one week of posts. | One-page plan, post calendar |
-| 6.4 My pitch | S4 Sales pitch and practice | 6.7, 6.8 | Hear the example pitch (Example D). Record a 60-second pitch, then a 2-minute version. **This week:** online market day; share your poster and pitch in the group, and vote on others' with a heart or a short voice note. | Pitch video, showcase |
+Redesigned on 22 December 2026 with the user, moving away from the manual's classroom plan (business plan, market mapping, pitch). By Module 4 she already has an idea (1.2), a shop and a poster (Module 2) and a price (Module 3). What she is missing is **real sales**. So Module 4 is a coach for her first sales: 4 short lessons, plus a **launch** of real selling between lessons 4.2 and 4.3. She picks how long the launch lasts (default 2 weeks). The user also chose a **product card** and a **proud wall**, and a pitch that is a **video if she is comfortable filming, or a voice note if not**. A "find work" path is planned for a later module (see section 7).
 
-The manual puts the business plan before market mapping. This outline puts customers first, so the plan can use what she learned from them.
+Why: training that teaches women to act (start small, try, fix, try again) raised profits much more than classic business training (Togo study, `research.md` A10). See `research.md` A13 for the sources behind this module.
 
-**60-second pitch structure:** hook (a sentence that makes me look up), the need I solve, my product, my price, how to contact me. Keep it under 150 words.
+The lesson numbers are now 4.1 to 4.4, to match the app ("Module 4: My business"). The manual's business sessions are still covered: S1 (what is a business: the 5 parts in 4.1), S2 (simple plan: the plan card in 4.1), S3 (customer and marketing: first customers and the advert in 4.1, orders in 4.2) and S4 (pitch and mock market: the advert in 4.1 and showing her results in 4.3). The vocational sessions' "test with others" and "improve" ideas are in 4.3.
+
+| Lesson | Time | Output |
+|---|---|---|
+| 4.1 Plan a small test | about 15 min | Product card, plan card, launch length, advert (video or voice note) |
+| 4.2 Take orders without stress | about 14 min | Order board ready, message templates |
+| Launch (her chosen weeks) | about 5 min a day | Orders, sales, customer feedback |
+| 4.3 Look back and improve | about 14 min | Results card, keep-stop-try, proud wall |
+| 4.4 What's next for me? | about 12 min | Next-round plan, Business Kit page, certificate |
+
+**Privacy on this module.** Customers are saved by **nickname only** (for example "Kak Siti", "Neighbour 3B"). The app never asks for or stores a customer's phone number or address; chats happen in her own WhatsApp. A pickup area is fine; a home address never.
+
+**If she has no product yet.** At the start of 4.1 she can choose "I'm not ready to sell yet". She then does everything as practice with Mariam's Sambal, the launch is a pretend 1-week practice with sample orders, and the app says: "That's OK. Come back when you're ready. Your plan is saved." She can also pick a **service** (sewing repairs, henna, cooking for a neighbour's event), which needs no stock.
+
+### Lesson 4.1: Plan a small test (about 15 minutes)
+
+1. **Recap** (about 1 min): her Business Kit so far: idea, shop, poster, price.
+2. **Watch** (placeholder, 2 min): Mariam's first 2 weeks of selling.
+3. **Start small** (about 2 min). Teaching cards:
+   - **Test first.** Don't make 50 jars. Make 10 and sell them first. Then you know what people like, and you don't waste money.
+   - **Sell first to people you know and trust:** neighbours, friends, your CSB group. They give honest feedback and they pay.
+   - **A small goal you can reach.** "Sell 10 jars in 2 weeks" is better than "sell 100". When you reach it, set the next one.
+   - **Every business has 5 parts:** what I sell (product), who buys (customer), how much (price), what it costs me (cost), and how people hear about it (marketing). Her plan card (step 6) has all 5.
+4. **My product card** (about 3 min). A card that says what makes her product special, used in her advert and posts.
+   - Her product photo (from 2.3) and name.
+   - **What makes it special?** She taps up to 3 picture chips: fresh; homemade; halal ingredients; not too sweet / not too spicy; made to order; easy gift; big size; good price; healthy; other (she types or records her own).
+   - One line, from a template: "My [product] is [special 1] and [special 2]."
+   - Price from 3.2.
+   - It's about the product only. It never asks where she or the recipe comes from.
+   - It saves as an image she can share with the phone's share button.
+5. **My first customers** (about 2 min). She adds 3 to 5 people she could ask first, by **nickname only**, with a picture tag (neighbour, friend, family, CSB group, school mums, other). "You don't need to ask them yet. Just think who."
+6. **My plan card** (about 2 min). One card, **filled in for her** from earlier lessons, which she checks and changes:
+   - Product (1.2, product card), customer (step 5), price and cost (3.2), how people will hear about it (2.4: WhatsApp Status, groups, Facebook);
+   - **My goal:** "Sell [10] [jars]". She picks the number;
+   - **My batch:** how many she will make first (it suggests the goal number, so nothing is wasted).
+   This is the manual's 5-part business plan (Example A), made short.
+7. **How long is my launch?** (about 1 min). A slider in weeks: **1, 2, 3, 4, 5, 6, then "My own"**. The default is **2 weeks**. "My own" opens a picker for any number of days or weeks (from 3 days to 12 weeks). Under the slider: "You can change this later." The app then spreads her daily tasks across that time (see "Launch" below).
+8. **My advert: video or voice note?** (about 3 min). First, Mariam's example (Example D, as audio, and as a short video with only her hands and the jars). Then she builds her own with 5 blocks, filled in from her product card:
+   1. **Hello and a question** that makes people listen: "Do you come home tired and want something tasty with your rice?"
+   2. **What I sell:** "I make fresh sambal at home every week."
+   3. **Why it's special:** from her product card.
+   4. **Price:** from her price sheet, plus a bundle if she has one.
+   5. **How to order:** "Message me on WhatsApp. Collect near the market."
+
+   Then she chooses how to record it:
+   - **Video**, if she is comfortable filming. Tip: "You don't have to show your face. You can film your hands and your product."
+   - **Voice note**, if not. This is just as good: many people listen to voice notes on WhatsApp.
+   - **Not now** (Skip). The words are saved as text, so she can copy them.
+
+   Keep it under 1 minute. She can listen back and record again. Private until she shares it.
+9. **Show:** product card, plan card and advert.
+10. **Feel.**
+
+### Lesson 4.2: Take orders without stress (about 14 minutes)
+
+1. **Recap** (about 1 min): her plan card and launch length.
+2. **Watch** (placeholder, 2 min): how Mariam keeps track of orders.
+3. **My order board** (about 3 min). A simple board in the app with 3 columns of picture cards: **New**, **Ready**, **Done**. Each order card: customer nickname, what and how many, pickup day, and **Paid? yes / not yet**. She practises with 3 sample orders: add one, move one to Ready, mark one Paid and Done. Teaching points:
+   - Write every order down the moment it comes, so you don't forget.
+   - **Paid means the money is really there.** Check your e-wallet or purse; a screenshot is not payment (2.4, 3.4).
+   - The money goes in the business purse (3.3).
+4. **Messages ready to send** (about 2 min). Templates she can copy with one tap, from Example E and new ones:
+   - Order confirmed: "Thank you! Your [2 jars] will be ready on [Saturday]. Pickup at [the market] at [10am]."
+   - Ready: "Your order is ready! See you at [place] at [time]."
+   - Payment: "The total is RM[24]. You can pay by Touch 'n Go or cash at pickup."
+   - Follow-up (a few days later): "Did you like the sambal? Would you like more next week?"
+5. **Big orders and deposits** (about 2 min). Teaching cards:
+   - For a **big order** (an event, a party, 10 jars or more), ask for a **deposit** first: half the money before you start. Then if they don't come, you haven't lost your ingredients.
+   - Say it kindly and clearly: "For big orders, I need half first, RM60. The rest when you collect. Thank you!"
+   - Agree on the day, time and place in writing (WhatsApp is fine).
+   - Quick quiz: "Someone orders 20 jars for a wedding. What do you do?" (Answers with kind feedback; best: ask for a deposit and agree the details.)
+6. **It's OK to say no** (about 2 min). A phrasebank she can copy or hear:
+   - "Sorry, I'm full this week. Can I make it for you next week?"
+   - "I need payment before I make it."
+   - "I only meet at [the market], in the daytime."
+   - "Sorry, I can't deliver. Pickup is at [place]."
+   - If a buyer asks personal questions: "Let's talk only about the order, thank you."
+   Teaching point: you choose how much you make. Your family time and your rest matter too.
+7. **Ready to launch** (about 1 min). A summary: goal, batch, launch length, first customers, advert. Button: "Start my launch". The launch card appears on Home.
+8. **Feel.**
+
+### Launch (her chosen time frame, about 5 minutes a day)
+
+A card on Home shows **today's task**, a progress bar for her goal ("4 of 10 sold"), and the order board. Each task is one tap to tick, with an optional voice note or photo. Missed days are never shown as failures ("Every step counts. Pick up again today."). She can pause, change the length, or end early; ending early goes straight to 4.3.
+
+**Core tasks** (in this order; the app spreads them across her time frame):
+1. Send your advert to 3 first customers.
+2. Post your poster or product card (WhatsApp Status, a group, or Facebook).
+3. Make your first batch.
+4. Write down every order on the order board.
+5. Hand over your first order. Check the money is really there.
+6. Ask one customer: "What did you like? What one thing would you change?" (voice note).
+7. Send a follow-up: "Would you like more?"
+8. Post again, with a photo of a happy customer's order (no faces unless they agree; no children).
+9. Add a photo to your proud wall.
+10. Count what's left, and get ready to look back (opens 4.3).
+
+**How the time frame changes the tasks:**
+- **1 week:** the 10 core tasks, about 1 or 2 a day.
+- **2 weeks (default):** the 10 core tasks spread out, plus "Post again" and "Follow up" in week 2.
+- **Longer:** the core tasks in the first 2 weeks, then 2 or 3 small tasks each extra week ("Post twice", "Follow up with 2 customers", "Update your order board", "Add to your proud wall").
+- **Custom under 1 week:** only tasks 1, 2, 3, 5, 6 and 10.
+
+### Lesson 4.3: Look back and improve (about 14 minutes)
+
+1. **Celebrate first** (about 1 min): "You did it! You started selling." Confetti-style shapes (no emoji) and her numbers.
+2. **My results** (about 3 min). The app adds up her order board:
+   - items sold, compared with her goal;
+   - money in (paid orders only);
+   - cost (items sold × her cost per item from 3.2);
+   - **profit** (money in − cost);
+   - not paid yet (a gentle reminder).
+   If she sold nothing, or very little: "That's normal for a first try. Many sellers start like this. Let's find out why and try again." Then it goes straight to step 4.
+3. **What customers said** (about 2 min). Her feedback voice notes play back. She taps what she heard most: "tasty", "good price", "too spicy", "too expensive", "nice packing", "late", other.
+4. **Keep, stop, try** (about 3 min). Three columns of picture cards; she picks one or more in each, or records her own:
+   - **Keep:** the same product; the same price; the same pickup place; posting on Status.
+   - **Stop:** making too many; selling on credit; posting at night.
+   - **Try:** a smaller or bigger batch; a bundle price; a new flavour or size; a new customer group; better packing; a new pickup time.
+   Feedback: "One thing you did well: [her best result]. One thing to try next: [her 'try' pick]."
+5. **Make it better** (about 2 min), from the manual's vocational sessions (peer testing and product improvement). Short teaching cards:
+   - **Ask 3 people to try it** before you change a recipe.
+   - **Same every time:** the same size, taste and packing, so customers trust you.
+   - **Clean and safe:** clean hands, clean space, fresh ingredients, packed well. TODO: check with CSB on food hygiene guidance for home sellers.
+   - **A simple label:** shop name, what's inside, date made, "Order on WhatsApp". Never your address.
+   - **If you change something, check the cost again** (it opens her 3.2 price sheet).
+6. **My proud wall** (about 2 min). A private wall of photos of things she has made and sold. She adds her launch photos and can add more any time (from Home and the Business Kit). Each photo can have an optional short label (date, "First order!", "20 jars"). It never asks about her past; it is only about what she makes now. Private unless she shares a photo with the phone's share button.
+7. **Show:** her results card (she can share it with her CSB group if she wants, with the phone's share button).
+8. **Feel.**
+
+### Lesson 4.4: What's next for me? (about 12 minutes)
+
+1. **Recap** (about 1 min): her keep-stop-try.
+2. **Choose my next step** (about 3 min). Picture cards; she picks one (she can change it later):
+   - **Do another round:** a new goal and a new launch length (it opens the plan card and slider again, with her "try" ideas filled in).
+   - **Grow a little:** a few more customers, a second product, or a bundle. One first step.
+   - **Take a break:** "Rest is OK. Your plan and your kit are saved. Come back any time."
+   (A "find work" option is planned for a later module.)
+3. **My confidence, then and now** (about 2 min). The confidence meter from lesson 1.1 again. The app shows her Module 1 answer next to today's: "Look how far you've come." If her score is lower, the message is kind: "Some weeks are hard. You still finished the course."
+4. **My Business Kit** (about 3 min). One page with everything she made, in sections: My strengths (Module 1), My shop (Module 2), My money (Module 3), My first sales (Module 4: product card, plan card, advert, results, proud wall). She can open each piece and share any of them with the phone's share button.
+5. **Course certificate** (about 2 min). A certificate image: "EmpowerHER Online: I finished the course", the date, the 4 module badges, and the CSB logo (TODO: check with CSB that the logo may be used). Her nickname is on it, with a switch to hide it. She can save it to her phone or share it.
+6. **Feel,** then the Module 4 badge and the course-complete screen.
+
+### Module 4 reference content
+
+**Small-test rules:** start small; sell first to people you trust; set a goal you can reach; write down every order; paid means the money is there; ask for a deposit for big orders; ask customers what they liked and what to change; keep, stop, try.
+
+**Advert (pitch) structure, under 1 minute:** hello and a question; what I sell; why it's special; price; how to order. Example D is the model.
+
+**Word help words for Module 4** (same format as Module 3): test, goal, batch, order, deposit, follow-up, feedback, advert, results, profit (from Module 3), label, quality.
+
+| Word | Meaning (simple words) | Example |
+|---|---|---|
+| Test | A small try, to learn before you do more. | Make 10 jars first. |
+| Goal | What you want to reach. | Sell 10 jars in 2 weeks. |
+| Order | When a customer asks to buy something. | 2 jars for Saturday. |
+| Deposit | Part of the money, paid before you start. | Half first for a big order. |
+| Follow-up | A message later, to ask how it was or if they want more. | "Would you like more next week?" |
+| Feedback | What people tell you they liked, or would change. | "Tasty, but a bit spicy." |
+| Advert | A short message that tells people what you sell. | A 1-minute voice note. |
+| Results | What happened: what you sold and earned. | 8 jars, RM36 profit. |
+| Label | A small sticker on the product with its name and details. | "Mariam's Sambal, made 20 Dec." |
+| Quality | How good it is, every time. | The same taste in every jar. |
 
 ## 7. Modules not yet covered in this draft
+
+**Find work (later module, user decision 22 December 2026):** a path for learners who want a job rather than a business: what a fair job looks like, warning signs of an unfair one (unpaid wages, an employer keeping documents), practising interview answers (building on 1.4), and who to ask. TODO: check with CSB what the 2026 DPP registration means for refugees' right to work before writing it.
 
 **Module 4 (Vocational Skills):** vocational skills can mostly be handled by short demonstration videos made with local trainers (a tailoring or food lesson recorded by CSB trainers is better than anything generic).
 

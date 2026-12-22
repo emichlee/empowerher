@@ -188,6 +188,19 @@ These are the building blocks every screen uses. They come from `design/style-a.
 - **Word help:** a reusable `<Word>` component: dotted underline; tap or long-press opens a small card (word, Listen, meaning, example, icon); one tap closes it. Words and meanings in a glossary inside `src/strings/en.ts` (list in `curriculum.md`, Module 3 reference). Show the first-time tip once. Usable in later modules too.
 - **Check:** `npx tsc --noEmit`, web screenshots at 390×844 against the approved screens, resume-after-reload, and test that the maths is right (cost per item, profit, bundle profit, budget totals).
 
+## Phase 9: Module 4 (My first sales)
+`curriculum.md` section 6 is the source for every step. Same cycle: design the new screens on the prototype canvas first; build only after the user approves them.
+- 4 lessons (4.1 Plan a small test, 4.2 Take orders without stress, 4.3 Look back and improve, 4.4 What's next for me?) plus the **launch** between 4.2 and 4.3.
+- **Launch length:** a week slider (1 to 6, then "My own" for 3 days to 12 weeks), default 2 weeks. Spread the core tasks over the chosen time as the curriculum describes. Show today's task and goal progress on Home. Pause, change length, end early. Never show missed days as failures.
+- **Order board:** New, Ready, Done, with Paid yes or not yet. Customer **nicknames only**: no phone numbers or addresses, ever.
+- **Results (4.3):** add up the order board with pure functions (sold, money in from paid orders, cost from the 3.2 price sheet, profit). Test them.
+- **Advert:** video or voice note or skip. Check that video recording works in Expo Go (for example `expo-image-picker` with videos, or `expo-camera` if it is available); if not, tell the user and offer voice only. Voice notes use the existing recorder.
+- **Product card, results card, certificate:** saved as images with `react-native-view-shot` and shared with the phone's share sheet. The certificate's name switch hides her nickname.
+- **Proud wall:** photos in expo-file-system, reachable from Home and the Business Kit.
+- **Business Kit page:** every piece from Modules 1 to 4.
+- Lessons with no product: the "I'm not ready to sell yet" path (practice with Mariam's Sambal and a pretend 1-week launch).
+- **Check:** `npx tsc --noEmit`, web screenshots at 390×844 against the approved screens, resume-after-reload (including mid-launch), and the results maths.
+
 ## Verification (every phase)
 - `npx tsc --noEmit` passes, with no errors.
 - `npx expo export --platform web`, then Playwright screenshots of each screen at 390×844, compared by eye with `design/prototype/` rendered the same way.

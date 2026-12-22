@@ -75,9 +75,9 @@ Each task in another app has "Practise here" (inside the app, for everyone) and 
 - 3.4 Safe money: what an e-wallet is; the practice wallet with pretend money; a money "Real or scam?" game; the "Aisha's hard week" borrowing game and loan shark warning signs; optional "Do it for real" with Touch 'n Go download links and official guides.
 - Then the badge.
 
-**Module 4: Business skills and marketing (curriculum 6.1 to 6.4)**
-- 6.1 What is a business? A neighbour's story, the 5 parts, and a good idea or bad idea swipe game.
-- 6.2 My customers and competition: compare 2 sellers. This week: ask 3 people what they would buy and pay, as voice notes.
-- 6.3 My plan and my posts: 5 boxes, starting from her favourite idea in 1.2; pick the better post, then plan a week of posts. Adds to the Business Kit.
-- 6.4 My pitch: record 60 seconds, then 2 minutes. Adds to the Business Kit. This week: online market day, sharing the poster and pitch with the group, with hearts and voice notes.
-- Then the badge.
+**Module 4: My first sales (curriculum section 6, lessons 4.1 to 4.4; redesigned 22 December 2026)**
+- 4.1 Plan a small test: start-small teaching cards; product card; first customers (nicknames only); plan card filled in from earlier lessons; launch length slider (1 to 6 weeks or her own, 2 by default); advert as a video or a voice note (or skip).
+- 4.2 Take orders without stress: order board (New, Ready, Done, Paid); message templates; deposits for big orders; saying no kindly; "Start my launch".
+- Launch: a Home card with one small task a day, spread over her chosen time, and goal progress.
+- 4.3 Look back and improve: celebrate; results added up from the order board; what customers said; keep, stop, try; make it better; proud wall.
+- 4.4 What's next for me? Next step (another round, grow a little, take a break); confidence then and now; Business Kit page; course certificate; badge and course complete.
