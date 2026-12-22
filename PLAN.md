@@ -198,7 +198,8 @@ These are the building blocks every screen uses. They come from `design/style-a.
 - **Product card, results card, certificate:** saved as images with `react-native-view-shot` and shared with the phone's share sheet. The certificate's name switch hides her nickname.
 - **Proud wall:** photos in expo-file-system, reachable from Home and the Business Kit.
 - **Business Kit page:** every piece from Modules 1 to 4.
-- Lessons with no product: the "I'm not ready to sell yet" path (practice with Mariam's Sambal and a pretend 1-week launch).
+- **Start choice in 4.1:** "I want to start selling", "I'm learning for now" (practice with Mariam's Sambal and a pretend 1-week launch) or "I want to offer a service". Changeable from the Module 4 page.
+- **Redo any lesson or module:** finished lessons stay open; redoing shows her saved work to update, and never removes a badge. Say so on the "learning for now" path and in 4.4.
 - **Check:** `npx tsc --noEmit`, web screenshots at 390×844 against the approved screens, resume-after-reload (including mid-launch), and the results maths.
 
 ## Verification (every phase)

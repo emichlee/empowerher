@@ -16,6 +16,8 @@ Every lesson takes **10 to 15 minutes** and follows the same shape:
 4. **Show** (a photo, voice note or short video; private by default, share only if she wants)
 5. **Feel** (one tap on a face: how confident was I today?)
 
+**Do it again any time.** Every finished lesson and module stays open. She can redo any of them, for example Module 1 when she has a new idea, or Module 4 when she is ready to sell for real. Redoing keeps her earlier work (she can update it) and never takes away a badge.
+
 Some lessons end with a **This week** challenge (see below). It happens over several days, outside the 10 to 15 minutes.
 
 This keeps the manual's emoji feedback and reflection circle, and it makes confidence building part of every task instead of one separate module.
@@ -534,7 +536,11 @@ The lesson numbers are now 4.1 to 4.4, to match the app ("Module 4: My business"
 
 **Privacy on this module.** Customers are saved by **nickname only** (for example "Kak Siti", "Neighbour 3B"). The app never asks for or stores a customer's phone number or address; chats happen in her own WhatsApp. A pickup area is fine; a home address never.
 
-**If she has no product yet.** At the start of 4.1 she can choose "I'm not ready to sell yet". She then does everything as practice with Mariam's Sambal, the launch is a pretend 1-week practice with sample orders, and the app says: "That's OK. Come back when you're ready. Your plan is saved." She can also pick a **service** (sewing repairs, henna, cooking for a neighbour's event), which needs no stock.
+**If she is not ready to sell yet.** That is completely OK. Some women want to learn about business as one option for later, and that is a good reason to take this module. At the start of 4.1 she chooses one of:
+- **"I want to start selling"**: the full module with a real launch.
+- **"I'm learning for now"**: everything works as practice with Mariam's Sambal; the launch is a pretend 1-week practice with sample orders and no real selling. The app says: "That's OK. Learning about business is a great first step. When you have an idea, or want to start for real, you can do this module again, or any module."
+- **"I want to offer a service"** (sewing repairs, henna, cooking for a neighbour's event): the full module, with "service" wording and no stock or batch.
+She can change her choice any time from the Module 4 page. Her plan and kit are always saved.
 
 ### Lesson 4.1: Plan a small test (about 15 minutes)
 
@@ -659,6 +665,7 @@ A card on Home shows **today's task**, a progress bar for her goal ("4 of 10 sol
    - **Grow a little:** a few more customers, a second product, or a bundle. One first step.
    - **Take a break:** "Rest is OK. Your plan and your kit are saved. Come back any time."
    (A "find work" option is planned for a later module.)
+   Under the cards: "You can redo any lesson or module, any time. Your work is saved."
 3. **My confidence, then and now** (about 2 min). The confidence meter from lesson 1.1 again. The app shows her Module 1 answer next to today's: "Look how far you've come." If her score is lower, the message is kind: "Some weeks are hard. You still finished the course."
 4. **My Business Kit** (about 3 min). One page with everything she made, in sections: My strengths (Module 1), My shop (Module 2), My money (Module 3), My first sales (Module 4: product card, plan card, advert, results, proud wall). She can open each piece and share any of them with the phone's share button.
 5. **Course certificate** (about 2 min). A certificate image: "EmpowerHER Online: I finished the course", the date, the 4 module badges, and the CSB logo (TODO: check with CSB that the logo may be used). Her nickname is on it, with a switch to hide it. She can save it to her phone or share it.
