@@ -35,10 +35,8 @@ This is an app version of the EmpowerHER Futures course by Cahaya Surya Bakti (C
 
 ## Privacy and safety rules
 - **Privacy by default:** everything she makes is private and stays on her phone unless she chooses to share it, through the phone's own share button.
-- Phones may be shared with family, so the app has:
-  - an optional PIN lock (store only a hash);
-  - "Lock now";
-  - "Delete my data", with a confirmation.
+- Phones may be shared with family, so the app has "Delete my data", with a confirmation.
+- **No PIN or app lock of any kind.** The user decided this on 21 December 2026; do not add one back.
 - **Never ask for or store:**
   - real names (a nickname is enough);
   - UNHCR card numbers, passport or other ID numbers;
@@ -48,13 +46,16 @@ This is an app version of the EmpowerHER Futures course by Cahaya Surya Bakti (C
   - say plainly that AI can be wrong about prices, laws and money;
   - never send personal details;
   - always keep a no-AI version.
+- **AI image apps (lesson 2.3):** the user decided on 21 December 2026 that the poster step may link out to ChatGPT or Gemini with a fill-in-the-blank prompt she copies. The app itself never sends anything to AI. Before she leaves the app, say that AI can make mistakes (check every word and the price) and that she must not type her phone number, address or real name. The in-app poster maker is the no-AI version.
 - **Money (Module 3):**
   - The digital-payments lesson uses a **practice wallet inside the app with pretend money only**.
-  - The app never links to a real e-wallet or bank, never moves real money, and never asks for a real PIN, TAC or OTP.
-  - Real Touch 'n Go set-up is optional. It only points to the official UNHCR Malaysia and Touch 'n Go guides listed in `curriculum.md`.
+  - The app never connects to a real e-wallet or bank account, never moves real money, and never asks for a real PIN, TAC or OTP.
+  - Real Touch 'n Go set-up is optional. It points to the official UNHCR Malaysia and Touch 'n Go guides listed in `curriculum.md`. The user decided on 21 December 2026 that it may also show the Touch 'n Go eWallet download links (Google Play and App Store pages only), with the warnings in lesson 3.4 shown first.
+  - Her own budget, costs and saving amounts are always optional and private, and stay on her phone. Every money task works first with pretend numbers.
 - **Scam safety (Modules 2 and 3):**
   - Teach her never to share a TAC, OTP or PIN.
   - Teach her to check accounts on Semak Mule, and that the National Scam Response Centre is on 997.
   - Confirm phone numbers and opening hours against official sources before showing them.
+- **Customers (Module 4):** the order board and first-customers list use nicknames only. Never ask for or store a customer's phone number or address; chats stay in her own WhatsApp.
 - **Selling safety:** never show or suggest publishing a home address; suggest a pickup point instead. Meet buyers in public, in daytime, and bring someone.
 - Lesson content about laws, rights or money must come from `curriculum.md` or an official source. If unsure, leave a clear `TODO: check with CSB` note rather than guessing.

@@ -1,0 +1,550 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { create } from 'zustand';
+import { createJSONStorage, persist } from 'zustand/middleware';
+
+import type { FaceLevel } from '@/components/Face';
+import { removeAllMedia } from '@/files';
+
+// Everything she makes is saved on the phone (AsyncStorage) after every change.
+// Never store real names, ID numbers, addresses, phone numbers, bank details or her story.
+
+// Each module has 4 lessons of about 10 to 15 minutes (curriculum.md sections 3 and 4).
+export const MODULES = {
+  1: ['1.1', '1.2', '1.3', '1.4'],
+  2: ['2.1', '2.2', '2.3', '2.4'],
+  3: ['3.1', '3.2', '3.3', '3.4'],
+  // Module 4 "My first sales" (curriculum.md section 6). The launch runs between 4.2 and 4.3.
+  4: ['4.1', '4.2', '4.3', '4.4'],
+} as const;
+export type ModuleN = keyof typeof MODULES;
+export const MODULE_NS = [1, 2, 3, 4] as const satisfies readonly ModuleN[];
+export const LESSONS = [...MODULES[1], ...MODULES[2], ...MODULES[3], ...MODULES[4]] as const;
+export type LessonId = (typeof LESSONS)[number];
+
+export const moduleOf = (id: LessonId) => Number(id[0]) as ModuleN;
+export const isModuleN = (n: number): n is ModuleN => (MODULE_NS as readonly number[]).includes(n);
+
+/** "This week" challenges: optional, done over several days, never lock a lesson. */
+export const CHALLENGES = { askSomeone: '1.1', firstStep: '1.3', labelsCatalog: '2.2', post3: '2.4', smallJar: '3.3' } as const satisfies Record<string, LessonId>;
+export type ChallengeId = keyof typeof CHALLENGES;
+
+export const MAX_NICKNAME = 20;
+
+export type AvatarId = 'flower' | 'star' | 'moon' | 'leaf' | 'sun' | 'heart';
+
+export type LessonProgress = {
+  /** Furthest beat reached: 0 Watch, 1 Do, 2 Show, 3 Feel. */
+  beat: number;
+  /** Step inside a beat, for lessons with several screens per beat. */
+  step: number;
+  done: boolean;
+  feel?: FaceLevel;
+};
+
+export type IdeaAnswer = 'yes' | 'notSure' | 'no';
+
+/** check: answers to the 3 idea-check questions in lesson 1.2 (null = not answered). */
+export type Idea = { id: string; name: string; mix: string[]; have: string[]; check: (IdeaAnswer | null)[]; nameRecording?: string };
+
+export type FirstStepPlan = {
+  step?: string;
+  day?: string;
+  /** morning, afternoon, evening or nap time. */
+  time?: string;
+  /** Barrier card id, and what she will do then. */
+  barrier?: string;
+  ifThen?: string;
+};
+
+
+export type VisionItem = {
+  id: string;
+  kind: 'picture' | 'words' | 'sticker' | 'photo' | 'drawing';
+  /** Icon name, text, sticker id, photo URI, or a drawing (JSON, see lessons/vision.tsx). */
+  value: string;
+  /** Old 3 x 3 slot (column, row), used when cx/cy are missing. */
+  x: number;
+  y: number;
+  /** Where she dragged it: centre, as a share of the board's width and height (0 to 1). */
+  cx?: number;
+  cy?: number;
+  rot: number;
+};
+
+export type PracticeRun = {
+  situation: number;
+  level: number;
+  mode: 'pick' | 'say';
+  /** "Pick a reply": the reply chosen at each turn. */
+  picks?: number[];
+  /** "Say it": her kept recording. */
+  recording?: string;
+  at: number;
+};
+
+export type Answers = {
+  // Lesson 1.1 Welcome and my strengths
+  /** Safe-space promise card ids she tapped. */
+  promises: string[];
+  /** Confidence meter "before" (8 answers, null = not answered). */
+  meterBefore: (FaceLevel | null)[];
+  /** Picked card keys: skill ids, strength ids, and her own cards. */
+  skills: string[];
+  /** Her own cards, as keys: "own:<text>" (typed) or "voice:<uri>" (said). */
+  ownSkills: string[];
+  ownStrengths: string[];
+  /** Show: voice note, or the one card she tapped instead of recording. */
+  introRecording?: string;
+  introCard?: string;
+  /** This week: "What am I good at?" answer from someone she asked. */
+  askRecording?: string;
+
+  // Lesson 1.2 From strengths to ideas
+  /** Recap: the skill card she is most proud of. */
+  proudSkill?: string;
+  ideas: Idea[];
+  favouriteIdea?: string;
+
+  // Lesson 1.3 My dream and my goals
+  vision: VisionItem[];
+  /** Goal blanks (keyed by blank id), her own words, and spoken versions. */
+  goals: Record<string, string>;
+  goalsOwnWords?: string;
+  goalRecordings: Record<string, string>;
+  firstStep: FirstStepPlan;
+
+  // Lesson 1.4 Speak up
+  /** "Say it out loud" recording. */
+  pitchRecording?: string;
+  /** Practice conversations (5 situations x 3 levels). */
+  practice: PracticeRun[];
+  /** Choices on the "Practice talking" screen. */
+  practiceSetup: { situation: number; level: number; mode: 'pick' | 'say' };
+
+  /** This week challenges ticked off. */
+  thisWeek: Partial<Record<ChallengeId, boolean>>;
+
+  // Lesson 2.1 Phone basics and staying safe
+  /** Skill check: "I can" or "Show me", by skill id. */
+  phoneSkills: Record<string, 'yes' | 'show'>;
+  /** Privacy checklist: "done" or "later", by item id. */
+  privacy: Record<string, 'done' | 'later'>;
+  /** Real or scam game: her answer for each card (null = not answered). */
+  scam: (ScamAnswer | null)[];
+
+  // Lesson 2.2 Set up my shop on WhatsApp
+  /** One phone, one number: what she chose. */
+  numberChoice?: 'normal' | 'second' | 'move' | 'notSure';
+  /** Her practice shop. Pretend, inside the app only. Never her home address or real name. */
+  shop: Shop;
+
+  // Lesson 2.3 Photos and poster
+  /** Which photo is better: the photo she tapped in each pair. */
+  photoPairs: (number | null)[];
+  /** Her 3 photos (kept in the app's own folder). */
+  photos: Partial<Record<PhotoSlot, string>>;
+  /** Her own check of each photo (check ids she ticked). */
+  photoChecks: Partial<Record<PhotoSlot, string[]>>;
+  poster: Poster;
+
+  // Lesson 2.4 Post and sell safely
+  caption: { product?: string; price?: string; day?: string; pickup?: string; checks: string[] };
+  /** Answer comments: the reply she picked for each comment. */
+  comments: (number | null)[];
+  /** Safe selling quiz: her answer for each question. */
+  safeQuiz: (number | null)[];
+  /** Show: a screenshot of her real post (optional). */
+  postScreenshot?: string;
+
+  // Lesson 3.1 Needs, wants and my money plan
+  /** Sorting game: the pile she put each of the 12 cards in (null = not sorted yet). */
+  sort: (SortPile | null)[];
+  /** "Which card surprised you?" voice note (optional). */
+  sortRecording?: string;
+  /** Practice family: money-out cards she has put in the plan, and her answer to "food went up". */
+  familyPlaced: string[];
+  familyFix?: number;
+  /** Her own plan (optional, private, rough numbers): amount by line id. */
+  myPlan: Record<string, number>;
+
+  // Lesson 3.2 Price my product
+  priceSheet: PriceSheet;
+  /** Hold your price: the reply she picked, and her recording (optional). */
+  holdPick?: number;
+  holdRecording?: string;
+
+  // Lesson 3.3 Saving for good and bad weeks
+  /** Two purses: she split Mariam's sales, and her answers to the 2 quiz questions. */
+  pursesSplit?: boolean;
+  purseQuiz: (Purse | null)[];
+  /** Good week, bad week: the cards she tapped. */
+  weekPlan: { good: string[]; bad: string[] };
+  jar: SmallJar;
+
+  // Lesson 3.4 Safe money
+  /** Practice wallet tasks done (pretend money only). The practice PIN is never stored. */
+  wallet: string[];
+  /** The practice friend she sent pretend money to (a made-up name, never a real contact). */
+  walletFriend?: string;
+  /** Money real or scam: her answer for each card. */
+  moneyScam: (ScamAnswer | null)[];
+  /** Aisha's hard week: the choices she has tried. */
+  aisha: number[];
+
+  // Module 4 My first sales. Customers are nicknames only: never a phone number or an address.
+  /** Start choice in 4.1. "learn" practises with Mariam's Sambal and a pretend 1-week launch. Changeable from the Module 4 page. */
+  path?: SalesPath;
+  productCard: ProductCard;
+  customers: Customer[];
+  /** Plan card lines she changed (the rest are filled in from earlier lessons), and her goal and first batch. */
+  plan: SalesPlan;
+  /** Launch length in days (3 days to 12 weeks). Default 14. */
+  launchDays: number;
+  advert: Advert;
+  orders: Order[];
+  /** Big orders quiz (4.2): the answer she picked. */
+  depositPick?: number;
+  launch: Launch;
+  /** 4.3 What customers said: the words she tapped. */
+  heard: string[];
+  keepStopTry: KeepStopTry;
+  proud: ProudPhoto[];
+  /** 4.4 */
+  nextStep?: 'again' | 'grow' | 'break';
+  /** "Grow a little": the first step she picked. */
+  growStep?: number;
+  confidenceNow?: FaceLevel;
+  /** Certificate: show her nickname on it. certMade: the day she first saw it (it is then in her Business Kit). */
+  certName: boolean;
+  certMade?: string;
+};
+
+export type SalesPath = 'sell' | 'learn' | 'service';
+
+export type ProductCard = {
+  /** Shop or product name on the card, and what it is ("Sewing repairs"). Empty: filled in from earlier lessons. */
+  name?: string;
+  product?: string;
+  /** What makes it special: her own words (selling or service), or her picks for Mariam's card (practice). */
+  words: string[];
+  mariamWords?: string[];
+  /** The card saved as a picture. */
+  image?: string;
+  saved?: boolean;
+};
+
+export type CustomerTag = 'neighbour' | 'friend' | 'family' | 'csb' | 'school' | 'other';
+/** A first customer: a nickname and a picture tag. Never a phone number or address. */
+export type Customer = { id: string; nick: string; tag: CustomerTag };
+
+/** checked: she pressed "Looks good" on her plan card. */
+export type SalesPlan = { product?: string; who?: string; hear?: string; goal?: number; batch?: number; checked?: boolean };
+
+export type Advert = {
+  /** Her changes to the 5 blocks (by index). Empty: filled in from her product card and price sheet. */
+  blocks: Record<number, string>;
+  /** How she recorded it. "text": Not now, the words are kept to copy. */
+  mode?: 'video' | 'voice' | 'text';
+  recording?: string;
+  video?: string;
+};
+
+export type OrderStage = 'new' | 'ready' | 'done';
+/** One order on the board. Nickname only. "Paid" means the money is really there. */
+export type Order = {
+  id: string;
+  nick: string;
+  qty: number;
+  /** Total for the order in RM (her price, or her bundle). */
+  total: number;
+  day?: string;
+  stage: OrderStage;
+  paid: boolean;
+  /** A sample order (practice in 4.2, or the pretend launch). */
+  sample?: boolean;
+  /** Which launch round it belongs to (0 before the first launch). */
+  round: number;
+};
+
+export type LaunchTick = { at: string; recording?: string; photo?: string };
+export type Launch = {
+  /** Local date "YYYY-MM-DD" the launch started (moved on by pauses). Empty: not started. */
+  start?: string;
+  /** Length in days. */
+  days: number;
+  /** Pretend 1-week practice launch ("I'm learning for now"). */
+  pretend?: boolean;
+  /** Task key → when she ticked it (and an optional voice note or photo). */
+  ticks: Record<string, LaunchTick>;
+  /** Paused on this day. */
+  pausedOn?: string;
+  /** Ended (early, or after the last task) on this day. */
+  ended?: string;
+  /** Round number: 1 for the first launch, 2 for "Do another round", and so on. */
+  round: number;
+};
+
+export type ProudPhoto = { id: string; uri: string; label?: string; at: string };
+
+export type KstCol = 'keep' | 'stop' | 'try';
+/** One "Say my own" voice note, in the column she chose. */
+export type KstNote = { id: string; col: KstCol; uri: string };
+export type KeepStopTry = Record<KstCol, string[]> & { notes: KstNote[] };
+
+export type SortPile = 'need' | 'want' | 'depends';
+export type Purse = 'business' | 'home';
+
+export type PriceSheet = {
+  /** Her product and unit ("sambal", "jar"). Empty: she uses Mariam's. */
+  product?: string;
+  unit?: string;
+  /** How many items one batch makes. */
+  batch?: number;
+  /** She chose to practise with Mariam's sambal instead of her own product. */
+  mariam?: boolean;
+  /** Batch costs in RM, by cost id (ingredients, packaging, ... or her own cost's id). */
+  costs: Record<string, number>;
+  /** Cost lines she removed (not every business has them). */
+  hidden?: string[];
+  /** Costs she added herself: a name, and a picture if she picked one. */
+  custom?: { id: string; name: string; icon?: string }[];
+  /** Her price for one item, in RM. */
+  price?: number;
+  /** The price strategies she will use (ids). */
+  strategies: string[];
+  /** Bundle deal: how many, for how much (optional). */
+  bundleN?: number;
+  bundlePrice?: number;
+  /** Set when she saves it on "My price". */
+  saved?: boolean;
+  /** She tapped "Close to others?" on the price check. */
+  checkedOthers?: boolean;
+};
+
+/** The small jar challenge (3.3): 4 weeks from the day she starts. Amounts are optional and private. */
+export type SmallJar = {
+  /** Name card id, or her own words. */
+  name?: string;
+  goal?: string;
+  /** Local date "YYYY-MM-DD" she started. */
+  start?: string;
+  /** Days she ticked ("YYYY-MM-DD"). */
+  days: string[];
+  /** Amounts in RM by day (optional). */
+  amounts: Record<string, number>;
+};
+
+export type ScamAnswer = 'real' | 'scam';
+export type PhotoSlot = 'whole' | 'close' | 'use';
+
+export type Shop = {
+  name?: string;
+  category?: string;
+  /** The blank in "Fresh ___ made at home. Order on WhatsApp." */
+  product?: string;
+  days?: string;
+  hours?: string;
+  pickup?: string;
+  /** Price and unit, e.g. "12" and "jar". */
+  price?: string;
+  unit?: string;
+  /** Message templates she chose to use (ids). */
+  messages: string[];
+  /** She set up the real WhatsApp Business (optional), and which of days 1 to 3 she ticked. */
+  real?: boolean;
+  realDays?: number[];
+  /** Show: a screenshot of her real profile (optional). */
+  screenshot?: string;
+};
+
+export type Poster = {
+  layout: number;
+  photo?: PhotoSlot;
+  product?: string;
+  price?: string;
+  order?: string;
+  /** The poster saved as a picture, once she taps Save. */
+  image?: string;
+  saved?: boolean;
+};
+
+const emptyAnswers = (): Answers => ({
+  promises: [],
+  skills: [],
+  ownSkills: [],
+  ownStrengths: [],
+  ideas: [],
+  vision: [],
+  goals: {},
+  goalRecordings: {},
+  firstStep: {},
+  meterBefore: Array(8).fill(null),
+  practice: [],
+  practiceSetup: { situation: 0, level: 0, mode: 'pick' },
+  thisWeek: {},
+  phoneSkills: {},
+  privacy: {},
+  scam: [],
+  shop: { messages: [] },
+  photoPairs: [],
+  photos: {},
+  photoChecks: {},
+  poster: { layout: 0 },
+  caption: { checks: [] },
+  comments: [],
+  safeQuiz: [],
+  sort: [],
+  familyPlaced: [],
+  myPlan: {},
+  priceSheet: { costs: {}, strategies: [] },
+  purseQuiz: [],
+  weekPlan: { good: [], bad: [] },
+  jar: { days: [], amounts: {} },
+  wallet: [],
+  moneyScam: [],
+  aisha: [],
+  productCard: { words: [] },
+  customers: [],
+  plan: {},
+  launchDays: 14,
+  advert: { blocks: {} },
+  orders: [],
+  launch: { days: 14, ticks: {}, round: 0 },
+  heard: [],
+  keepStopTry: { keep: [], stop: [], try: [], notes: [] },
+  proud: [],
+  certName: true,
+});
+
+/** Before notes were a list there was one recording and no column. Keep it, as an idea to try. */
+function upgradeKst(k?: Partial<KeepStopTry> & { recording?: string }): KeepStopTry {
+  const { recording, ...rest } = k ?? {};
+  const notes = rest.notes ?? (recording ? [{ id: 'first', col: 'try' as const, uri: recording }] : []);
+  return { ...emptyAnswers().keepStopTry, ...rest, notes };
+}
+
+const emptyLessons = (): Record<LessonId, LessonProgress> =>
+  Object.fromEntries(LESSONS.map((id) => [id, { beat: 0, step: 0, done: false }])) as Record<LessonId, LessonProgress>;
+
+type Saved = {
+  nickname: string;
+  avatar?: AvatarId;
+  /** Set once she finishes set-up (or says she has been here before), so onboarding isn't repeated. */
+  onboarded: boolean;
+  lessons: Record<LessonId, LessonProgress>;
+  answers: Answers;
+  badges: string[];
+  /** Route to resume at, e.g. "/lesson/1.3/1". */
+  lastScreen?: string;
+  /** One-time tips she has seen, e.g. "wordTip". */
+  seen: Record<string, boolean>;
+};
+
+type State = Saved & {
+  /** Not saved: true once storage has loaded. */
+  hydrated: boolean;
+
+  setProfile: (p: { nickname?: string; avatar?: AvatarId }) => void;
+  finishOnboarding: () => void;
+
+  /** Move to a beat/step; progress only moves forward. */
+  reach: (id: LessonId, beat: number, step?: number) => void;
+  setFeel: (id: LessonId, level: FaceLevel) => void;
+  completeLesson: (id: LessonId) => void;
+  setAnswers: (patch: Partial<Answers> | ((a: Answers) => Partial<Answers>)) => void;
+  addBadge: (badge: string) => void;
+  setLastScreen: (route?: string) => void;
+  markSeen: (key: string) => void;
+
+  /** "Delete my data": wipes everything, including kept recordings and photos. */
+  deleteAll: () => void;
+};
+
+const initial = (): Saved => ({
+  nickname: '',
+  onboarded: false,
+  lessons: emptyLessons(),
+  answers: emptyAnswers(),
+  badges: [],
+  seen: {},
+});
+
+export const useStore = create<State>()(
+  persist(
+    (set) => ({
+      ...initial(),
+      hydrated: false,
+
+      setProfile: (p) => set(p),
+      finishOnboarding: () => set({ onboarded: true }),
+
+      reach: (id, beat, step = 0) =>
+        set((st) => {
+          const cur = st.lessons[id];
+          const ahead = beat > cur.beat || (beat === cur.beat && step > cur.step);
+          return ahead ? { lessons: { ...st.lessons, [id]: { ...cur, beat, step } } } : {};
+        }),
+      setFeel: (id, level) => set((st) => ({ lessons: { ...st.lessons, [id]: { ...st.lessons[id], feel: level } } })),
+      completeLesson: (id) =>
+        set((st) => ({ lessons: { ...st.lessons, [id]: { ...st.lessons[id], beat: 3, done: true } } })),
+      setAnswers: (patch) =>
+        set((st) => ({ answers: { ...st.answers, ...(typeof patch === 'function' ? patch(st.answers) : patch) } })),
+      addBadge: (badge) => set((st) => (st.badges.includes(badge) ? {} : { badges: [...st.badges, badge] })),
+      setLastScreen: (route) => set({ lastScreen: route }),
+      markSeen: (key) => set((st) => (st.seen[key] ? {} : { seen: { ...st.seen, [key]: true } })),
+
+      deleteAll: () => {
+        removeAllMedia();
+        set(initial());
+      },
+    }),
+    {
+      name: 'empowerher-v1',
+      version: 1,
+      storage: createJSONStorage(() => AsyncStorage),
+      // Only save her data, not session flags.
+      partialize: ({ hydrated, ...st }) =>
+        Object.fromEntries(Object.entries(st).filter(([, v]) => typeof v !== 'function')) as Saved,
+      // Fill in any fields added in later versions.
+      merge: (persisted, current) => {
+        const p = (persisted ?? {}) as Partial<Saved>;
+        return {
+          ...current,
+          ...p,
+          // Keep only current lesson ids (the old 8-lesson ids are dropped).
+          lessons: Object.fromEntries(
+            LESSONS.map((id) => [id, p.lessons?.[id] ?? emptyLessons()[id]]),
+          ) as Record<LessonId, LessonProgress>,
+          answers: { ...emptyAnswers(), ...p.answers, keepStopTry: upgradeKst(p.answers?.keepStopTry) },
+          seen: { ...p.seen },
+        };
+      },
+      onRehydrateStorage: () => () => useStore.setState({ hydrated: true }),
+    },
+  ),
+);
+
+type Lessons = Record<LessonId, LessonProgress>;
+
+/** Number of finished lessons in a module. */
+export const doneCount = (lessons: Lessons, m: ModuleN = 1) => MODULES[m].filter((id) => lessons[id].done).length;
+
+export const moduleDone = (lessons: Lessons, m: ModuleN) => doneCount(lessons, m) === MODULES[m].length;
+
+/** The launch is over when she ended it, or ticked the last task (4.3 opens then). */
+export const launchOver = (l: Launch) => !!l.ended;
+
+/**
+ * A lesson is open when every lesson before it is done (a module opens when the one before it is finished).
+ * Finished lessons always stay open, so she can do them again. 4.3 also waits for the launch to end.
+ */
+export const isUnlocked = (lessons: Lessons, id: LessonId, launch?: Launch) => {
+  if (lessons[id].done) return true;
+  const i = LESSONS.indexOf(id);
+  if (i > 0 && !lessons[LESSONS[i - 1]].done) return false;
+  if (id === '4.3' && launch && !launchOver(launch)) return false;
+  return true;
+};
+
+/** The first lesson she hasn't finished, in any module. */
+export const currentLesson = (lessons: Lessons) => LESSONS.find((id) => !lessons[id].done);

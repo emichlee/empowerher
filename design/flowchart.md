@@ -3,25 +3,23 @@
 The approved flow chart is on the canvas at https://claude.ai/artifact/GdXe8KonP1UmUCthup6LBi. The picture versions of its 3 boards are in `design/flowchart/`.
 Learner-facing module numbers are 1 to 4. Curriculum Module 6 shows as **Module 4**.
 
+> **Update, 21 December 2026:** the curriculum now has **4 lessons per module** (10 to 15 minutes each), not 8. This text has been updated; the pictures in `design/flowchart/` and the canvas still show the old 8 lessons. `curriculum.md` is the source for the lesson content.
+
 ## Board 1: overall flow
 
 **Getting started**
 1. **Open the app.** On her own phone, or a phone she shares.
 2. **First time here?**
    - Yes: go to Welcome.
-   - No: go to Home. If a privacy lock is set, she enters her PIN first.
+   - No: go to Home. There is no PIN or app lock (decided 21 December 2026).
 3. **Welcome page:** the logo, "Welcome!", a big play button for the welcome video, and a next arrow.
-4. **Quick set-up** *(my suggestion)*: pick a nickname and a picture, with an optional privacy lock. No real name or ID.
+4. **Quick set-up** *(my suggestion)*: pick a nickname and a picture. No real name or ID.
 
 **Module 1: Orientation and confidence.** Guided, one lesson after another.
-- **1.1 Welcome video:** watch the mentor, then record a 20-second voice note (private).
-- **1.2 Skills and interests:** tap picture cards for passions and strengths, or type to add a new one. Adds to the Business Kit.
-- **1.3 Mix into ideas:** drag and drop 2 or 3 cards together to make business ideas, then pick a favourite.
-- **1.4 Vision board:** pictures and words, using text boxes and ready-made pictures, or a photo of a paper board. Adds to the Business Kit.
-- **1.5 My two goals:** sentence starters or her own words, for one personal goal and one income goal. Adds to the Business Kit.
-- **1.6 Confidence meter:** 8 statements, with each level shown as a different face.
-- **1.7 Say it out loud:** record 30 seconds, listen back, then keep or delete.
-- **1.8 Practice talking:** roleplay with sample sentences. *For v1, the user chose a no-AI reply game plus voice recording; the AI partner is hidden.*
+- **1.1 Welcome and my strengths:** the welcome video, the safe-space promises, the confidence meter (8 statements, each level a different face), the skills and interests map, and a 20-second voice note (private). Adds to the Business Kit.
+- **1.2 From strengths to ideas:** Mariam's story and examples, then drag and drop 2 or 3 cards together to make business ideas, check each idea, and pick a favourite.
+- **1.3 My dream and my goals:** a vision board (text boxes, ready-made pictures, or a photo of a paper board), one personal goal and one income goal, and a first-step plan. Adds to the Business Kit.
+- **1.4 Speak up:** an example intro, body language and phrases, a 30-second recording (listen back, keep or delete), and practice conversations. *For v1, the user chose a no-AI reply game plus voice recording; the AI partner is hidden.*
 - **Module 1 badge:** a badge and confetti, then Home.
 
 **Home** *(she lands here after Module 1, and on every visit after that)*
@@ -31,25 +29,26 @@ Learner-facing module numbers are 1 to 4. Curriculum Module 6 shows as **Module 
   - **Resource library:** short videos and guides (Canva, WhatsApp Business, photos, scams, Touch 'n Go).
   - **Examples library:** Mariam's Sambal (plan, price sheet, budget, pitch and messages).
   - **About CSB:** who CSB is, how to reach them, and the group chat.
-  - **Settings and privacy** *(my suggestion)*: privacy lock, log out, delete my things. Language comes later.
+  - **Settings and privacy** *(my suggestion)*: delete my data (with a confirmation). Language comes later.
 - Tapping a module opens its Activity page, which shows its lessons as bubbles.
 - Each module ends with a badge and comes back to Home.
 
 **End of the course**
 1. All modules done, with badges for Modules 1 to 4.
-2. **Confidence meter again**, using the same 8 statements as lesson 1.6.
+2. **Confidence meter again**, using the same 8 statements as lesson 1.1.
 3. **Course complete:** a before-and-after chart, the finished Business Kit, a certificate and confetti.
 4. Back to Home. The Business Kit and libraries stay open to use any time.
 
 ## Board 2: inside every lesson
 1. **Activity page:** a module's lessons as bubbles, marked done, next, or still to come. Tap a bubble to open the lesson.
-2. **The same 4 steps in every lesson (10 to 15 minutes):**
+2. **The same 4 steps in every lesson (10 to 15 minutes).** From the second lesson of each module, Watch starts with a 1-minute recap. Do usually holds 2 or 3 short tasks.
    1. **Watch or listen:** a 2 to 4 minute video or audio, with captions.
    2. **Do:** a task at home or an activity in the app. Digital lessons start with a skill check she can skip.
    3. **Show:** a photo, voice note or short video. Private by default.
       - **Share it?** If yes, she shares with the group through the phone's share button, for example to the CSB group chat. If no, she carries on.
    4. **Feel:** one tap on a face: how confident was I today?
 3. **Lesson done:** it is saved. Kit pieces go into the Business Kit, and the next bubble lights up.
+4. **This week** (some lessons): a challenge that takes several days, such as asking someone or posting 3 times. It shows as a card on Home that she can tick off. It is optional and never locks the next lesson.
 
 **Always available in a lesson**
 - Leave any time: progress saves after every step.
@@ -59,35 +58,26 @@ Learner-facing module numbers are 1 to 4. Curriculum Module 6 shows as **Module 
 
 ## Board 3: lessons in Modules 2 to 4
 
+Outlines only; each module is designed in detail before it is built. Lesson numbers follow `curriculum.md`.
+
 **Module 2: Digital literacy**
-- 2.1 Skill check and privacy: a quick phone check she can skip; screen lock, hiding chats, logging out.
-- 2.2 Stay safe online: a game, "real message or scam?" Never share a TAC, OTP or PIN.
-- 2.3 WhatsApp Business: a 5-day set-up (profile, greeting, quick replies, labels, catalog). Adds to the Business Kit.
-- 2.4 Facebook page and selling: make a page and post one item; Marketplace, groups, meeting safely.
-- 2.5 Product photos: take 3 (whole, close-up, in use), using window light and no flash. Adds to the Business Kit.
-- 2.6 Canva poster: product, price and contact on a template, then download it. Adds to the Business Kit.
-- 2.7 AI as a helper: ask a chatbot for a caption or a name, then check it yourself.
-- 2.8 Content challenge: post 3 times in a week and answer one comment.
+Each task in another app has "Practise here" (inside the app, for everyone) and an optional "Do it for real" (links to the real app and the official instructions).
+- 2.1 Phone basics and staying safe: a skill check she can skip (including taking a screenshot); screen lock, WhatsApp Chat Lock, logging out; a game, "real message or scam?", including scams aimed at sellers; Semak Mule and 997.
+- 2.2 Set up my shop on WhatsApp: what one number on one phone means (everyone who chats with her sees the business); a practice shop profile, greeting and quick replies; the real WhatsApp Business is optional. This week: labels and catalog. Adds to the Business Kit.
+- 2.3 Photos and poster: which photo is better; safe photos; take 3 photos (whole, close-up, in use); an in-app poster maker, or an optional AI image prompt for ChatGPT or Gemini. Adds to the Business Kit.
+- 2.4 Post and sell safely: where to sell; a caption template; answering 3 comments; a safe selling quiz (a screenshot is not payment); posting for real on WhatsApp or a Facebook page is optional. This week: post 3 times and answer one comment.
 - Then the badge.
 
 **Module 3: Financial literacy**
-- 3.1 Needs or wants: drag picture cards into "need" and "want".
-- 3.2 Household budget: a picture budget (money in, costs, saving), with a practice family option. Adds to the Business Kit.
-- 3.3 Good week, bad week: plan what to do when money goes up or down.
-- 3.4 Saving habit: a 4-week small jar challenge; tick each day she saves.
-- 3.5 Price a product: costs, plus her time, plus profit, equals the price. Adds to the Business Kit.
-- 3.6 Price strategies: bundles, premium, discounts for loyal customers. Pick one.
-- 3.7 Unfair lenders: warning signs of loan sharks and scams, and who to call.
-- 3.8 Digital payments: a practice wallet first. Real Touch 'n Go is optional; see the safety rules in `CLAUDE.md`.
+- 3.1 Needs, wants and my money plan: what needs and wants are; a sorting game with an "It depends" pile; the 4 parts of a money plan; the practice family budget; an optional private "my own plan". Adds to the Business Kit.
+- 3.2 Price my product: teaching cards on costs (each item, the whole batch, her time, forgotten costs); Mariam's worked example; her own cost calculator; 6 price strategies with examples; a profit game; her price sheet (fills in her Module 2 poster); "Hold your price" role play. Adds to the Business Kit.
+- 3.3 Saving for good and bad weeks: a "why save?" story; two purses (business and home, pay yourself a fixed amount); good-week and bad-week plan; name and start her jar. This week: the 4-week small jar challenge (ticks, amounts optional).
+- 3.4 Safe money: what an e-wallet is; the practice wallet with pretend money; a money "Real or scam?" game; the "Aisha's hard week" borrowing game and loan shark warning signs; optional "Do it for real" with Touch 'n Go download links and official guides.
 - Then the badge.
 
-**Module 4: Business skills and marketing (curriculum 6.1 to 6.8)**
-- 6.1 What is a business? A neighbour's story; name the 5 parts.
-- 6.2 Good idea or bad idea? A swipe game that shows why.
-- 6.3 Know your customer: ask 3 people what they would buy and pay, as voice notes.
-- 6.4 Look at the competition: compare 2 sellers, what's good and what's missing.
-- 6.5 One-page plan: 5 boxes, starting from her favourite idea in 1.3. Adds to the Business Kit.
-- 6.6 What catches the eye? Pick the better post, then plan a week of posts.
-- 6.7 Your pitch: record 60 seconds, then 2 minutes. Adds to the Business Kit.
-- 6.8 Online market day: share the poster and pitch with the group, with hearts and voice notes.
-- Then the badge.
+**Module 4: My first sales (curriculum section 6, lessons 4.1 to 4.4; redesigned 22 December 2026)**
+- 4.1 Plan a small test: start-small teaching cards; product card; first customers (nicknames only); plan card filled in from earlier lessons; launch length slider (1 to 6 weeks or her own, 2 by default); advert as a video or a voice note (or skip).
+- 4.2 Take orders without stress: order board (New, Ready, Done, Paid); message templates; deposits for big orders; saying no kindly; "Start my launch".
+- Launch: a Home card with one small task a day, spread over her chosen time, and goal progress.
+- 4.3 Look back and improve: celebrate; results added up from the order board; what customers said; keep, stop, try; make it better; proud wall.
+- 4.4 What's next for me? Next step (another round, grow a little, take a break); confidence then and now; Business Kit page; course certificate; badge and course complete.
