@@ -37,6 +37,7 @@ import { Answers, Customer, CustomerTag, SalesPath, useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
 import { label, LessonCtx } from '../engine';
+import { byWork } from '../work';
 import { CopyButton, Dot, Pill } from '../m2/ui';
 import { AmountSheet, Feedback, TeachCard } from '../m3/ui';
 import { plural, rm } from '../m3/money';
@@ -61,6 +62,7 @@ import {
   salesInfo,
   shareImage,
   TextSheet,
+  useSales,
   Tip,
 } from './ui';
 
@@ -173,7 +175,7 @@ export function ChoiceCard({ icon, title, sub, on, onPress }: { icon: IconName; 
 
 // S3: Start small. Teaching cards (curriculum.md 4.1 step 3).
 export function SmallScreen({ id, beat, next, back }: LessonCtx) {
-  const service = useStore((st) => st.answers.path === 'service');
+  const { service } = useSales();
   const cards = service ? M.small.serviceCards : M.small.cards;
   return (
     <Screen bottom={<Next onPress={next} />}>
@@ -277,7 +279,7 @@ export function ProductScreen({ id, beat, next, back }: LessonCtx) {
                 returnKeyType="done"
                 onSubmitEditing={addWord}
                 accessibilityLabel={M.card.addLabel}
-                placeholder={M.card.addHint}
+                placeholder={byWork(M.card.addHint, info.work)}
                 placeholderTextColor="#9A84A3"
                 style={{ flex: 1, minWidth: 0, height: 50, fontFamily: fonts[800], fontSize: 16, color: colors.ink }}
               />
@@ -313,7 +315,7 @@ export function ProductScreen({ id, beat, next, back }: LessonCtx) {
           ) : null}
         </>
       )}
-      <Text style={{ fontFamily: fonts[700], fontSize: 14, lineHeight: 19, color: colors.muted }}>{M.card.onlyProduct}</Text>
+      <Text style={{ fontFamily: fonts[700], fontSize: 14, lineHeight: 19, color: colors.muted }}>{byWork(M.card.only, info.work)}</Text>
       {msg && <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.coralText }}>{msg}</Text>}
       {saying && (
         <VoiceSheet
@@ -359,7 +361,7 @@ function NameSheet({ visible, info, onClose, onSave }: { visible: boolean; info:
     setShown(visible);
     if (visible) {
       setName(info.name);
-      setProduct(info.product === s.m3.calc.myProduct ? '' : info.product);
+      setProduct(info.hasProduct ? info.product : '');
     }
   }
   return (
@@ -513,7 +515,7 @@ export function PlanCard({ a, info, onEdit }: { a: Answers; info: SalesInfo; onE
 export function LengthScreen({ id, beat, next, back }: LessonCtx) {
   const days = useStore((st) => st.answers.launchDays);
   const practice = useStore((st) => st.answers.path === 'learn');
-  const service = useStore((st) => st.answers.path === 'service');
+  const { service } = useSales();
   const set = useSet();
   const [own, setOwn] = useState(false);
   const weeks = days % 7 === 0;
@@ -558,11 +560,11 @@ export function advertBlocks(a: Answers, info = salesInfo(a)): string[] {
   const auto = info.practice
     ? [...A.mariam]
     : [
-        A.hello(info.short),
-        info.service ? A.sellService(info.short) : A.sell(info.short),
+        info.hasProduct ? A.hello(info.short) : A.helloAny,
+        info.hasProduct ? byWork(A.sell, info.work)(info.short) : '',
         A.special(info.words),
         info.price !== undefined ? A.price(info.unit, rm(info.price), info.bundle ? A.bundle(info.bundle.n, rm(info.bundle.price)) : undefined) : '',
-        A.order(info.pickup),
+        byWork(A.order, info.work)(info.pickup),
       ];
   return auto.map((t, i) => a.advert.blocks[i] ?? t);
 }

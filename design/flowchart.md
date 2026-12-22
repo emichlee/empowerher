@@ -62,14 +62,14 @@ Outlines only; each module is designed in detail before it is built. Lesson numb
 
 **Module 2: Digital literacy**
 Each task in another app has "Practise here" (inside the app, for everyone) and an optional "Do it for real" (links to the real app and the official instructions).
-- 2.1 Phone basics and staying safe: a skill check she can skip (including taking a screenshot); screen lock, WhatsApp Chat Lock, logging out; a game, "real message or scam?", including scams aimed at sellers; Semak Mule and 997.
+- 2.1 Phone basics and staying safe: a skill check she can skip (including taking a screenshot); screen lock, WhatsApp Chat Lock, logging out; a game, "real message or scam?", including scams aimed at sellers; what to do: block, tell CSB or someone she trusts, UNHCR's page on scams (no police contacts, 22 December 2026).
 - 2.2 Set up my shop on WhatsApp: what one number on one phone means (everyone who chats with her sees the business); a practice shop profile, greeting and quick replies; the real WhatsApp Business is optional. This week: labels and catalog. Adds to the Business Kit.
 - 2.3 Photos and poster: which photo is better; safe photos; take 3 photos (whole, close-up, in use); an in-app poster maker, or an optional AI image prompt for ChatGPT or Gemini. Adds to the Business Kit.
 - 2.4 Post and sell safely: where to sell; a caption template; answering 3 comments; a safe selling quiz (a screenshot is not payment); posting for real on WhatsApp or a Facebook page is optional. This week: post 3 times and answer one comment.
 - Then the badge.
 
 **Module 3: Financial literacy**
-- 3.1 Needs, wants and my money plan: what needs and wants are; a sorting game with an "It depends" pile; the 4 parts of a money plan; the practice family budget; an optional private "my own plan". Adds to the Business Kit.
+- 3.1 Needs, wants and my money plan: what needs and wants are; a sorting game with an "It depends" pile; the 4 parts of a money plan; the practice family budget; an optional private "my own plan", where any line can be "I don't know" or "Another person looks after this". Adds to the Business Kit.
 - 3.2 Price my product: teaching cards on costs (each item, the whole batch, her time, forgotten costs); Mariam's worked example; her own cost calculator; 6 price strategies with examples; a profit game; her price sheet (fills in her Module 2 poster); "Hold your price" role play. Adds to the Business Kit.
 - 3.3 Saving for good and bad weeks: a "why save?" story; two purses (business and home, pay yourself a fixed amount); good-week and bad-week plan; name and start her jar. This week: the 4-week small jar challenge (ticks, amounts optional).
 - 3.4 Safe money: what an e-wallet is; the practice wallet with pretend money; a money "Real or scam?" game; the "Aisha's hard week" borrowing game and loan shark warning signs; optional "Do it for real" with Touch 'n Go download links and official guides.

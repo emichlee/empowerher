@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { ReactNode } from 'react';
-import { Platform, Pressable, StyleProp, View, ViewStyle } from 'react-native';
+import { Platform, Pressable, StyleProp, Text, View, ViewStyle } from 'react-native';
 
 import { colors, fonts, MIN_TOUCH, shadow } from '@/theme';
 
@@ -23,6 +23,7 @@ type BtnProps = {
 };
 
 // Plum pill, 56 high, white text 18/900, icon after the text.
+// The main action always acts: its words are never dotted, so a tap in the middle can't open a word card instead.
 export function PrimaryButton({ label, onPress, icon, grow = true, disabled, style }: BtnProps) {
   return (
     <Pressable
@@ -30,7 +31,6 @@ export function PrimaryButton({ label, onPress, icon, grow = true, disabled, sty
       accessibilityLabel={plain(label)}
       disabled={disabled}
       onPress={() => {
-        if (wordJustTapped()) return;
         tap();
         onPress?.();
       }}
@@ -51,7 +51,7 @@ export function PrimaryButton({ label, onPress, icon, grow = true, disabled, sty
         !disabled && pressed(st),
         style,
       ]}>
-      <Words inButton style={{ fontFamily: fonts[900], fontSize: 18, color: colors.white }}>{label}</Words>
+      <Text style={{ fontFamily: fonts[900], fontSize: 18, color: colors.white }}>{plain(label)}</Text>
       {icon && <Icon name={icon} size={22} strokeWidth={2.6} color={colors.white} />}
     </Pressable>
   );

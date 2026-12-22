@@ -57,7 +57,27 @@ She can finish with a real thing she can use, even if she never joins a group bu
 
 - **AI roleplay safety.** Chatbot practice is a good idea for low-stakes rehearsal, but the app should (1) never ask for or store ID numbers, addresses or her story, (2) say plainly that AI can be wrong about prices, laws and money, and (3) offer a no-AI version (a branching "choose your reply" game) for learners with no data or who prefer it.
 - **AI image apps (lesson 2.3).** The user decided on 21 December 2026 that the poster step may link out to ChatGPT or Gemini with a fill-in-the-blank prompt. The app itself sends nothing to AI. The screen must say AI can make mistakes, tell her not to type her phone number, address or real name, and keep the in-app poster maker as the no-AI version.
+- **Not every learner cooks (user decision, 22 December 2026).** Mariam's Sambal stays as the worked example, always with her name on it. Everything about the learner's own work must fit her work:
+  - The shop has six categories: food, sewing, crafts, a service, beauty, other.
+  - Where words depend on the work, there are up to four versions: any work (neutral), food, things she makes, a service. The app picks one from her start choice in 4.1, then her shop category, then her favourite idea, then her skills. If it can't tell, it uses the neutral words. It never guesses food.
+  - For a service: "jobs" and not "batches"; "things I use up" and not "ingredients" or "packaging"; "book" and not "order"; 5 jobs a week in the profit game and not 20.
+  - The practice conversations (1.4) can be about food, things she makes, or a service.
+  - TODO: check with CSB. The versions for things and services were written for the app. They need a check by CSB and a Malay speaker.
+- **Another person may look after the money (user decision, 22 December 2026).** A husband or another family member may control the money at home, and she may not know the rent or the electricity bill. So:
+  - Every amount can be answered with "I don't know" or "Another person looks after this" (3.1), or "I don't know" (3.2). Both are good answers. The line is left out, the plan still works, and the app says kindly what is not counted.
+  - A plan can be small: "Even RM5 of your own is enough for a plan."
+  - Say "another person", never "your husband". Never tell her to ask for the money, to argue, or to hide money from someone. If money or a person at home makes her afraid, point her to CSB or someone she trusts.
+  - Never say "Only you can see this". Phones are shared. Say "It stays on this phone. If you share your phone, others may see it." Her saved total on Home is hidden until she taps to show it.
 - **Third-party videos.** Most free tutorials are in English, made for a US or UK audience, and the app screens change often, so Malay learners need Malay versions. The most robust solution is to record your own 60 to 90 second screen-recordings with captions and voiceover (Malay voiceover first, English second). Good official sources are listed in section 9 as scripts and references.
+
+### Police and hotlines
+
+**User decision, 22 December 2026: no police websites or hotlines anywhere in the app.** Most CSB learners are Rohingya. Malaysian law treats them as undocumented, so contact with the police is a risk for them.
+
+- Not in the app: 999, 997, Semak Mule, police pages, and government licence checks for lenders.
+- **Why 997 too:** the National Scam Response Centre (997) is run by the police, and a call can count as a police report ([Malay Mail, July 2025](https://www.malaymail.com/amp/news/malaysia/2025/07/26/police-to-operate-24-hour-997-hotline-for-scam-victims-from-september-says-deputy-communications-minister/185296); [Malay Mail, March 2026](https://www.malaymail.com/news/malaysia/2026/03/03/call-997-right-away-if-you-suspect-a-scam-fahmi-tells-malaysians/211156)).
+- **Instead:** don't reply and don't pay; block the number; tell CSB or someone she trusts; if she already paid, tell her own bank or e-wallet in their own app; read UNHCR Malaysia's own pages.
+- TODO: check with CSB. Is there a safe number to call in an emergency? Until CSB gives one, the app has no emergency number. Also check the two UNHCR Malaysia links (scams and contact), because we could not open them while building.
 
 ## 3. Module 1: Orientation and Confidence (learner name: My strengths)
 
@@ -123,7 +143,7 @@ She can finish with a real thing she can use, even if she never joins a group bu
 4. **Body language** (about 1 min; manual S4): stand tall, shoulders back, look up, smile, one slow breath. Optional: use the front camera as a mirror. Nothing is recorded.
 5. **Phrasebank** (about 2 min): listen to the selling phrases below and say each one back. Malay first, then English. Nothing is recorded.
 6. **Do: say it out loud** (about 2 min). Record yourself for 30 seconds: "Hello, my name is ___. I make ___. The price is ___." Listen back. Delete or keep. Private.
-7. **Do: practice conversations** (about 4 min). Text or voice roleplay with a practice partner, using the scenarios below. She picks a scenario and a level. Scenario 1 at the friendly level is suggested first. She finishes at least one conversation to complete the lesson, then can tap "Try another". All 5 scenarios at all 3 levels stay open in this lesson, so she can come back and practise again. The AI partner is hidden in v1: she uses "pick a reply" (a scripted branching chat) or "say it" (she records her answer).
+7. **Do: practice conversations** (about 4 min). Text or voice roleplay with a practice partner, using the scenarios below. She picks what to talk about first: food, things I make, or a service. She picks a scenario and a level. Scenario 1 at the friendly level is suggested first. She finishes at least one conversation to complete the lesson, then can tap "Try another". All 5 scenarios at all 3 levels stay open in this lesson, so she can come back and practise again. The AI partner is hidden in v1: she uses "pick a reply" (a scripted branching chat) or "say it" (she records her answer).
 8. **Feel.** Then the Module 1 badge.
 
 ### Module 1 reference content
@@ -210,7 +230,7 @@ Restructured on 21 December 2026 with the user: Facebook moved from 2.2 to 2.4, 
    - Scam: someone asks for money to help with UNHCR. UNHCR Malaysia says all its services are free and anyone asking for money is a scammer.
    - Real: a customer asks, "How much is one jar?"
    - Real: a message from her CSB group about the next session.
-5. **What to do** (about 1 min). The 3 warning signs: someone asks for your TAC, OTP or PIN; someone rushes you to pay; someone asks you to pay into a personal account. Then what to do: don't reply and don't pay; check the phone number or bank account on [Semak Mule](https://semakmule.rmp.gov.my); call the National Scam Response Centre on **997** (open 24 hours, every day, according to the [government's NSRC page](https://www.malaysia.gov.my/en/topics/nsrc-997-hotline)).
+5. **What to do** (about 1 min). The 3 warning signs: someone asks for your TAC, OTP or PIN; someone rushes you to pay; someone asks you to pay into a personal account. Then what to do: don't reply and don't pay; block the number; tell CSB or someone you trust; if she already paid, tell her bank or e-wallet quickly, inside their own app. A link opens [UNHCR Malaysia's page on scams](https://help.unhcr.org/malaysia/support/beware-of-scams/). **No police websites or hotlines** (user decision, 22 December 2026; see [Police and hotlines](#police-and-hotlines)). TODO: check with CSB who learners should contact first.
 6. **Show:** her skill check, checklist and game score are saved.
 7. **Feel.**
 
@@ -231,7 +251,7 @@ Restructured on 21 December 2026 with the user: Facebook moved from 2.2 to 2.4, 
 
    Source: [WhatsApp help: you can't use one number in both apps at the same time](https://faq.whatsapp.com/663543925287107/). TODO: check with CSB what they advise learners (own number, second SIM, or normal WhatsApp).
 4. **What customers will see** (about 1 min): her number, shop name and profile picture. Use a shop name, not her full name. Use a product photo, not her face. Give a **pickup area**, never her home address.
-5. **Practise here** (about 5 min): build a pretend shop profile inside the app. Shop name; a category (picture cards: food, sewing, crafts, beauty, other); a description from a template ("Fresh ___ made at home. Order on WhatsApp."); opening hours; a pickup area. Then a greeting message and an away message from templates, and 3 quick replies (price, pickup, payment), using the wording in Example E. A preview card shows how her profile would look.
+5. **Practise here** (about 5 min): build a pretend shop profile inside the app. Shop name; a category (picture cards: food, sewing, crafts, a service, beauty, other); a description from a template that fits her work (food: "Fresh ___ made at home. Order on WhatsApp."; a service: "I offer ___. Message me on WhatsApp to book."); opening hours; a pickup area. Then a greeting message and an away message from templates, and 3 quick replies (price, pickup, payment), using the wording in Example E. A preview card shows how her profile would look.
 6. **Do it for real** (optional): buttons to get WhatsApp Business ([Google Play](https://play.google.com/store/apps/details?id=com.whatsapp.w4b), [App Store](https://apps.apple.com/app/id1386412985)) and the official [onboarding guide](https://whatsappbusiness.com/resources/resource-library/onboarding-success-whatsapp-business-app/?lang=en_US). Our picture steps cover days 1 to 3 of the 5-day plan below, copying her practice profile and messages across.
 7. **Show:** a screenshot of her real profile, or her practice profile card.
 8. **Feel.**
@@ -266,7 +286,7 @@ Restructured on 21 December 2026 with the user: Facebook moved from 2.2 to 2.4, 
 3. **Where to sell** (about 2 min): picture cards with one line each: WhatsApp Status; WhatsApp groups; a Facebook page; local Facebook groups; Facebook Marketplace. For food, WhatsApp and groups are the main route; Marketplace is meant for physical items and its rules on homemade food are unclear (see the safety notes below).
 4. **Write a caption** (about 3 min): fill in a template from Example E: "Fresh [product]! RM[price] each. Order by [day]. Collect at [pickup area]." Then a check: price shown? how to order? no home address? This is the no-AI version.
 5. **Answer comments** (about 2 min): she picks a reply to 3 comments: "How much?", "Is it halal?", "Can you deliver to my house?" Feedback card: one thing you did well, then one thing to try.
-6. **Safe selling quiz** (about 2 min): pickup point, not your home; meet in a public place, in daytime, and bring someone; **wait until the money is in your account: a screenshot is not payment**; check numbers and accounts on Semak Mule before sending money or goods.
+6. **Safe selling quiz** (about 2 min): pickup point, not your home; meet in a public place, in daytime, and bring someone; **wait until the money is in your account: a screenshot is not payment**; wait and ask someone you trust before sending money to a stranger, and pay only when you have what you are buying.
 7. **Post it for real** (optional, about 3 min): buttons that open WhatsApp or Facebook ([Google Play](https://play.google.com/store/apps/details?id=com.facebook.katana), [App Store](https://apps.apple.com/app/id284882215)) and our picture steps for: posting to WhatsApp Status, sharing in a group, and making a Facebook page. A Facebook page needs a personal Facebook account first. TODO: add the official Facebook Help link for making a page (not found in research). Her caption can be copied with one tap.
 8. **Show:** a screenshot of her post, or her caption card.
 9. **Feel.** Then the Module 2 badge.
@@ -286,7 +306,7 @@ Restructured on 21 December 2026 with the user: Facebook moved from 2.2 to 2.4, 
 
 **Poster checklist (in-app poster maker):** start from a layout; change the photo; keep only 3 pieces of text (product, price, how to contact you); save it to the phone; check that you can still read it on a small phone screen.
 
-**Safety notes to include in Facebook and WhatsApp lessons:** Marketplace is meant for physical items, and its policies on homemade food may be strict (check the current rules and teach groups and WhatsApp as the main route for food). Do not publish a home address; offer a pickup point. Meet buyers in public, daytime places and bring someone. Before sending money or goods to a stranger, check the phone number or bank account on the police's [Semak Mule](https://semakmule.rmp.gov.my) portal, and know that the National Scam Response Centre is on **997**. A payment screenshot is not payment: check the account first.
+**Safety notes to include in Facebook and WhatsApp lessons:** Marketplace is meant for physical items, and its policies on homemade food may be strict (check the current rules and teach groups and WhatsApp as the main route for food). Do not publish a home address; offer a pickup point. Meet buyers in public, daytime places and bring someone. Before sending money to a stranger, stop and ask CSB or someone you trust. A payment screenshot is not payment: check the account first.
 
 ## 5. Module 3: Financial Literacy and Money Management (learner name: Money)
 
@@ -337,7 +357,7 @@ All numbers are examples. TODO: check with CSB that the prices feel right for le
    - cut a want;
    - spend less on a flexible cost;
    - earn a little more.
-6. **My own plan** (optional, about 3 min). "This is private. Only you can see it. You can use rough numbers, or skip." The same 4 parts, with picture cards and a number pad. She can choose "about" amounts with quick buttons (RM50, RM100, RM200, more). If money changes a lot from month to month: "Use a low month. Then a good month feels like a bonus."
+6. **My own plan** (optional, about 3 min). "Plan only the money you look after. Rough numbers are fine." It is private and stays on this phone, and she can skip. Each line also has **"I don't know"** and **"Another person looks after this"** (user decision, 22 December 2026): that line is left out, with a kind note, and she can start with the practice family's number. The same 4 parts, with picture cards and a number pad. She can choose "about" amounts with quick buttons (RM50, RM100, RM200, more). If money changes a lot from month to month: "Use a low month. Then a good month feels like a bonus."
 7. **Show:** the practice family budget card, or her own budget card if she made one.
 8. **Feel.**
 
@@ -356,7 +376,7 @@ This lesson has the most teaching. The main message: **a price is not a guess. L
    **Worked example** (Example B): Mariam's batch of 10 jars. She taps each line to see it. Total RM75. "Cost of the batch ÷ number of jars = cost of one jar." RM75 ÷ 10 = **RM7.50 a jar**.
 4. **My costs** (about 3 min). A cost calculator for her own product (or Mariam's, if she has no product yet):
    - she picks her product;
-   - she taps cost cards (ingredients, packaging, gas or electricity, transport, my time, other) and types an amount or picks a rough one;
+   - she taps cost cards (ingredients, packaging, gas or electricity, transport, my time, other; the cards change for a service) and types an amount or picks a rough one. **"I don't know"** gives a simple way to find out and a small number to start with, or "Leave it for now" (user decision, 22 December 2026). TODO: check with CSB the small guesses for electricity (RM1 or RM2) and gas (RM3, from Mariam's sheet);
    - she says how many items one batch makes.
    - The app shows: "One [item] costs you about RM__ to make."
    - Kind note: "Not sure of a cost? Make your best guess. You can change it after you buy things next time."
@@ -403,6 +423,7 @@ This lesson has the most teaching. The main message: **a price is not a guess. L
    - **Business purse:** all money from sales goes in here. It pays for the next batch: ingredients, jars, gas.
    - **Home purse:** money for the family.
    - **Pay yourself a fixed amount.** Each week, move the same amount from the business purse to the home purse, for example RM70. Don't take more on a good week; leave it for the next batch.
+   - If another person looks after the home money, she can start with her own small purse for the business (user decision, 22 December 2026).
    - Why? If all the money is mixed, sales money gets spent at home, and then there is no money to buy ingredients. You also can't see if your business is making money.
 
    Activity: Mariam sold 20 jars for RM240. She taps to split it: RM120 for the next batch (ingredients, jars, labels, gas) stays in the business purse; RM70 goes to the home purse as her pay (her time plus a fixed amount); RM50 stays in the business purse as profit for later. Then a quick quiz: "A customer pays RM12. Which purse?" "You need RM5 for your child's school trip. Which purse?"
@@ -415,7 +436,7 @@ This lesson has the most teaching. The main message: **a price is not a guess. L
 7. **Start my jar** (about 1 min). She picks a small daily or weekly goal with quick buttons (any amount, RM1 a day, RM5 a week, or her own). "Any amount counts. Even 50 sen."
 8. **Show:** her two-purses plan, good-week and bad-week plan, and jar card.
 9. **Feel.**
-10. **This week: the small jar challenge (4 weeks).** A card on Home with a 4-week calendar. She ticks each day she saves any amount. **Amounts are optional:** she can tick only, or add how much she saved; if she adds amounts, the card shows a private total. Missed days are not shown as failures ("Every tick counts. Start again any day.").
+10. **This week: the small jar challenge (4 weeks).** A card on Home with a 4-week calendar. She ticks each day she saves any amount. **Amounts are optional:** she can tick only, or add how much she saved; if she adds amounts, the card can show a total. It is hidden until she taps to show it, because others may see her phone. Missed days are not shown as failures ("Every tick counts. Start again any day.").
 
 ### Lesson 3.4: Safe money (about 15 minutes)
 
@@ -451,7 +472,7 @@ This lesson has the most teaching. The main message: **a price is not a guess. L
    - You end up owing much more than you borrowed.
    - Threats if you pay late.
 
-   **What to do:** don't borrow from them; don't send your card or photos. Licensed moneylenders can be checked on the KPKT (Ministry of Local Government Development) licence check (TODO: add the official i-Kredit link after checking). If someone threatens you, you are in danger: call **999**. For scams, call **997**. TODO: check with CSB what learners should do and who they can contact first.
+   **What to do:** don't borrow from them; don't send your card or photos. Talk to CSB or someone you trust before you borrow. If someone threatens you: go to a safe place with people you trust, and tell CSB as soon as you can; a link opens [UNHCR Malaysia's contact page](https://help.unhcr.org/malaysia/contact-us/). No police or government contacts (user decision, 22 December 2026; see [Police and hotlines](#police-and-hotlines)). TODO: check with CSB who a learner can contact, day and night, when she is in danger.
 7. **Do it for real (optional, about 2 min): Touch 'n Go eWallet.**
    - Who can use it: refugees and asylum seekers with a **UNHCR card**, or an Under Consideration (UC) letter valid for 6 months, aged 12 and over.
    - It is **free** to sign up.
@@ -765,8 +786,8 @@ Original examples written for the audience (fictional, illustrative numbers). Ch
 | Product photos | [Shopify's phone photography guide](https://www.shopify.com/blog/15163633-how-to-capture-high-quality-product-photos-with-your-smartphone), [Big Cartel's handmade product photo guide](https://www.bigcartel.com/resources/blog/article/how-to-take-product-photos) | Window light, backdrops, no flash |
 | Facebook Marketplace | [Remitly's seller guide](https://www.remitly.com/blog/business/how-to-sell-on-facebook-marketplace/) | No vetted official video found, so it may be worth recording our own |
 | Touch 'n Go (refugee ID) | [UNHCR Malaysia TNG eWallet page](https://help.unhcr.org/malaysia/assistance-and-support/tng-ewallet/) and [TNG Digital Handbook](https://support.tngdigital.com.my/hc/ms-my/article_attachments/41434928798489). App: [Google Play](https://play.google.com/store/apps/details?id=my.com.tngdigital.ewallet), [App Store](https://apps.apple.com/app/id1344696702) | Written steps with screens; make your own video. For UNHCR card or UC letter holders aged 12 and over; free to sign up. Download links are for the optional "Do it for real" in 3.4 (user decision, 21 December 2026). |
-| Loan sharks | KPKT licence check for moneylenders (i-Kredit portal, i-KrediKom app; TODO: add the official link); police 999 if threatened; [Shady Sam](https://shadysam.com/) (US game, library only) | Unlicensed lenders are a police matter ([Bernama](https://bernama.com/en/news.php?id=2439180)). |
-| Scams | [Semak Mule](https://semakmule.rmp.gov.my), [NSRC 997 page](https://www.malaysia.gov.my/en/topics/nsrc-997-hotline), [UNHCR Malaysia: beware of scams](https://help.unhcr.org/malaysia/support/beware-of-scams/) | The government page lists 997 as open 24 hours, daily (checked 21 December 2026). UNHCR says all its services are free. |
+| Loan sharks | [UNHCR Malaysia: contact](https://help.unhcr.org/malaysia/contact-us/); [Shady Sam](https://shadysam.com/) (US game, library only) | No police or government contacts in the app (see [Police and hotlines](#police-and-hotlines)). |
+| Scams | [UNHCR Malaysia: beware of scams](https://help.unhcr.org/malaysia/support/beware-of-scams/) | UNHCR says all its services are free. No police websites or hotlines in the app (see [Police and hotlines](#police-and-hotlines)). |
 | Screenshots | [Android help](https://support.google.com/android/answer/9075928), [iPhone help](https://support.apple.com/102616) | Lesson 2.1 |
 | WhatsApp privacy | [Chat Lock (Android)](https://whatsapp.com/faq/en/android/28000010), [One number in one app at a time](https://faq.whatsapp.com/663543925287107/) | Lessons 2.1 and 2.2 |
 | App downloads | WhatsApp Business: [Google Play](https://play.google.com/store/apps/details?id=com.whatsapp.w4b), [App Store](https://apps.apple.com/app/id1386412985). Facebook: [Google Play](https://play.google.com/store/apps/details?id=com.facebook.katana), [App Store](https://apps.apple.com/app/id284882215) | "Do it for real" buttons in 2.2 and 2.4 |

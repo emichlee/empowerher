@@ -48,7 +48,9 @@ export function badgeText(m: ModuleN, a: Answers): string {
     // "You have a shop, photos and a poster."
     return [B.phone, a.scam.some(Boolean) && B.scam, have.length > 0 && B.have(joinAnd(have))].filter(Boolean).join(' ');
   }
-  if (m === 3) return [Object.keys(a.myPlan).length ? B.moneyMine : B.money, B.price, !!a.jar.start && B.jar, a.wallet.length > 0 && B.pay].filter(Boolean).join(' ');
+  // "You know where your money goes" only when no line is unknown to her.
+  const knows = Object.keys(a.myPlan).length > 0 && !Object.values(a.myPlanLeftOut ?? {}).includes('unknown');
+  if (m === 3) return [knows ? B.moneyMine : B.money, B.price, !!a.jar.start && B.jar, a.wallet.length > 0 && B.pay].filter(Boolean).join(' ');
   return [B.planned, B[sellingDone(a)], a.nextStep ? B.nextStep : B.learned].join(' ');
 }
 

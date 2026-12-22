@@ -335,7 +335,7 @@ function AnswerButton({ kind, onPress }: { kind: ScamAnswer; onPress: () => void
   );
 }
 
-// M7: what to do. The 3 warning signs, Semak Mule and 997.
+// M7: what to do. The 3 warning signs, then calm steps with people she trusts. No police contacts (curriculum.md 2.1 step 5).
 export function SignsScreen({ id, beat, next, back }: LessonCtx) {
   const icons: IconName[] = ['lock', 'clock', 'coins'];
   return (
@@ -359,12 +359,16 @@ export function SignsScreen({ id, beat, next, back }: LessonCtx) {
       </WhiteCard>
       <Text style={{ fontFamily: fonts[900], fontSize: 17, color: colors.plum }}>{s.m2.signs.then}</Text>
       <View style={{ gap: 10 }}>
-        <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 20, backgroundColor: colors.white }, shadow.card]}>
-          <Dot icon="x" bg={colors.chipDim} color={colors.plum} />
-          <Text style={{ flex: 1, fontFamily: fonts[900], fontSize: 16, color: colors.ink }}>{s.m2.signs.dont}</Text>
-        </View>
-        <LinkRow icon="shield" title={s.m2.signs.semak} sub={s.m2.signs.semakSub} url={LINKS.semakMule} dot={[colors.successBg, colors.success]} />
-        <LinkRow icon="phone" title={s.m2.signs.call} sub={s.m2.signs.callSub} url={LINKS.call997} primary noIcon />
+        {s.m2.signs.steps.map(([icon, t, d]) => (
+          <View key={t} style={[{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 20, backgroundColor: colors.white }, shadow.card]}>
+            <Dot icon={icon as IconName} bg={colors.successBg} color={colors.success} />
+            <View style={{ flex: 1, gap: 1 }}>
+              <Text style={{ fontFamily: fonts[900], fontSize: 16, lineHeight: 21, color: colors.ink }}>{t}</Text>
+              {d ? <Text style={{ fontFamily: fonts[700], fontSize: 14, lineHeight: 19, color: colors.muted }}>{d}</Text> : null}
+            </View>
+          </View>
+        ))}
+        <LinkRow icon="globe" title={s.m2.signs.unhcr} sub={s.m2.signs.unhcrSub} url={LINKS.unhcrScams} />
       </View>
     </Screen>
   );

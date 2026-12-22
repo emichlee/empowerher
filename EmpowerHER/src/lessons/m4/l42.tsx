@@ -7,6 +7,7 @@ import { Order, useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
 import { label, LessonCtx } from '../engine';
+import { byWork } from '../work';
 import { CopyButton, Dot } from '../m2/ui';
 import { rm } from '../m3/money';
 import { Feedback, GREEN_TXT, MoneyRow, TeachCard } from '../m3/ui';
@@ -132,7 +133,7 @@ export function MessagesScreen({ id, beat, next, back }: LessonCtx) {
         {M.messages.title}
       </Title>
       <View style={{ gap: 10 }}>
-        {M.messages.items.map(([icon, title, fn]) => {
+        {byWork(M.messages.items, info.work).map(([icon, title, fn]) => {
           const text = fn(two, place, total, info.short.toLowerCase());
           return (
             <Box key={title} style={{ gap: 8 }}>
@@ -164,7 +165,8 @@ export function DepositCardsScreen({ id, beat, next, back }: LessonCtx) {
       <Eyebrow size={15}>{M.deposit.eyebrow}</Eyebrow>
       <View style={{ gap: 10 }}>
         {M.deposit.cards.map(([icon, title, text]) => {
-          const t = typeof text === 'function' ? text(halfFor(10, info.price)) : text;
+          const half = halfFor(10, info.price);
+          const t = typeof text === 'function' ? (info.service ? M.deposit.sayService(half) : text(half)) : text;
           return <TeachCard key={title} icon={icon as IconName} title={title} text={t} right={<ListenButton flat size={40} label={`${s.common.listen}: ${plain(title)}`} />} />;
         })}
       </View>
@@ -178,7 +180,7 @@ export function DepositQuizScreen({ id, beat, next, back }: LessonCtx) {
   const setAnswers = useStore((st) => st.setAnswers);
   const info = useSales();
   const n = 20;
-  const ask = info.service ? M.deposit.askService(n, what(n, info.unit).replace(/^\d+ /, '')) : M.deposit.ask(n, what(n, info.unit).replace(/^\d+ /, ''));
+  const ask = info.service ? M.deposit.askService(n, info.hasProduct ? info.short.toLowerCase() : M.deposit.yourService) : M.deposit.ask(n, what(n, info.unit).replace(/^\d+ /, ''));
   const fb = pick !== undefined ? M.deposit.feedback[pick] : undefined;
   return (
     <Screen bottom={<Next onPress={next} />}>
@@ -215,7 +217,7 @@ function QuizChoice({ icon, title, on, good, onPress }: { icon: IconName; title:
 // S13: it's OK to say no. A phrasebank she can hear or copy (curriculum.md 4.2 step 6).
 export function SayNoScreen({ id, beat, next, back }: LessonCtx) {
   const info = useSales();
-  const phrases = M.sayNo.phrases(placeOf(info));
+  const phrases = byWork(M.sayNo.phrases, info.work)(placeOf(info));
   return (
     <Screen bottom={<Next onPress={next} />}>
       <TopBar label={label(id)} beat={beat} onBack={back} />

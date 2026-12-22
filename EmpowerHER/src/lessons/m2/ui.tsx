@@ -109,7 +109,7 @@ export function LinkRow({
   dashed?: boolean;
   /** Icon circle colours [background, icon]. */
   dot?: [string, string];
-  /** No link arrow on the right (e.g. "Call 997"). */
+  /** No link arrow on the right (e.g. a phone call). */
   noIcon?: boolean;
 }) {
   const [failed, setFailed] = useState(false);

@@ -14,6 +14,7 @@ import { Jar, savePosterToGallery } from '../m2/l23';
 import { categoryIcon } from '../m2/l22';
 import { Dot, pickPhoto, Pill, YELLOW_BG, YELLOW_TEXT } from '../m2/ui';
 import { sheetView } from '../m3/l32';
+import { byWork, workKind } from '../work';
 import { dayKey, parseAmount, plural, rm } from '../m3/money';
 import { GREEN_BG, GREEN_TXT, MoneyField, ROSE } from '../m3/ui';
 import { clampDays, endDay, orderTotal, results, stopFor, WEEK_STOPS } from './sales';
@@ -32,15 +33,19 @@ export const MARIAM = { price: 12, cost: 7.5, bundle: { n: 3, price: 33 }, goal:
 export function salesInfo(a: Answers) {
   const path = a.path ?? 'sell';
   const practice = path === 'learn';
-  const service = path === 'service';
+  // She chose the service button, or her shop or idea is a service.
+  const work = practice ? 'food' : workKind(a);
+  const service = work === 'service';
   if (practice) {
     const words = a.productCard.mariamWords ?? [...M.card.mariamDefault];
     return {
       path,
       practice,
       service,
+      work,
       name: M.mariamName,
       product: M.mariamProduct,
+      hasProduct: true,
       short: 'sambal',
       unit: M.mariamUnit,
       price: MARIAM.price as number | undefined,
@@ -55,32 +60,36 @@ export function salesInfo(a: Answers) {
       photo: undefined as string | undefined,
     };
   }
-  const v = sheetView(a.priceSheet);
+  const v = sheetView(a.priceSheet, work);
+  const myProduct = byWork(s.m3.calc.myProduct, work);
   const favourite = a.ideas.find((i) => i.id === a.favouriteIdea)?.name;
   const product = a.productCard.product ?? (v.mine ? a.priceSheet.product : undefined) ?? a.shop.product ?? favourite ?? '';
   const shopPrice = parseAmount(a.shop.price ?? '');
-  const unit = (v.mine && a.priceSheet.unit) || a.shop.unit || (service ? M.serviceUnit : s.m3.calc.unitDefault);
+  const unit = (v.mine && a.priceSheet.unit) || a.shop.unit || byWork(s.m3.calc.unitDefault, work);
   const price = v.mine && v.price !== undefined ? v.price : shopPrice;
   const goal = a.plan.goal ?? a.plan.batch ?? (v.mine ? v.batch : undefined) ?? 10;
-  const name = a.productCard.name ?? a.shop.name ?? (product || s.m3.calc.myProduct);
+  const name = a.productCard.name ?? a.shop.name ?? (product || myProduct);
   const words = a.productCard.words;
   return {
     path,
     practice,
     service,
+    work,
     name,
-    product: product || s.m3.calc.myProduct,
-    short: product || s.m3.calc.myProduct,
+    product: product || myProduct,
+    /** False when she has not said what she sells: then "product" is only "My product". */
+    hasProduct: !!product,
+    short: product || myProduct,
     unit,
     price,
     cost1: v.mine ? v.cost1 : undefined,
     bundle: v.mine && v.bundleN && v.bundlePrice !== undefined ? { n: v.bundleN, price: v.bundlePrice } : undefined,
     pickup: a.shop.pickup,
     words,
-    line: M.card.line(product || s.m3.calc.myProduct, words[0], words[1]),
+    line: M.card.line(product || myProduct, words[0], words[1]),
     goal,
     batch: a.plan.batch ?? goal,
-    icon: (service ? 'scissors' : categoryIcon(a.shop.category)) as IconName,
+    icon: (service && !a.shop.category ? 'hand' : categoryIcon(a.shop.category)) as IconName,
     photo: a.photos.whole ?? a.photos.close ?? a.photos.use,
   };
 }
@@ -576,8 +585,8 @@ export function OrderSheet({
           <Field value={qty} onChangeText={setQty} keyboardType="number-pad" maxLength={4} accessibilityLabel={M.board.qty} />
         </View>
         <View style={{ flex: 1.4, gap: 6 }}>
-          <Label text={M.board.day} />
-          <Field value={day} onChangeText={setDay} maxLength={20} accessibilityLabel={M.board.day} placeholder={M.board.dayHint} />
+          <Label text={byWork(M.board.day, info.work)} />
+          <Field value={day} onChangeText={setDay} maxLength={20} accessibilityLabel={byWork(M.board.day, info.work)} placeholder={M.board.dayHint} />
         </View>
       </View>
       <Label text={M.board.total} />
@@ -671,6 +680,7 @@ export function ProudWall({ photos, onAdd, onOpen }: { photos: ProudPhoto[]; onA
 /** Add a photo to the proud wall: take or choose one, then an optional short label. */
 export function AddProudSheet({ visible, onClose, onAdded }: { visible: boolean; onClose: () => void; onAdded?: (p: ProudPhoto) => void }) {
   const setAnswers = useStore((st) => st.setAnswers);
+  const { work } = useSales();
   const [error, setError] = useState<string | null>(null);
   const [uri, setUri] = useState<string | null>(null);
   const [label, setLabel] = useState('');
@@ -703,7 +713,7 @@ export function AddProudSheet({ visible, onClose, onAdded }: { visible: boolean;
           <Label text={M.proud.label} />
           <Field value={label} onChangeText={setLabel} maxLength={30} accessibilityLabel={M.proud.label} placeholder={M.proud.labelHint} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {M.proud.labelSuggestions.map((t) => (
+            {byWork(M.proud.labelSuggestions, work).map((t) => (
               <Pill key={t} label={t} grow={false} on={label === t} onPress={() => setLabel(t)} />
             ))}
           </View>

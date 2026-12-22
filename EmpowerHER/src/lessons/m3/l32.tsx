@@ -8,6 +8,7 @@ import {
   Icon,
   IconName,
   ListenButton,
+  plain,
   PrimaryButton,
   Screen,
   SecondaryButton,
@@ -22,10 +23,11 @@ import {
   WordTip,
 } from '@/components';
 import { s } from '@/strings';
-import { Answers, PriceSheet, useStore } from '@/store';
+import { Answers, PriceSheet, useStore, WorkKind } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
 import { label, LessonCtx } from '../engine';
+import { byWork, useWork } from '../work';
 import { Jar, PosterView } from '../m2/l23';
 import { Dot, FillSheet, KindFeedback, LabelRow, Note, WhiteCard } from '../m2/ui';
 import { bundleProfit, costPerItem, holdOffer, isEasyNumber, plural, priceLevel, PriceLevel, profitPerItem, rm, rmOrSen, sen, total, weekProfit } from './money';
@@ -38,20 +40,30 @@ const CALC = s.m3.calc;
 // Mariam's Sambal (Example B, curriculum.md section 8): cost RM7.50, price RM12.
 const MARIAM = { cost: 7.5, price: 12, bundleN: 3, bundlePrice: 33, regular: 11, sixth: 6, premium: 15, notEasy: 11.8, othersLow: 10, othersHigh: 15 };
 const PER_WEEK = 20;
+/** 20 jobs a week is a lot for one person, so a service counts 5. */
+const PER_WEEK_SERVICE = 5;
 // Hold your price without a price of her own: the curriculum's example, a RM10 jar (curriculum.md 3.2 step 8).
 const HOLD_EXAMPLE = { price: 10 };
 
+/** The usual cost lines for her kind of work, and any other line she already filled in (so a cost never disappears). */
+function baseLines(ps: PriceSheet, work?: WorkKind) {
+  const usual: readonly { id: string; icon: string; name: string }[] = byWork(CALC.lines, work);
+  return [...usual, ...CALC.lines.any.filter((l) => ps.costs[l.id] !== undefined && !usual.some((u) => u.id === l.id))];
+}
+
 /** Her cost lines: the usual ones she kept, then her own. */
-export function costLines(ps: PriceSheet): { id: string; name: string; icon: IconName; custom?: boolean }[] {
+export function costLines(ps: PriceSheet, work?: WorkKind): { id: string; name: string; icon: IconName; custom?: boolean }[] {
   const hidden = ps.hidden ?? [];
   return [
-    ...CALC.lines.filter((l) => !hidden.includes(l.id)).map((l) => ({ id: l.id, name: l.name, icon: l.icon as IconName })),
+    ...baseLines(ps, work)
+      .filter((l) => !hidden.includes(l.id))
+      .map((l) => ({ id: l.id, name: l.name, icon: l.icon as IconName })),
     ...(ps.custom ?? []).map((c) => ({ id: c.id, name: c.name, icon: (c.icon ?? 'coins') as IconName, custom: true })),
   ];
 }
 
 /** Her price sheet as numbers: her own product, or Mariam's sambal if she chose it. */
-export function sheetView(ps: PriceSheet) {
+export function sheetView(ps: PriceSheet, work?: WorkKind) {
   const mine = !ps.mariam;
   const lines = mine ? costLines(ps) : [];
   const costs: Record<string, number> = mine ? Object.fromEntries(lines.filter((l) => ps.costs[l.id] !== undefined).map((l) => [l.id, ps.costs[l.id]])) : CALC.mariamCosts;
@@ -61,8 +73,8 @@ export function sheetView(ps: PriceSheet) {
   const price = ps.price ?? (mine ? undefined : MARIAM.price);
   return {
     mine,
-    product: mine ? ps.product || CALC.myProduct : CALC.mariam,
-    unit: mine ? ps.unit || CALC.unitDefault : CALC.mariamUnit,
+    product: mine ? ps.product || byWork(CALC.myProduct, work) : CALC.mariam,
+    unit: mine ? ps.unit || byWork(CALC.unitDefault, work) : CALC.mariamUnit,
     batch,
     costs,
     batchCost,
@@ -81,6 +93,13 @@ function useSheet() {
   const set = (patch: Partial<PriceSheet> | ((p: PriceSheet) => Partial<PriceSheet>)) =>
     setAnswers((a) => ({ priceSheet: { ...a.priceSheet, ...(typeof patch === 'function' ? patch(a.priceSheet) : patch) } }));
   return [ps, set] as const;
+}
+
+/** Her price sheet, and her kind of work for the words around it (food when she practises with Mariam's sambal). */
+function useView(ps: PriceSheet) {
+  const mine = useWork();
+  const work: WorkKind | undefined = ps.mariam ? 'food' : mine;
+  return { v: sheetView(ps, work), work };
 }
 
 /** Her product name: her shop's product, or her favourite idea. */
@@ -128,6 +147,7 @@ export function ProductRecap({ id, beat, next, back }: LessonCtx) {
 
 // P5: what does it cost? 4 teaching cards.
 export function CostsScreen({ id, beat, next, back }: LessonCtx) {
+  const work = useWork();
   return (
     <Screen
       bottom={
@@ -141,9 +161,9 @@ export function CostsScreen({ id, beat, next, back }: LessonCtx) {
         {s.m3.costs.title}
       </Title>
       <View style={{ gap: 8 }}>
-        {s.m3.costs.cards.map((c) => (
+        {byWork(s.m3.costs.cards, work).map((c) => (
           // TODO: check with CSB what hourly amount to suggest (the "Your time" card says RM5 an hour).
-          <TeachCard key={c.name} icon={c.icon as IconName} title={c.name} text={c.text} right={<ListenButton flat size={40} label={`${s.common.listen}: ${c.name}`} />} />
+          <TeachCard key={c.name} icon={c.icon as IconName} title={c.name} text={c.text} right={<ListenButton flat size={40} label={`${s.common.listen}: ${plain(c.name)}`} />} />
         ))}
       </View>
       <WordTip />
@@ -203,17 +223,25 @@ export function ExampleScreen({ id, beat, next, back }: LessonCtx) {
   );
 }
 
+/** "I don't know" for one cost: how to find out, and a small number to start with. */
+function unsureHelp(id: string, work?: WorkKind) {
+  const U = CALC.unsure;
+  if (id === 'energy') return { button: U.button, text: byWork(U.energy, work), quick: byWork(U.energyQuick, work), later: U.later };
+  return { button: U.button, text: U.help[id] ?? U.custom, quick: U.quick[id] ?? [], later: U.later };
+}
+
 type CalcSheet = 'product' | 'unit' | 'batch' | string | null;
 
 // P8: my costs. Her own product, or Mariam's sambal if she has none. The app does the maths.
 export function CalcScreen({ id, beat, next, back }: LessonCtx) {
   const a = useStore((st) => st.answers);
   const [ps, set] = useSheet();
-  const v = sheetView(ps);
+  const { v, work } = useView(ps);
   const [open, setOpen] = useState<CalcSheet>(null);
-  const lines = costLines(ps);
+  const lines = costLines(ps, work);
   const line = lines.find((l) => l.id === open);
-  const hidden = CALC.lines.filter((l) => (ps.hidden ?? []).includes(l.id));
+  const hidden = baseLines(ps, work).filter((l) => (ps.hidden ?? []).includes(l.id));
+  const missing = lines.filter((l) => ps.costs[l.id] === undefined);
   const units = (n?: number) => plural(v.unit, n);
   // Switching between her product and Mariam's starts a fresh price.
   const fresh = { price: undefined, bundleN: undefined, bundlePrice: undefined, saved: undefined };
@@ -244,18 +272,18 @@ export function CalcScreen({ id, beat, next, back }: LessonCtx) {
         {CALC.title}
       </Title>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Text style={{ width: 66, fontFamily: fonts[800], fontSize: 15, color: colors.muted }}>{CALC.product}</Text>
+        <Text style={{ width: 66, fontFamily: fonts[800], fontSize: 15, color: colors.muted }}>{byWork(CALC.product, work)}</Text>
         {v.mine ? (
-          <ChipButton icon="tag" text={v.product} on={!!ps.product} onPress={() => setOpen('product')} label={`${CALC.product}: ${v.product}. ${CALC.change}`} />
+          <ChipButton icon="tag" text={v.product} on={!!ps.product} onPress={() => setOpen('product')} label={`${byWork(CALC.product, work)}: ${v.product}. ${CALC.change}`} />
         ) : (
           <Text style={{ fontFamily: fonts[900], fontSize: 16, color: colors.ink }}>{v.product}</Text>
         )}
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-        <Text style={{ width: 66, fontFamily: fonts[800], fontSize: 15, color: colors.muted }}>{CALC.makes}</Text>
+        <Text style={{ width: 66, fontFamily: fonts[800], fontSize: 15, color: colors.muted }}>{byWork(CALC.makes, work)}</Text>
         {v.mine ? (
           <>
-            <ChipButton text={ps.batch ? String(ps.batch) : s.m2.fill} on={!!ps.batch} onPress={() => setOpen('batch')} label={`${CALC.batchTitle} ${ps.batch ?? ''}`} />
+            <ChipButton text={ps.batch ? String(ps.batch) : s.m2.fill} on={!!ps.batch} onPress={() => setOpen('batch')} label={`${byWork(CALC.batchTitle, work)} ${ps.batch ?? ''}`} />
             <ChipButton text={units(ps.batch)} on={!!ps.unit} onPress={() => setOpen('unit')} label={`${CALC.unitTitle} ${v.unit}`} />
           </>
         ) : (
@@ -263,7 +291,7 @@ export function CalcScreen({ id, beat, next, back }: LessonCtx) {
         )}
       </View>
       <View style={{ gap: 6 }}>
-        {(v.mine ? lines : CALC.lines.filter((l) => CALC.mariamCosts[l.id] !== undefined).map((l) => ({ id: l.id, name: l.name, icon: l.icon as IconName, custom: false }))).map((l) => (
+        {(v.mine ? lines : CALC.lines.food.filter((l) => CALC.mariamCosts[l.id] !== undefined).map((l) => ({ id: l.id, name: l.name, icon: l.icon as IconName, custom: false }))).map((l) => (
           <View
             key={l.id}
             style={[
@@ -325,10 +353,11 @@ export function CalcScreen({ id, beat, next, back }: LessonCtx) {
         )}
       </View>
       {v.cost1 !== undefined && v.batch ? (
-        <PlumBox line={CALC.divide(rm(v.batchCost), v.batch, units(v.batch))} big={CALC.result(v.unit, rm(v.cost1))} />
+        <PlumBox line={CALC.divide(rm(v.batchCost), v.batch, units(v.batch))} big={byWork(CALC.result, work)(v.unit, rm(v.cost1))} />
       ) : (
-        <Note icon="help" tone="lilac" text={CALC.needMore} />
+        <Note icon="help" tone="lilac" text={byWork(CALC.needMore, work)} />
       )}
+      {v.mine && v.cost1 !== undefined && missing.length > 0 && <Note icon="eye" tone="lilac" text={CALC.unsure.notCounted(missing.map((l) => l.name).join(', '))} />}
       {v.mine ? (
         <>
           <Note icon="bulb" text={CALC.kind} />
@@ -349,7 +378,7 @@ export function CalcScreen({ id, beat, next, back }: LessonCtx) {
       )}
       <FillSheet
         visible={open === 'product'}
-        title={CALC.productTitle}
+        title={byWork(CALC.productTitle, work)}
         value={ps.product ?? productGuess(a)}
         suggestions={productGuess(a) ? [productGuess(a)!] : []}
         onClose={() => setOpen(null)}
@@ -359,15 +388,15 @@ export function CalcScreen({ id, beat, next, back }: LessonCtx) {
         visible={open === 'unit'}
         title={CALC.unitTitle}
         value={ps.unit}
-        suggestions={CALC.unitSuggestions}
+        suggestions={byWork(CALC.unitSuggestions, work)}
         onClose={() => setOpen(null)}
         onSave={(t) => set({ unit: t.trim().toLowerCase() || undefined })}
       />
       <AmountSheet
         visible={open === 'batch'}
-        title={CALC.batchTitle}
+        title={byWork(CALC.batchTitle, work)}
         value={ps.batch}
-        quick={CALC.batchSuggestions}
+        quick={byWork(CALC.batchSuggestions, work)}
         count
         onClose={() => setOpen(null)}
         onSave={(n) => set({ batch: n ? Math.round(n) : undefined })}
@@ -375,15 +404,16 @@ export function CalcScreen({ id, beat, next, back }: LessonCtx) {
       {line && (
         <AmountSheet
           visible
-          title={CALC.costTitle(line.name)}
+          title={byWork(CALC.costTitle, work)(line.name)}
           sub={line.id === 'time' ? CALC.timeHint : s.m3.roughOk}
           value={ps.costs[line.id]}
+          unsure={unsureHelp(line.id, work)}
           onClose={() => setOpen(null)}
           onSave={(n) => setCost(line.id, n)}
         />
       )}
       {open === 'add' && (
-        <AddCostSheet onClose={() => setOpen(null)} onAdd={(c, n) => set((p) => ({ custom: [...(p.custom ?? []), c], costs: n === undefined ? p.costs : { ...p.costs, [c.id]: n } }))} />
+        <AddCostSheet work={work} onClose={() => setOpen(null)} onAdd={(c, n) => set((p) => ({ custom: [...(p.custom ?? []), c], costs: n === undefined ? p.costs : { ...p.costs, [c.id]: n } }))} />
       )}
     </Screen>
   );
@@ -392,7 +422,7 @@ export function CalcScreen({ id, beat, next, back }: LessonCtx) {
 const COST_ICONS: IconName[] = ['pot', 'box', 'bag', 'tag', 'flame', 'bus', 'phone', 'scissors', 'image', 'coins'];
 
 /** Her own cost: a name, an amount for one batch, and a picture if she wants one. */
-function AddCostSheet({ onClose, onAdd }: { onClose: () => void; onAdd: (c: { id: string; name: string; icon?: string }, amount: number | undefined) => void }) {
+function AddCostSheet({ work, onClose, onAdd }: { work?: WorkKind; onClose: () => void; onAdd: (c: { id: string; name: string; icon?: string }, amount: number | undefined) => void }) {
   const [name, setName] = useState('');
   const [amount, setAmount] = useState<number | undefined>(undefined);
   const [icon, setIcon] = useState<IconName | undefined>(undefined);
@@ -400,8 +430,8 @@ function AddCostSheet({ onClose, onAdd }: { onClose: () => void; onAdd: (c: { id
     <Sheet visible onClose={onClose} title={CALC.addTitle}>
       <Text style={{ fontFamily: fonts[900], fontSize: 16, color: colors.plum }}>{CALC.costName}</Text>
       <Field value={name} onChangeText={setName} maxLength={40} placeholder={CALC.costNameHint} accessibilityLabel={CALC.costName} autoFocus />
-      <Text style={{ fontFamily: fonts[900], fontSize: 16, color: colors.plum }}>{CALC.costAmount}</Text>
-      <MoneyField value={amount} onChange={setAmount} label={CALC.costAmount} />
+      <Text style={{ fontFamily: fonts[900], fontSize: 16, color: colors.plum }}>{byWork(CALC.costAmount, work)}</Text>
+      <MoneyField value={amount} onChange={setAmount} label={byWork(CALC.costAmount, work)} />
       <Text style={{ fontFamily: fonts[900], fontSize: 16, color: colors.plum }}>{CALC.costIcon}</Text>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
         {COST_ICONS.map((ic) => {
@@ -515,6 +545,7 @@ function wayRows(wid: string): [string, string, ('good' | 'big' | 'muted')?][] {
 // P9: 6 ways to price, one card at a time, with Mariam's examples. She picks the one or two she will use.
 export function WaysScreen({ id, beat, next, back }: LessonCtx) {
   const [ps, set] = useSheet();
+  const work = useWork();
   const [i, setI] = useState(0);
   const w = WAYS.items[i];
   const on = ps.strategies.includes(w.id);
@@ -539,7 +570,7 @@ export function WaysScreen({ id, beat, next, back }: LessonCtx) {
           <Words style={{ flex: 1, fontFamily: fonts[900], fontSize: 23, lineHeight: 28, color: colors.plum }}>{w.name}</Words>
           <ListenButton flat size={40} label={`${s.common.listen}: ${w.short}`} />
         </View>
-        <Words style={{ fontFamily: fonts[800], fontSize: 18, lineHeight: 25, color: colors.ink }}>{w.text}</Words>
+        <Words style={{ fontFamily: fonts[800], fontSize: 18, lineHeight: 25, color: colors.ink }}>{w.id === 'premium' ? byWork(WAYS.premiumText, work) : w.text}</Words>
         {w.id === 'bundle' && (
           <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 4, paddingVertical: 4 }}>
             <JarPic w={52} />
@@ -602,7 +633,7 @@ function gameRange(cost: number, mariam: boolean) {
   return { min: Math.max(step, snap(cost * 0.6)), max: Math.max(snap(cost * 3), snap(cost + 2)), step, high: sen(cost * 2.5) };
 }
 
-function feedbackFor(level: PriceLevel, price: number, cost: number, unit: string): { tone: 'good' | 'try' | 'warn'; head: string; text: string } {
+function feedbackFor(level: PriceLevel, price: number, cost: number, unit: string, perWeek: number): { tone: 'good' | 'try' | 'warn'; head: string; text: string } {
   switch (level) {
     case 'lose':
       return { tone: 'try', head: GAME.loseTitle, text: GAME.lose(rm(price), rmOrSen(cost - price), unit) };
@@ -611,7 +642,7 @@ function feedbackFor(level: PriceLevel, price: number, cost: number, unit: strin
     case 'high':
       return { tone: 'warn', head: GAME.highTitle, text: GAME.high };
     default:
-      return { tone: 'good', head: GAME.fairTitle, text: GAME.fair(rm(profitPerItem(price, cost)), unit, PER_WEEK, plural(unit), rm(weekProfit(price, cost, PER_WEEK))) };
+      return { tone: 'good', head: GAME.fairTitle, text: GAME.fair(rm(profitPerItem(price, cost)), unit, perWeek, plural(unit), rm(weekProfit(price, cost, perWeek))) };
   }
 }
 
@@ -620,7 +651,7 @@ const LEVEL_COLOR: Record<PriceLevel, string> = { lose: colors.coralBg, zero: '#
 // P10: the profit game. A slider moves the price; the app shows profit on one, and in a week of 20.
 export function ProfitGameScreen({ id, beat, next, back }: LessonCtx) {
   const [ps, set] = useSheet();
-  const v = sheetView(ps);
+  const { v, work } = useView(ps);
   const canMine = v.mine && v.cost1 !== undefined;
   const [tab, setTab] = useState<'mariam' | 'mine'>('mariam');
   const mariam = tab === 'mariam' || !canMine;
@@ -632,7 +663,8 @@ export function ProfitGameScreen({ id, beat, next, back }: LessonCtx) {
   const price = prices[tab] ?? start;
   const setPrice = (n: number) => setPrices((p) => ({ ...p, [tab]: Math.min(range.max, Math.max(range.min, sen(Math.round(n / range.step) * range.step))) }));
   const level = priceLevel(price, cost, range.high);
-  const fb = feedbackFor(level, price, cost, unit);
+  const perWeek = !mariam && work === 'service' ? PER_WEEK_SERVICE : PER_WEEK;
+  const fb = feedbackFor(level, price, cost, unit, perWeek);
   const profit = profitPerItem(price, cost);
 
   return (
@@ -665,7 +697,7 @@ export function ProfitGameScreen({ id, beat, next, back }: LessonCtx) {
               }}
               style={[{ flex: 1, height: 44, borderRadius: 999, alignItems: 'center', justifyContent: 'center', backgroundColor: tab === t ? colors.plum : colors.white }, tab !== t && shadow.card]}>
               <Text numberOfLines={1} style={{ fontFamily: fonts[900], fontSize: 15, color: tab === t ? colors.white : colors.plum }}>
-                {t === 'mariam' ? GAME.mariam : GAME.mine}
+                {t === 'mariam' ? GAME.mariam : byWork(GAME.mine, work)}
               </Text>
             </Pressable>
           ))}
@@ -689,7 +721,7 @@ export function ProfitGameScreen({ id, beat, next, back }: LessonCtx) {
       </WhiteCard>
       <View style={{ flexDirection: 'row', gap: 10 }}>
         <StatBox label={GAME.profitOne(unit)} value={rm(profit)} bad={profit < 0} />
-        <StatBox label={GAME.perWeek(PER_WEEK, plural(unit))} value={rm(weekProfit(price, cost, PER_WEEK))} bad={profit < 0} />
+        <StatBox label={GAME.perWeek(perWeek, plural(unit))} value={rm(weekProfit(price, cost, perWeek))} bad={profit < 0} />
       </View>
       <Feedback tone={fb.tone} head={fb.head} text={fb.text} />
     </Screen>
@@ -808,7 +840,7 @@ function quickPrices(cost?: number) {
 export function MyPriceScreen({ id, beat, next, back }: LessonCtx) {
   const [ps, set] = useSheet();
   const setAnswers = useStore((st) => st.setAnswers);
-  const v = sheetView(ps);
+  const { v } = useView(ps);
   const [open, setOpen] = useState<'price' | 'bundle' | null>(null);
   const below = v.profit1 !== undefined && v.profit1 < 0;
   const bundleLow = v.bundleProfit !== undefined && v.bundleProfit < 0;
@@ -932,13 +964,14 @@ export function HoldScreen({ id, beat, next, back }: LessonCtx) {
   const reply = pick === undefined ? undefined : HOLD.replies[pick];
   const good = HOLD.replies.length - 1;
   // The numbers follow her own price. Without one, the curriculum's example: a RM10 jar.
-  const v = sheetView(ps);
+  const { v, work } = useView(ps);
   const own = v.mine && v.price !== undefined;
   const price = own ? v.price! : HOLD_EXAMPLE.price;
   const unit = own ? v.unit : CALC.mariamUnit;
   const offer = holdOffer(price, own && ps.bundleN && ps.bundlePrice !== undefined ? { n: ps.bundleN, price: ps.bundlePrice } : undefined);
-  const q = HOLD.q(unit, rm(price), rm(offer.ask));
-  const say = (r: (typeof HOLD.replies)[number]) => r.text(rm(offer.ask), HOLD.numberWords[offer.bundleN] ?? String(offer.bundleN), rm(offer.bundlePrice));
+  const q = byWork(HOLD.q, work)(unit, rm(price), rm(offer.ask));
+  const count = HOLD.numberWords[offer.bundleN] ?? String(offer.bundleN);
+  const say = (r: (typeof HOLD.replies)[number]) => (r === HOLD.replies[good] ? byWork(HOLD.good, work)(count, rm(offer.bundlePrice)) : r.text(rm(offer.ask), count, rm(offer.bundlePrice)));
 
   return (
     <Screen
@@ -989,6 +1022,7 @@ export function HoldScreen({ id, beat, next, back }: LessonCtx) {
 // Hold your price: the teaching points, and what to do when costs go up.
 export function HoldTipsScreen({ id, beat, next, back }: LessonCtx) {
   const t = s.m3.holdTips;
+  const work = useWork();
   return (
     <Screen
       bottom={
@@ -1011,9 +1045,9 @@ export function HoldTipsScreen({ id, beat, next, back }: LessonCtx) {
           <Text style={{ flex: 1, fontFamily: fonts[900], fontSize: 17, color: colors.plum }}>{t.upTitle}</Text>
           <ListenButton flat size={40} label={`${s.common.listen}: ${t.upTitle}`} />
         </View>
-        <Text style={{ fontFamily: fonts[700], fontSize: 15, lineHeight: 21, color: colors.ink }}>{t.up}</Text>
+        <Text style={{ fontFamily: fonts[700], fontSize: 15, lineHeight: 21, color: colors.ink }}>{byWork(t.up, work)}</Text>
         <View style={{ paddingVertical: 12, paddingHorizontal: 14, borderRadius: 18, backgroundColor: ROSE }}>
-          <Text style={{ fontFamily: fonts[800], fontSize: 16, lineHeight: 22, color: colors.ink }}>{t.upSay}</Text>
+          <Text style={{ fontFamily: fonts[800], fontSize: 16, lineHeight: 22, color: colors.ink }}>{byWork(t.upSay, work)}</Text>
         </View>
       </WhiteCard>
     </Screen>
@@ -1035,7 +1069,7 @@ export function priceChecks(ps: PriceSheet) {
 
 /** The price sheet card (3.2 Show, and My Kit). */
 export function PriceSheetCard({ ps, onOthers }: { ps: PriceSheet; onOthers?: () => void }) {
-  const v = sheetView(ps);
+  const { v } = useView(ps);
   const sh = s.m3.sheet;
   const ways = WAYS.items.filter((w) => ps.strategies.includes(w.id)).map((w) => w.short);
   const rows: [string, string, string?][] = [

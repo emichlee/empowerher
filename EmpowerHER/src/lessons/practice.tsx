@@ -17,10 +17,11 @@ import {
   useVoice,
 } from '@/components';
 import { s } from '@/strings';
-import { useStore } from '@/store';
+import { Answers, useStore, WorkKind } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
 import { label, LessonCtx } from './engine';
+import { workKind } from './work';
 
 const LEVEL_COLOURS = [
   [colors.successBg, colors.success],
@@ -65,6 +66,10 @@ function Me({ text }: { text: string }) {
   );
 }
 
+/** What the conversation is about: what she tapped, or what the app knows. Not known: things she makes (the words fit most work). */
+const talkAbout = (a: Answers): WorkKind => a.practiceSetup.kind ?? workKind(a) ?? 'things';
+const KINDS = Object.keys(s.practice.kinds) as WorkKind[];
+
 /** The chooser's step in lesson 1.4's Do beat (after Example, Body, Phrases, Say it out loud). */
 export const CHOOSE_STEP = 4;
 
@@ -73,6 +78,7 @@ export const CHOOSE_STEP = 4;
 export function ChooseScreen({ id, beat, next, back }: LessonCtx) {
   const setup = useStore((st) => st.answers.practiceSetup);
   const runs = useStore((st) => st.answers.practice);
+  const kind = useStore((st) => talkAbout(st.answers));
   const setAnswers = useStore((st) => st.setAnswers);
   const set = (p: Partial<typeof setup>) => setAnswers((a) => ({ practiceSetup: { ...a.practiceSetup, ...p } }));
   const modes: { id: 'pick' | 'say'; icon: IconName }[] = [
@@ -89,6 +95,34 @@ export function ChooseScreen({ id, beat, next, back }: LessonCtx) {
       }>
       <TopBar label={label(id)} beat={beat} onBack={back} />
       <Title size={24}>{s.practice.title}</Title>
+      <View style={{ gap: 6 }}>
+        <Text style={{ fontFamily: fonts[900], fontSize: 15, color: colors.plum }}>{s.practice.kindTitle}</Text>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {KINDS.map((k) => {
+            const on = kind === k;
+            const [icon, t] = s.practice.kinds[k];
+            return (
+              <Pressable
+                key={k}
+                accessibilityRole="radio"
+                aria-selected={on}
+                accessibilityLabel={t}
+                onPress={() => {
+                  tap();
+                  set({ kind: k });
+                }}
+                style={[
+                  { flex: 1, minHeight: 60, borderRadius: 18, backgroundColor: on ? colors.accentBg : colors.white, alignItems: 'center', justifyContent: 'center', gap: 2 },
+                  shadow.card,
+                  on && { outlineWidth: 3, outlineStyle: 'solid', outlineColor: colors.accent },
+                ]}>
+                <Icon name={icon as IconName} size={22} color={colors.plum} />
+                <Text style={{ fontFamily: fonts[800], fontSize: 13, color: colors.ink }}>{t}</Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
       <View style={{ gap: 8 }}>
         {s.practice.situations.map((t, i) => {
           const on = setup.situation === i;
@@ -188,8 +222,9 @@ const orderFor = (situation: number, turn: number) => ORDERS[(situation * 2 + tu
 
 function L18Chat({ id, beat, next, back }: LessonCtx) {
   const { situation, level } = useStore((st) => st.answers.practiceSetup);
+  const kind = useStore((st) => talkAbout(st.answers));
   const setAnswers = useStore((st) => st.setAnswers);
-  const script = s.practice.scripts[situation];
+  const script = s.practice.scripts[kind][situation];
   const [picks, setPicks] = useState<number[]>([]);
   const turn = picks.length;
 
@@ -197,7 +232,7 @@ function L18Chat({ id, beat, next, back }: LessonCtx) {
     const all = [...picks, i];
     setPicks(all);
     if (all.length >= script.turns.length) {
-      setAnswers((a) => ({ practice: [...a.practice, { situation, level, mode: 'pick', picks: all, at: Date.now() }] }));
+      setAnswers((a) => ({ practice: [...a.practice, { situation, level, kind, mode: 'pick', picks: all, at: Date.now() }] }));
       setTimeout(next, 600);
     }
   };
@@ -249,14 +284,15 @@ function L18Chat({ id, beat, next, back }: LessonCtx) {
 function L18Say({ id, beat, next, back }: LessonCtx) {
   const { situation, level } = useStore((st) => st.answers.practiceSetup);
   const setAnswers = useStore((st) => st.setAnswers);
+  const kind = useStore((st) => talkAbout(st.answers));
   const v = useVoice(30);
-  const first = s.practice.scripts[situation].turns[0];
+  const first = s.practice.scripts[kind][situation].turns[0];
   const best = first.replies.find((r) => r.q === 2) ?? first.replies[0];
 
   const keep = async () => {
     const kept = await v.keep();
     if (!kept) return;
-    setAnswers((a) => ({ practice: [...a.practice, { situation, level, mode: 'say', recording: kept, at: Date.now() }] }));
+    setAnswers((a) => ({ practice: [...a.practice, { situation, level, kind, mode: 'say', recording: kept, at: Date.now() }] }));
     next();
   };
 
@@ -292,7 +328,7 @@ export function FeedbackScreen({ id, beat, next, back, jump }: LessonCtx) {
     if (last) addBadge('practice');
   }, [last, addBadge]);
 
-  const script = s.practice.scripts[last?.situation ?? 0];
+  const script = s.practice.scripts[last?.kind ?? 'food'][last?.situation ?? 0];
   let well: string = s.practice.genericWell;
   let tryNext = script.extra;
   if (last?.mode === 'say') {

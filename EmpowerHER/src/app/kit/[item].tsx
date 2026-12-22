@@ -160,7 +160,7 @@ function Body({ id, a }: { id: string; a: Answers }) {
           {[...a.practice]
             .sort((x, y) => y.at - x.at)
             .map((run) => {
-              const script = s.practice.scripts[run.situation];
+              const script = s.practice.scripts[run.kind ?? 'food'][run.situation];
               return (
                 <Box key={run.at}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>

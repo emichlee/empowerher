@@ -54,7 +54,8 @@ This is an app version of the EmpowerHER Futures course by Cahaya Surya Bakti (C
   - Her own budget, costs and saving amounts are always optional and private, and stay on her phone. Every money task works first with pretend numbers.
 - **Scam safety (Modules 2 and 3):**
   - Teach her never to share a TAC, OTP or PIN.
-  - Teach her to check accounts on Semak Mule, and that the National Scam Response Centre is on 997.
+  - **No police websites or hotlines anywhere in the app** (user decision, 22 December 2026): not 999, not 997 (the police run it, and a call can count as a police report), not Semak Mule, and no government licence checks. Most learners are Rohingya, whom Malaysian law treats as undocumented, so contact with the police is a risk. Point her to CSB, someone she trusts, her own bank or e-wallet app, and UNHCR Malaysia's own pages.
+  - The app has no emergency number until CSB gives one (`TODO: check with CSB`).
   - Confirm phone numbers and opening hours against official sources before showing them.
 - **Customers (Module 4):** the order board and first-customers list use nicknames only. Never ask for or store a customer's phone number or address; chats stay in her own WhatsApp.
 - **Selling safety:** never show or suggest publishing a home address; suggest a pickup point instead. Meet buyers in public, in daytime, and bring someone.

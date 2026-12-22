@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
 
-import { BottomBar, Eyebrow, Icon, IconName, ListenButton, PrimaryButton, Screen, SecondaryButton, tap, TextButton, Title, TopBar, WatchedStrip, Words } from '@/components';
+import { BottomBar, Eyebrow, Icon, IconName, ListenButton, plain, PrimaryButton, Screen, SecondaryButton, tap, TextButton, Title, TopBar, WatchedStrip, Words } from '@/components';
 import { s } from '@/strings';
 import { useStore, WalletMove } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
@@ -66,7 +66,7 @@ export function EWalletScreen({ id, beat, next, back }: LessonCtx) {
       </Title>
       <View style={{ gap: 8 }}>
         {e.points.map(([icon, text]) => (
-          <TeachCard key={text} icon={icon as IconName} title={text} tint="lilac" right={<ListenButton flat size={40} label={`${s.common.listen}: ${text}`} />} />
+          <TeachCard key={text} icon={icon as IconName} title={text} tint="lilac" right={<ListenButton flat size={40} label={`${s.common.listen}: ${plain(text)}`} />} />
         ))}
       </View>
       <Note icon="wallet" tone="lilac" text={e.tng} />
@@ -587,7 +587,7 @@ export function AishaScreen({ id, beat, next, back }: LessonCtx) {
   );
 }
 
-// P20: loan shark warning signs, and what to do. 999 if in danger, 997 for scams.
+// P20: loan shark warning signs, and what to do: people she trusts, CSB and UNHCR. No police contacts (curriculum.md 3.4 step 6).
 export function LoanSignsScreen({ id, beat, next, back }: LessonCtx) {
   const g = s.m3.signs;
   return (
@@ -611,10 +611,9 @@ export function LoanSignsScreen({ id, beat, next, back }: LessonCtx) {
       </WhiteCard>
       <Text style={{ fontFamily: fonts[900], fontSize: 17, color: colors.plum }}>{g.whatToDo}</Text>
       <TeachCard icon="x" title={g.dont} tint="coral" />
-      {/* TODO: check with CSB what learners should do and who they can contact first. Add the official KPKT i-Kredit link after checking. */}
-      <TeachCard icon="shield" title={g.licensed} tint="lilac" />
-      <LinkRow icon="phone" title={g.call999} url={LINKS.call999} primary noIcon />
-      <LinkRow icon="shield" title={g.call997} url={LINKS.call997} noIcon />
+      <TeachCard icon="users" title={g.ask} tint="lilac" />
+      <TeachCard icon="heart" title={g.danger} text={g.dangerDo} />
+      <LinkRow icon="globe" title={g.unhcr} sub={g.unhcrSub} url={LINKS.unhcrContact} />
     </Screen>
   );
 }

@@ -26,6 +26,7 @@ import { FirstStepPlan, useStore } from '@/store';
 import { colors, fonts, shadow, Tint } from '@/theme';
 
 import { label, LessonCtx } from './engine';
+import { byWork, useWork } from './work';
 import { productFor } from './ideas';
 import { VisionPreview } from './vision';
 
@@ -66,6 +67,7 @@ export function GoalsScreen({ id, beat, next, back }: LessonCtx) {
   const ideas = useStore((st) => st.answers.ideas);
   const fav = useStore((st) => st.answers.favouriteIdea);
   const setAnswers = useStore((st) => st.setAnswers);
+  const work = useWork();
   const [blank, setBlank] = useState<string | null>(null);
   const [draft, setDraft] = useState('');
   const [saying, setSaying] = useState<CardId | null>(null);
@@ -76,7 +78,7 @@ export function GoalsScreen({ id, beat, next, back }: LessonCtx) {
   const favIdea = ideas.find((i) => i.id === fav);
   const favWhat = favIdea ? productFor(favIdea.mix) : undefined;
   const suggestions = (key: string) => {
-    const base = s.goals.suggestions[key] ?? [];
+    const base: readonly string[] = key === 'i2' ? byWork(s.goals.sellSuggestions, work) : (s.goals.suggestions[key] ?? []);
     return key === 'i2' && favWhat ? [favWhat, ...base.filter((b) => b !== favWhat)] : base;
   };
 

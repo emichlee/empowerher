@@ -8,6 +8,7 @@ import { Answers, MAX_NICKNAME, useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
 import { label, LessonCtx } from '../engine';
+import { byWork } from '../work';
 import { didText } from '../praise';
 import { KIT, kitModule } from '../kit';
 import { Pill } from '../m2/ui';
@@ -79,6 +80,7 @@ export function NextStepScreen({ id, beat, next, back }: LessonCtx) {
   const [plan, setPlan] = useState(false);
   const N = M.next;
   const tries = tryIdeas(a);
+  const { work } = salesInfo(a);
   return (
     <Screen bottom={<Next onPress={next} />}>
       <TopBar label={label(id)} beat={beat} onBack={back} />
@@ -102,7 +104,7 @@ export function NextStepScreen({ id, beat, next, back }: LessonCtx) {
         <View style={{ gap: 8 }}>
           <Text style={{ fontFamily: fonts[900], fontSize: 16, color: colors.plum }}>{N.growHead}</Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {N.growSteps.map((t, i) => (
+            {byWork(N.growSteps, work).map((t, i) => (
               <Pill key={t} label={t} grow={false} on={a.growStep === i} onPress={() => setAnswers({ growStep: i })} />
             ))}
           </View>

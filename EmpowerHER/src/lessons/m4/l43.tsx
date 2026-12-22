@@ -9,10 +9,11 @@ import { Answers, KstCol, KstNote, ProudPhoto, useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
 import { label, LessonCtx, lessonUrl } from '../engine';
+import { byWork } from '../work';
 import { plural, rm } from '../m3/money';
 import { GREEN_TXT, TeachCard } from '../m3/ui';
 import { launchTasks, soldLittle } from './sales';
-import { AddProudSheet, capture, DeleteSheet, longDate, M4Note, newId, ProudPhotoSheet, ProudWall, roundResults, salesInfo, SalesInfo, shareImage } from './ui';
+import { AddProudSheet, capture, DeleteSheet, longDate, M4Note, newId, ProudPhotoSheet, ProudWall, roundResults, salesInfo, SalesInfo, shareImage, useSales } from './ui';
 
 // Lesson 4.3 Look back and improve (curriculum.md section 6). Screens S15 to S17.
 // The results are added up from her order board with small pure functions (sales.ts).
@@ -52,7 +53,7 @@ function StatGrid({ a, info }: { a: Answers; info: SalesInfo }) {
   const r = roundResults(a);
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-      <Stat label={R.sold} value={R.soldOf(r.sold, r.goal)} />
+      <Stat label={byWork(R.sold, info.work)} value={R.soldOf(r.sold, r.goal)} />
       <Stat label={R.moneyIn} value={rm(r.moneyIn)} />
       <Stat label={R.cost} value={r.hasCost ? rm(r.cost) : '?'} />
       <Stat label={R.profit} value={r.hasCost ? rm(r.profit) : '?'} green={r.hasCost && r.profit >= 0} />
@@ -104,7 +105,7 @@ export function HeardScreen({ id, beat, next, back }: LessonCtx) {
   const notes = launchTasks(a.launch.days)
     .map((t) => a.launch.ticks[t.key]?.recording)
     .filter((u): u is string => !!u);
-  const tags = info.service ? H.tagsService : H.tags;
+  const tags = byWork(H.tags, info.work);
   const toggle = (t: string) => setAnswers((x) => ({ heard: x.heard.includes(t) ? x.heard.filter((y) => y !== t) : [...x.heard, t] }));
   return (
     <Screen
@@ -161,7 +162,7 @@ export const KST_COLS: { id: KstCol; icon: IconName; color: string; bg: string }
 export function kstFeedback(a: Answers) {
   const info = salesInfo(a);
   const r = roundResults(a);
-  const well = info.practice ? M.kst.wellPractice : M.kst.well(r.sold, plural(info.unit, r.sold), r.hasCost && r.profit > 0 ? rm(r.profit) : undefined);
+  const well = info.practice ? M.kst.wellPractice : byWork(M.kst.well, info.work)(r.sold, plural(info.unit, r.sold), r.hasCost && r.profit > 0 ? rm(r.profit) : undefined);
   const t = a.keepStopTry.try[0];
   const said = a.keepStopTry.notes.some((n) => n.col === 'try');
   return { well, toTry: t ? M.kst.tryPick(t) : said ? M.kst.tryOwn : M.kst.tryNone };
@@ -254,6 +255,7 @@ export function KstScreen({ id, beat, next, back }: LessonCtx) {
   const [rec, setRec] = useState(false);
   const [removing, setRemoving] = useState<KstNote | null>(null);
   const kst = a.keepStopTry;
+  const cards = byWork(M.kst.cards, salesInfo(a).work);
   const remove = (n: KstNote) => {
     removeMedia(n.uri);
     setAnswers((x) => ({ keepStopTry: { ...x.keepStopTry, notes: x.keepStopTry.notes.filter((y) => y.id !== n.id) } }));
@@ -280,7 +282,8 @@ export function KstScreen({ id, beat, next, back }: LessonCtx) {
                 {M.kst.cols[c.id]}
               </Text>
             </View>
-            {M.kst[c.id].map((t) => {
+            {/* Her old picks stay, even if her kind of work has changed since. */}
+            {[...new Set<string>([...cards[c.id], ...kst[c.id]])].map((t) => {
               const on = kst[c.id].includes(t);
               return (
                 <Pressable
@@ -347,6 +350,7 @@ export function KstScreen({ id, beat, next, back }: LessonCtx) {
 
 // Make it better: short teaching cards, from the manual's vocational sessions (curriculum.md 4.3 step 5).
 export function BetterScreen({ id, beat, next, back }: LessonCtx) {
+  const { work } = useSales();
   return (
     <Screen
       bottom={
@@ -360,7 +364,7 @@ export function BetterScreen({ id, beat, next, back }: LessonCtx) {
       </Title>
       <View style={{ gap: 10 }}>
         {/* TODO: check with CSB — food hygiene guidance for home sellers ("Clean and safe" card). */}
-        {M.better.cards.map(([icon, t, d]) => (
+        {byWork(M.better.cards, work).map(([icon, t, d]) => (
           <TeachCard key={t} icon={icon as IconName} title={t} text={d} right={<ListenButton flat size={40} label={`${s.common.listen}: ${plain(t)}`} />} />
         ))}
       </View>

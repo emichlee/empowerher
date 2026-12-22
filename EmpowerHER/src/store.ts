@@ -72,8 +72,13 @@ export type VisionItem = {
   rot: number;
 };
 
+/** What she sells: food, things she makes, or a service (see lessons/work.ts). */
+export type WorkKind = 'food' | 'things' | 'service';
+
 export type PracticeRun = {
   situation: number;
+  /** Which conversation it was. Missing on older runs: food. */
+  kind?: WorkKind;
   level: number;
   mode: 'pick' | 'say';
   /** "Pick a reply": the reply chosen at each turn. */
@@ -120,7 +125,7 @@ export type Answers = {
   /** Practice conversations (5 situations x 3 levels). */
   practice: PracticeRun[];
   /** Choices on the "Practice talking" screen. */
-  practiceSetup: { situation: number; level: number; mode: 'pick' | 'say' };
+  practiceSetup: { situation: number; level: number; mode: 'pick' | 'say'; kind?: WorkKind };
 
   /** This week challenges ticked off. */
   thisWeek: Partial<Record<ChallengeId, boolean>>;
@@ -167,6 +172,8 @@ export type Answers = {
   familyFix?: number;
   /** Her own plan (optional, private, rough numbers): amount by line id. */
   myPlan: Record<string, number>;
+  /** Lines she does not know, or that someone else looks after. They are left out of her plan. */
+  myPlanLeftOut?: Record<string, 'unknown' | 'other'>;
 
   // Lesson 3.2 Price my product
   priceSheet: PriceSheet;
@@ -348,7 +355,7 @@ export type PhotoSlot = 'whole' | 'close' | 'use';
 export type Shop = {
   name?: string;
   category?: string;
-  /** The blank in "Fresh ___ made at home. Order on WhatsApp." */
+  /** What she sells or offers: the blank in "About my shop". */
   product?: string;
   days?: string;
   hours?: string;

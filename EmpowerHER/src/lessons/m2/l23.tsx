@@ -13,6 +13,7 @@ import { Answers, PhotoSlot, Poster, useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
 import { label, LessonCtx } from '../engine';
+import { byWork, useWork, workKind } from '../work';
 import { categoryIcon, ShopPreview, useShopName } from './l22';
 import { LINKS } from './links';
 import { CopyButton, Dot, FieldButton, FillSheet, fillPlain, FillText, LabelRow, Note, openLink, pickPhoto, Pill, SoonButton, WhiteCard, YELLOW_BG, YELLOW_CARD, YELLOW_ICON } from './ui';
@@ -229,6 +230,7 @@ const CHECKS: CheckId[] = ['window', 'plain', 'noFlash', 'safe'];
 
 // M14: take 3 photos (whole, close-up, in use), with a check for each.
 export function Take3Screen({ id, beat, next, back }: LessonCtx) {
+  const work = useWork();
   const photos = useStore((st) => st.answers.photos);
   const checks = useStore((st) => st.answers.photoChecks);
   const setAnswers = useStore((st) => st.setAnswers);
@@ -324,7 +326,7 @@ export function Take3Screen({ id, beat, next, back }: LessonCtx) {
           </View>
         </WhiteCard>
       )}
-      <Note icon="help" tone="lilac" text={s.m2.take3.noProduct} />
+      <Note icon="help" tone="lilac" text={byWork(s.m2.take3.noProduct, work)} />
       <Sheet visible={!!slot} onClose={() => setSlot(null)} title={slot ? s.m2.take3.sheetTitle(s.m2.take3.slots[slot]) : ''}>
         <PrimaryButton label={s.m2.camera} icon="camera" grow={false} onPress={() => take('camera')} />
         <SecondaryButton label={s.m2.gallery} icon="image" grow onPress={() => take('library')} />
@@ -355,10 +357,11 @@ export const POSTER_BG = ['#FFE1D9', '#E7DDF4', '#DDF0E5', '#FFF1C2'];
 /** Her poster's words, with the defaults from her shop. */
 export function posterTexts(a: Answers) {
   const p = a.poster;
+  const work = workKind(a);
   return {
-    product: p.product ?? s.m2.poster.productDefault(a.shop.product),
+    product: p.product ?? byWork(s.m2.poster.productDefault, work)(a.shop.product),
     price: p.price ?? s.m2.poster.priceDefault(a.shop.price, a.shop.unit),
-    order: p.order ?? s.m2.poster.defaults.order,
+    order: p.order ?? byWork(s.m2.poster.defaults.order, work),
   };
 }
 
@@ -419,6 +422,7 @@ export function PosterScreen({ id, beat, next, back, jump }: LessonCtx) {
   const [field, setField] = useState<PosterField | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const texts = posterTexts(a);
+  const work = workKind(a);
   const setPoster = (patch: Partial<Poster>) => setAnswers((x) => ({ poster: { ...x.poster, ...patch } }));
   const photos = SLOTS.filter((k) => a.photos[k]);
 
@@ -456,9 +460,9 @@ export function PosterScreen({ id, beat, next, back, jump }: LessonCtx) {
   };
 
   const info: Record<PosterField, { title: string; suggestions: readonly string[] }> = {
-    product: { title: s.m2.poster.product, suggestions: a.shop.product ? [s.m2.poster.productDefault(a.shop.product)] : [] },
+    product: { title: s.m2.poster.product, suggestions: a.shop.product ? [byWork(s.m2.poster.productDefault, work)(a.shop.product)] : [] },
     price: { title: s.m2.poster.price, suggestions: [] },
-    order: { title: s.m2.poster.order, suggestions: s.m2.poster.orderSuggestions },
+    order: { title: s.m2.poster.order, suggestions: byWork(s.m2.poster.orderSuggestions, work) },
   };
 
   return (
@@ -598,7 +602,8 @@ export function AskAIScreen({ id, beat, next, back }: LessonCtx) {
   const [blank, setBlank] = useState<string | null>(null);
   const [going, setGoing] = useState<'chatgpt' | 'gemini' | null>(null);
   const [failed, setFailed] = useState(false);
-  const prompt = fillPlain(s.m2.ai.parts, values);
+  const parts = byWork(s.m2.ai.parts, workKind(a));
+  const prompt = fillPlain(parts, values);
   const blanks = s.m2.ai.blanks as Record<string, string>;
 
   return (
@@ -618,7 +623,7 @@ export function AskAIScreen({ id, beat, next, back }: LessonCtx) {
         {s.m2.ai.title}
       </Title>
       <WhiteCard style={{ gap: 8, padding: 14, borderRadius: 22 }}>
-        <FillText parts={s.m2.ai.parts} values={values} labels={blanks} onBlank={setBlank} size={15} />
+        <FillText parts={parts} values={values} labels={blanks} onBlank={setBlank} size={15} />
         <CopyButton text={prompt} />
       </WhiteCard>
       <AIRules />

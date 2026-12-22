@@ -181,7 +181,7 @@ export function WatchedStrip({ text = s.watched.first, watched = true, onPress }
   );
 }
 
-// Lock icon + "Private. Only you can see this."
+// Lock icon + the "stays on this phone" line
 export function PrivateNote({ text = s.common.private }: { text?: string }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>

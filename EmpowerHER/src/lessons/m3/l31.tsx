@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { Text, View } from 'react-native';
 
-import { BottomBar, Icon, IconName, ListenButton, PrimaryButton, PrivateNote, Screen, SecondaryButton, TextButton, Title, TopBar, VoiceSheet, WatchedStrip, Words, WordTip } from '@/components';
+import { BottomBar, Icon, IconName, ListenButton, plain, PrimaryButton, PrivateNote, Screen, SecondaryButton, TextButton, Title, TopBar, VoiceSheet, WatchedStrip, Words, WordTip } from '@/components';
 import { s } from '@/strings';
 import { Answers, SortPile, useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
 import { label, LessonCtx } from '../engine';
-import { Dot, LabelRow, Note, WhiteCard, YELLOW_BG } from '../m2/ui';
+import { Dot, LabelRow, Note, Pill, WhiteCard, YELLOW_BG } from '../m2/ui';
 import { DragCard, DropArea, DropZone } from './drag';
 import { budgetTotals, rm } from './money';
 import { Choice, Feedback, MoneyField, GREEN_BG, GREEN_TXT, MoneyRow, ROSE, TeachCard } from './ui';
@@ -217,7 +217,7 @@ export function PartsScreen({ id, beat, next, back }: LessonCtx) {
       <Title size={24}>{s.m3.parts.title}</Title>
       <View style={{ gap: 8 }}>
         {s.m3.parts.items.map((p, i) => (
-          <TeachCard key={p.name} icon={p.icon as IconName} title={p.name} text={p.text} tint={tints[i]} right={<ListenButton flat size={40} label={`${s.common.listen}: ${p.name}`} />} />
+          <TeachCard key={p.name} icon={p.icon as IconName} title={p.name} text={p.text} tint={tints[i]} right={<ListenButton flat size={40} label={`${s.common.listen}: ${plain(p.name)}`} />} />
         ))}
       </View>
       <WhiteCard>
@@ -354,11 +354,13 @@ export function FamilyScreen({ id, beat, next, back }: LessonCtx) {
 const LINES = s.m3.mine.lines;
 
 // P4: her own plan (optional, private, rough numbers). Skip goes straight to the Show.
+// Another person may look after the money at home, and she may not know the bills. Both are fine: that line is left out.
 export function MineScreen({ id, beat, next, back, jump }: LessonCtx) {
   const plan = useStore((st) => st.answers.myPlan);
+  const leftOut = useStore((st) => st.answers.myPlanLeftOut) ?? {};
   const setAnswers = useStore((st) => st.setAnswers);
   const [i, setI] = useState(() => {
-    const open = LINES.findIndex((l) => plan[l.id] === undefined);
+    const open = LINES.findIndex((l) => plan[l.id] === undefined && !leftOut[l.id]);
     return open < 0 ? LINES.length - 1 : open;
   });
   const line = LINES[i];
@@ -366,10 +368,31 @@ export function MineScreen({ id, beat, next, back, jump }: LessonCtx) {
   const set = (v: number | undefined) =>
     setAnswers((a) => {
       const myPlan = { ...a.myPlan };
+      const myPlanLeftOut = { ...a.myPlanLeftOut };
       if (v === undefined) delete myPlan[line.id];
-      else myPlan[line.id] = v;
-      return { myPlan };
+      else {
+        myPlan[line.id] = v;
+        delete myPlanLeftOut[line.id];
+      }
+      return { myPlan, myPlanLeftOut };
     });
+  const mark = leftOut[line.id];
+  // The amount box keeps its own text while she types, so start it again when a button changes the amount.
+  const [fresh, setFresh] = useState(0);
+  const leaveOut = (why: 'unknown' | 'other') => {
+    setAnswers((a) => {
+      const myPlan = { ...a.myPlan };
+      const myPlanLeftOut = { ...a.myPlanLeftOut };
+      if (mark === why) delete myPlanLeftOut[line.id];
+      else {
+        myPlanLeftOut[line.id] = why;
+        delete myPlan[line.id];
+      }
+      return { myPlan, myPlanLeftOut };
+    });
+    setFresh((n) => n + 1);
+  };
+  const guess = FAMILY.costs.find((c) => c.id === line.id)?.amount;
 
   return (
     <Screen
@@ -393,7 +416,22 @@ export function MineScreen({ id, beat, next, back, jump }: LessonCtx) {
           <Text style={{ flex: 1, fontFamily: fonts[900], fontSize: 17, lineHeight: 22, color: colors.ink }}>{line.q}</Text>
           <ListenButton flat size={40} label={`${s.common.listen}: ${line.q}`} />
         </View>
-        <MoneyField key={line.id} value={value} onChange={set} label={line.q} />
+        <MoneyField key={`${line.id}${fresh}`} value={value} onChange={set} label={line.q} />
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+          <Pill label={s.m3.mine.dontKnow} icon="help" grow={false} on={mark === 'unknown'} onPress={() => leaveOut('unknown')} />
+          <Pill label={s.m3.mine.other} icon="users" grow={false} on={mark === 'other'} onPress={() => leaveOut('other')} />
+        </View>
+        {mark && <Note icon="heart" tone="lilac" text={mark === 'other' ? s.m3.mine.otherSaid : guess !== undefined ? `${s.m3.mine.dontKnowSaid} ${s.m3.mine.guess(rm(guess))}` : s.m3.mine.dontKnowSaid} />}
+        {mark === 'unknown' && guess !== undefined && (
+          <SecondaryButton
+            label={s.m3.mine.useGuess(rm(guess))}
+            icon="check"
+            onPress={() => {
+              set(guess);
+              setFresh((n) => n + 1);
+            }}
+          />
+        )}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
           <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.muted }}>{s.m3.mine.of(i + 1, LINES.length)}</Text>
           <Text style={{ flex: 1, textAlign: 'right', fontFamily: fonts[800], fontSize: 14, lineHeight: 19, color: colors.muted }}>{s.m3.mine.lowMonth}</Text>
@@ -418,7 +456,7 @@ function PlanTotals({ plan }: { plan: Record<string, number> }) {
   const p = planParts({ myPlan: plan });
   return (
     <WhiteCard style={{ gap: 0 }}>
-      <MoneyRow left={s.m3.budgetCard.moneyIn} right={rm(p.moneyIn)} />
+      {plan.in !== undefined && <MoneyRow left={s.m3.budgetCard.moneyIn} right={rm(p.moneyIn)} />}
       <MoneyRow left={s.m3.budgetCard.fixed} right={rm(p.fixed)} />
       <MoneyRow left={s.m3.budgetCard.flex} right={rm(p.flex)} />
       <MoneyRow left={s.m3.budgetCard.saving} right={rm(p.saving)} line={false} />
@@ -439,18 +477,28 @@ const familyParts = () => {
 export function BudgetCard({ a }: { a: Answers }) {
   const mine = Object.keys(a.myPlan).length > 0;
   const p = mine ? planParts(a) : familyParts();
-  const over = p.left < 0;
+  // Without her money in, there is no "left", and nothing is "too much".
+  const hasIn = !mine || a.myPlan.in !== undefined;
+  const over = hasIn && p.left < 0;
+  const missing = mine ? LINES.filter((l) => l.id !== 'saving' && a.myPlan[l.id] === undefined).map((l) => s.m3.budgetCard.lineNames[l.id]) : [];
   return (
     <WhiteCard style={{ gap: 0, padding: 16 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 8 }}>
         <Dot icon="list" bg={GREEN_BG} color={GREEN_TXT} />
         <Words style={{ flex: 1, fontFamily: fonts[900], fontSize: 19, color: colors.plum }}>{mine ? s.m3.budgetCard.mine : s.m3.budgetCard.family}</Words>
       </View>
-      <MoneyRow left={s.m3.budgetCard.moneyIn} right={rm(p.moneyIn)} bold color={GREEN_TXT} />
+      {hasIn && <MoneyRow left={s.m3.budgetCard.moneyIn} right={rm(p.moneyIn)} bold color={GREEN_TXT} />}
       <MoneyRow left={s.m3.budgetCard.fixed} right={rm(p.fixed)} />
       <MoneyRow left={s.m3.budgetCard.flex} right={rm(p.flex)} />
-      <MoneyRow left={s.m3.budgetCard.saving} right={rm(p.saving)} />
-      <MoneyRow left={over ? s.m3.budgetCard.over : s.m3.budgetCard.left} right={rm(Math.abs(p.left))} bold color={over ? colors.coralText : colors.plum} line={false} />
+      <MoneyRow left={s.m3.budgetCard.saving} right={rm(p.saving)} line={hasIn} />
+      {hasIn && (
+        <MoneyRow left={over ? s.m3.budgetCard.over : missing.length ? s.m3.budgetCard.leftSoFar : s.m3.budgetCard.left} right={rm(Math.abs(p.left))} bold color={over ? colors.coralText : colors.plum} line={false} />
+      )}
+      {missing.length > 0 && (
+        <Text style={{ paddingTop: 6, fontFamily: fonts[700], fontSize: 14, lineHeight: 20, color: colors.muted }}>
+          {s.m3.budgetCard.notCounted(missing.join(', '))} {s.m3.budgetCard.notCountedOk}
+        </Text>
+      )}
       {over && <Text style={{ fontFamily: fonts[700], fontSize: 14, lineHeight: 20, color: colors.muted }}>{s.m3.budgetCard.overNote}</Text>}
     </WhiteCard>
   );
