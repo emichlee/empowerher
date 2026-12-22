@@ -4,6 +4,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import type { FaceLevel } from '@/components/Face';
 import { removeAllMedia } from '@/files';
+import { saveWorked } from '@/saving';
 
 // Everything she makes is saved on the phone (AsyncStorage) after every change.
 // Never store real names, ID numbers, addresses, phone numbers, bank details or her story.
@@ -186,6 +187,8 @@ export type Answers = {
   wallet: string[];
   /** The practice friend she sent pretend money to (a made-up name, never a real contact). */
   walletFriend?: string;
+  /** Pretend money in and out, oldest first, so the practice balance follows every payment. */
+  walletMoves?: WalletMove[];
   /** Money real or scam: her answer for each card. */
   moneyScam: (ScamAnswer | null)[];
   /** Aisha's hard week: the choices she has tried. */
@@ -219,6 +222,9 @@ export type Answers = {
   certMade?: string;
 };
 
+/** One pretend payment in the practice wallet. topUp: more practice money. */
+export type WalletMove = { task: 'pay' | 'send' | 'getPaid' | 'topUp'; who: string; amount: number };
+
 export type SalesPath = 'sell' | 'learn' | 'service';
 
 export type ProductCard = {
@@ -228,6 +234,8 @@ export type ProductCard = {
   /** What makes it special: her own words (selling or service), or her picks for Mariam's card (practice). */
   words: string[];
   mariamWords?: string[];
+  /** She said it instead of typing. Private: it is not on the shared picture. */
+  voice?: string;
   /** The card saved as a picture. */
   image?: string;
   saved?: boolean;
@@ -469,6 +477,20 @@ const initial = (): Saved => ({
   seen: {},
 });
 
+/** AsyncStorage, but a save that does not fit is noticed, so she can be told. */
+const phoneStorage = {
+  getItem: (key: string) => AsyncStorage.getItem(key),
+  removeItem: (key: string) => AsyncStorage.removeItem(key),
+  setItem: async (key: string, value: string) => {
+    try {
+      await AsyncStorage.setItem(key, value);
+      saveWorked(true);
+    } catch {
+      saveWorked(false);
+    }
+  },
+};
+
 export const useStore = create<State>()(
   persist(
     (set) => ({
@@ -501,7 +523,7 @@ export const useStore = create<State>()(
     {
       name: 'empowerher-v1',
       version: 1,
-      storage: createJSONStorage(() => AsyncStorage),
+      storage: createJSONStorage(() => phoneStorage),
       // Only save her data, not session flags.
       partialize: ({ hydrated, ...st }) =>
         Object.fromEntries(Object.entries(st).filter(([, v]) => typeof v !== 'function')) as Saved,

@@ -48,7 +48,8 @@ export async function pickPhoto(from: 'camera' | 'library', square = true): Prom
     const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.6, allowsEditing: square, ...(square && { aspect: [1, 1] as [number, number] }) };
     const res = from === 'camera' ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
     if (res.canceled || !res.assets[0]) return {};
-    return { uri: await keepMedia(res.assets[0].uri, 'photo') };
+    const kept = await keepMedia(res.assets[0].uri, 'photo');
+    return kept ? { uri: kept } : { error: s.saving.noRoomPhoto };
   } catch {
     return { error: from === 'camera' ? s.m2.needCamera : s.m2.needPhotos };
   }

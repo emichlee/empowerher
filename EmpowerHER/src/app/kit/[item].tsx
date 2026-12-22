@@ -222,9 +222,12 @@ function Body({ id, a }: { id: string; a: Answers }) {
     // Module 4
     case 'productCard':
       return (
-        <ShareCard label={s.m4.card.share} file="product-card.png">
-          <ProductCardView info={salesInfo(a)} />
-        </ShareCard>
+        <>
+          <ShareCard label={s.m4.card.share} file="product-card.png">
+            <ProductCardView info={salesInfo(a)} />
+          </ShareCard>
+          {a.path !== 'learn' && a.productCard.voice && <PlayBar uri={a.productCard.voice} label={s.m4.card.sayTitle} />}
+        </>
       );
     case 'planCard':
       return <PlanCard a={a} info={salesInfo(a)} />;

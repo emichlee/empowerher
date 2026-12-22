@@ -135,26 +135,53 @@ export const en = {
     feelTitle: 'How confident do you feel today?',
     feelSub: 'Tap one face. There is no wrong answer.',
     doneTitle: (id: string) => `Lesson ${id} done!`,
+    // Always true, also when she skipped the making. What she did make is added from lessons/praise.ts.
     doneText: {
-      '1.1': 'Your map and your voice note are saved. Only you can see them.',
-      '1.2': 'Your ideas are saved. Your favourite is ready.',
-      '1.3': 'Your goal card is in your Business Kit.',
+      '1.1': 'Well done for thinking about your strengths.',
+      '1.2': 'Well done for thinking about ideas.',
+      '1.3': 'Well done for thinking about your goals.',
       '1.4': 'Well done for speaking up.',
-      '2.1': 'Your skill check, checklist and score are saved.',
-      '2.2': 'Your practice shop is in your Business Kit.',
-      '2.3': 'Your photos and poster are in your Business Kit. Only you can see them.',
-      '2.4': 'Your caption card is saved.',
-      '3.1': 'Your money plan is saved. Only you can see it.',
-      '3.2': 'Your price sheet is in your Business Kit.',
-      '3.3': 'Your small jar is on Home. Tick it each day you save.',
-      '3.4': 'Well done. You can pay and get paid safely.',
-      '4.1': 'Your product card, plan card and advert are in your Business Kit.',
+      '2.1': 'Well done. You know more about staying safe.',
+      '2.2': 'Well done. You saw how a WhatsApp shop works.',
+      '2.3': 'Well done. You know what makes a good photo.',
+      '2.4': 'Well done. You know how to sell safely.',
+      '3.1': 'Well done. You practised making a money plan.',
+      '3.2': 'Well done. You know how to find a fair price.',
+      '3.3': 'Well done. You know how to save in a good week.',
+      '3.4': 'Well done. You practised paying and getting paid safely.',
+      '4.1': 'Well done. You planned a small start.',
       '4.2': 'Your launch is on Home. One small task a day.',
-      '4.3': 'Your results and your proud wall are in your Business Kit.',
+      '4.3': 'Well done for looking back.',
       '4.4': 'Well done. You finished the course.',
     },
+    /** "Your photos and poster are in your Business Kit." */
+    inKit: (things: string, many: boolean) => `Your ${things} ${many ? 'are' : 'is'} in your Business Kit.`,
+    jarOnHome: 'Your small jar is on Home. Tick it each day you save.',
+    addLater: 'You can add more any time.',
+    // The things she can make, for the line above. true: more than one ("photos are").
+    things: {
+      map: ['skills map', false],
+      voice: ['voice note', false],
+      ideas: ['ideas', true],
+      board: ['vision board', false],
+      goals: ['goal card', false],
+      safety: ['phone safety card', false],
+      shop: ['practice shop', false],
+      photos: ['photos', true],
+      poster: ['poster', false],
+      caption: ['caption', false],
+      budget: ['money plan', false],
+      priceSheet: ['price sheet', false],
+      productCard: ['product card', false],
+      planCard: ['plan card', false],
+      advert: ['advert', false],
+      results: ['results', true],
+      proudWall: ['proud wall', false],
+    } as Record<string, [string, boolean]>,
     lessonsDone: (n: number) => `${n} of 4 lessons`,
     nextLesson: 'Next lesson',
+    // After 4.2: lesson 4.3 opens when the launch is over.
+    toLaunch: 'Go to my launch',
     finishModule: (m: number) => `Finish Module ${m}`,
     backToLessons: 'Back to lessons',
   },
@@ -679,15 +706,30 @@ export const en = {
   badge: {
     label: (m: number) => `Module ${m} badge`,
     title: (m: number) => `Module ${m} done!`,
-    text: {
-      // Source: the approved prototype (screen 20).
-      1: 'You know your strengths. You have a business idea. You know your first step.',
-      // From the Module 2 goal in curriculum.md section 4.
-      2: 'You can use your phone safely. You can spot a scam. You have a shop, photos and a poster.',
-      // From the Module 3 goal in curriculum.md section 5.
-      3: 'You know where your money goes. You can set a fair price. You have a small jar. You can pay and get paid safely.',
-      // From the Module 4 goal in curriculum.md section 6.
-      4: 'You planned a small test. You sold to real customers. You know what worked, and your next step.',
+    // One sentence for each thing she really did (lessons/praise.ts), so the badge is never untrue.
+    // Source: the approved prototype (screen 20) and the module goals in curriculum.md sections 4 to 6.
+    says: {
+      strengths: 'You know your strengths.',
+      idea: 'You have a business idea.',
+      firstStep: 'You know your first step.',
+      talked: 'You practised talking to people.',
+      phone: 'You can use your phone safely.',
+      scam: 'You can spot a scam.',
+      have: (things: string) => `You have ${things}.`,
+      shop: 'a shop',
+      photos: 'photos',
+      poster: 'a poster',
+      moneyMine: 'You know where your money goes.',
+      money: 'You can make a money plan.',
+      price: 'You can set a fair price.',
+      jar: 'You have a small jar.',
+      pay: 'You can pay and get paid safely.',
+      planned: 'You planned a small test.',
+      sold: 'You sold to real customers.',
+      practised: 'You practised selling.',
+      tried: 'You were brave and tried.',
+      learned: 'You looked back and learned.',
+      nextStep: 'You know your next step.',
     },
     kit: 'Added to your Business Kit',
     chips: {
@@ -801,6 +843,14 @@ export const en = {
     confirmText: 'This deletes your nickname, your answers, your recordings and your photos from this phone. You cannot undo this.',
     confirmYes: 'Yes, delete everything',
     confirmNo: 'No, keep my data',
+  },
+  // Kind notes when something could not be saved. Never lose her work without telling her.
+  saving: {
+    title: 'Your last step was not saved',
+    text: 'There may be no more space on this phone. What you saved before is safe. Delete an old recording or photo, then go on.',
+    ok: 'OK',
+    noRoom: 'There is no more space, so this is not saved yet. Your other work is safe. Delete an old recording or photo, then tap “Keep it” again.',
+    noRoomPhoto: 'There is no more space, so this photo is not saved. Your other work is safe. Delete an old recording or photo, then try again.',
   },
   sheet: {
     close: 'Close',
@@ -1812,7 +1862,9 @@ export const en = {
       changeHint: 'Want to change it? Go back to “My price”.',
       filled: 'Your price is now on your poster and shop. You can change it there.',
       mariamNote: 'This is Mariam’s example. Make your own when you have a product.',
-      none: 'No price yet.',
+      // She skipped "My price".
+      notYet: 'No price yet. That is OK.',
+      notYetHow: 'You can come back to lesson 3.2 any time to add your price.',
     },
 
     // 3.3 Saving for good and bad weeks
@@ -2011,6 +2063,8 @@ export const en = {
       historyEmpty: 'Nothing yet.',
       historyTap: 'Tap one to see the receipt.',
       startLine: 'Practice money',
+      low: 'Your practice money is nearly finished.',
+      topUp: 'Get more practice money',
     },
     scam: {
       // Source: curriculum.md 3.4 step 5. "why" and "todo" follow the curriculum where it gives them.
@@ -2256,7 +2310,7 @@ export const en = {
     card: {
       title: 'My product card',
       subMariam: 'What makes it special? Pick up to 3.',
-      subOwn: 'What makes yours special? Add at least 2.',
+      subOwn: 'What makes yours special? Add 2 things, or say it.',
       // Mariam's example words (practice path only).
       mariamWords: ['Fresh', 'Homemade', 'Halal ingredients', 'Not too spicy', 'Made to order', 'Easy gift', 'Good price'],
       mariamDefault: ['Fresh', 'Homemade', 'Halal ingredients'],
@@ -2264,10 +2318,15 @@ export const en = {
       addLabel: 'What makes it special?',
       addHint: 'For example: strong stitching',
       mic: 'You can use the microphone on your phone’s keyboard to speak instead of typing.',
-      need: (n: number) => (n >= 2 ? '' : n === 1 ? '1 of 2 added. Add 1 more to go on.' : 'Add 2 things to go on.'),
+      need: (n: number) => (n >= 2 ? '' : n === 1 ? '1 of 2 added. Add 1 more, or say it.' : 'Add 2 things, or say it. You can also skip for now.'),
+      say: 'Say it',
+      sayAgain: 'Say it again',
+      sayTitle: 'What makes yours special?',
+      saySub: 'Say 1 or 2 things. It stays on your phone.',
+      said: 'You said it. Well done.',
       max: 'That’s 5. Remove one to add another.',
       onlyProduct: 'Only about your product. Your price comes from lesson 3.2.',
-      line: (product: string, a?: string, b?: string) => (a && b ? `${product}: ${a.toLowerCase()} and ${b.toLowerCase()}.` : a ? `${product}: ${a.toLowerCase()} and ...` : `${product}: ...`),
+      line: (product: string, a?: string, b?: string) => (a && b ? `${product}: ${a.toLowerCase()} and ${b.toLowerCase()}.` : a ? `${product}: ${a.toLowerCase()}.` : `${product}.`),
       // Source: approved screen S4. Other picks use the same template as her own card.
       mariamLine: (words: string[]) =>
         words.join('|') === 'Fresh|Homemade|Halal ingredients'
@@ -2609,6 +2668,8 @@ export const en = {
     results: {
       did: 'You did it!',
       started: 'You started selling.',
+      // Nothing sold yet: praise the trying, never say she sold.
+      tried: 'You tried. That takes courage.',
       practiced: 'You practised selling.',
       sold: 'Sold',
       soldOf: (n: number, of: number) => `${n} of ${of}`,
@@ -2739,8 +2800,14 @@ export const en = {
       then: 'Module 1',
       now: 'Today',
       noThen: 'You skipped this in Module 1. That is OK.',
-      up: ['Look how far you’ve come!', 'You planned, sold and learned. Be proud of yourself.'],
-      same: ['You kept going!', 'You planned, sold and learned. Be proud of yourself.'],
+      up: 'Look how far you’ve come!',
+      same: 'You kept going!',
+      // What she did: sold to real customers, practised, or tried.
+      did: {
+        sold: 'You planned, sold and learned. Be proud of yourself.',
+        practised: 'You planned, practised and learned. Be proud of yourself.',
+        tried: 'You planned, tried and learned. Be proud of yourself.',
+      },
       // Kind wording if her score is lower. Source: curriculum.md 4.4 step 3.
       down: ['Some weeks are hard.', 'You still finished the course.'],
       kit: 'See my Business Kit',
@@ -2771,7 +2838,7 @@ export const en = {
     },
     complete: {
       title: 'Course complete!',
-      text: 'You finished all 4 modules. You planned, sold and learned. Be proud of yourself.',
+      text: (did: string) => `You finished all 4 modules. ${did}`,
       cert: 'My certificate',
       home: 'Go to Home',
     },

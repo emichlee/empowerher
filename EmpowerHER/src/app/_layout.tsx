@@ -11,6 +11,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
+import { SaveNotice } from '@/components/SaveNotice';
 import { WordHelpHost } from '@/components/WordHelp';
 import { useStore } from '@/store';
 import { colors } from '@/theme';
@@ -33,6 +34,7 @@ export default function RootLayout() {
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.bg }, animation: 'slide_from_right' }} />
       <WordHelpHost />
+      <SaveNotice />
     </GestureHandlerRootView>
   );
 }

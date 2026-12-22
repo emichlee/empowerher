@@ -82,7 +82,7 @@ export function ResultsScreen({ id, beat, next, back }: LessonCtx) {
         <Text accessibilityRole="header" style={{ fontFamily: fonts[900], fontSize: 24, color: colors.white }}>
           {R.did}
         </Text>
-        <Text style={{ fontFamily: fonts[700], fontSize: 15, color: '#EBD9F0' }}>{info.practice ? R.practiced : R.started}</Text>
+        <Text style={{ fontFamily: fonts[700], fontSize: 15, color: '#EBD9F0' }}>{info.practice ? R.practiced : r.sold ? R.started : R.tried}</Text>
       </View>
       <StatGrid a={a} info={info} />
       {r.notPaid.length > 0 && <M4Note icon="clock" tone="rose" text={R.notPaid(r.notPaid.map((o) => o.nick).join(', '), rm(r.notPaidTotal))} />}

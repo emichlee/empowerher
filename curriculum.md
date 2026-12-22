@@ -555,7 +555,7 @@ She can change her choice any time from the Module 4 page. Her plan and kit are 
    - Her product photo (from 2.3) and name.
    - **What makes it special?** (user decision, 22 December 2026: not every product is food, so there are no ready-made words for her own product.)
      - **"Learning for now" (practice with Mariam's Sambal):** Mariam's card already has "fresh", "homemade" and "halal ingredients", as an example.
-     - **"Start selling" or "Offer a service":** the list starts **empty**. She taps **+ Add** and types each one herself (for example "strong stitching", "same-day repair", "soft and light"). She needs **at least 2** to continue, and can add up to 5. A tip says: "You can use the microphone on your phone's keyboard to speak instead of typing." She can remove one with a tap.
+     - **"Start selling" or "Offer a service":** the list starts **empty**. She taps **+ Add** and types each one herself (for example "strong stitching", "same-day repair", "soft and light"). She adds **at least 2** (up to 5), **or says it** in a short voice note that stays on her phone, or taps **Skip for now** (changed 22 December 2026, so typing is never the only way on). A tip says: "You can use the microphone on your phone's keyboard to speak instead of typing." She can remove one with a tap.
    - One line, from a template, using her first 2 words: "[Product]: [special 1] and [special 2]." (for example "Sewing repairs: strong stitching and same-day repair").
    - Price from 3.2.
    - It's about the product only. It never asks where she or the recipe comes from.

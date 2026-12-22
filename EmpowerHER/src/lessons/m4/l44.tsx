@@ -8,6 +8,7 @@ import { Answers, MAX_NICKNAME, useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
 import { label, LessonCtx } from '../engine';
+import { didText } from '../praise';
 import { KIT, kitModule } from '../kit';
 import { Pill } from '../m2/ui';
 import { Feedback, GREEN_TXT } from '../m3/ui';
@@ -193,7 +194,9 @@ export function ThenNowScreen({ id, beat, next, back }: LessonCtx) {
   const setAnswers = useStore((st) => st.setAnswers);
   const then = meterAverage(before);
   const T = M.thenNow;
-  const fb = now === undefined ? undefined : then === null ? T.same : now > then ? T.up : now < then ? T.down : T.same;
+  const did = useStore((st) => didText(st.answers));
+  // Kind wording if her score is lower (curriculum.md 4.4 step 3). It says only what she really did.
+  const fb = now === undefined ? undefined : then !== null && now < then ? T.down : [then !== null && now > then ? T.up : T.same, did];
   return (
     <Screen bottom={<Next onPress={next} text={T.kit} />}>
       <TopBar label={label(id)} beat={beat} onBack={back} />

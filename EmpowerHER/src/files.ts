@@ -17,12 +17,41 @@ function extOf(uri: string, fallback: string) {
   return m ? m[1].toLowerCase() : fallback;
 }
 
+// Browsers keep about 5 million letters for one app. Some is left free, so her steps and words always fit.
+const RESERVE = 'x'.repeat(100_000);
+
+/** Is there space to keep this? On web a recording or picture is kept as text in the browser's small storage. */
+export function hasRoom(data: string): boolean {
+  if (Platform.OS !== 'web') return true;
+  const key = 'empowerher-room';
+  try {
+    window.localStorage.setItem(key, data + RESERVE);
+    return true;
+  } catch {
+    return false;
+  } finally {
+    window.localStorage?.removeItem(key);
+  }
+}
+
 /**
- * Keep a recording or photo. Returns the saved URI to store.
+ * Keep a recording or photo. Returns the saved URI to store, or null if there is no space for it
+ * (the screen then tells her, and what she had before stays).
  * On web, files can't be kept on disk, so it is turned into a data URL instead (kept in storage).
  */
-export async function keepMedia(uri: string, kind: 'audio' | 'photo' | 'video'): Promise<string> {
-  if (Platform.OS === 'web') return toDataUrl(uri);
+export async function keepMedia(uri: string, kind: 'audio' | 'photo' | 'video'): Promise<string | null> {
+  try {
+    if (Platform.OS === 'web') {
+      const data = await toDataUrl(uri);
+      return hasRoom(data) ? data : null;
+    }
+    return await copyToMedia(uri, kind);
+  } catch {
+    return null;
+  }
+}
+
+async function copyToMedia(uri: string, kind: 'audio' | 'photo' | 'video'): Promise<string> {
   const name = `${kind}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${extOf(uri, kind === 'audio' ? 'm4a' : kind === 'video' ? 'mp4' : 'jpg')}`;
   const dest = new File(mediaDir(), name);
   await new File(uri).copy(dest);

@@ -45,7 +45,7 @@ export function Sheet({
               <Text accessibilityRole="header" style={{ fontFamily: fonts[900], fontSize: 22, lineHeight: 28, color: colors.plum }}>
                 {title}
               </Text>
-              {sub && <Text style={{ fontFamily: fonts[700], fontSize: 15, lineHeight: 21, color: colors.muted }}>{sub}</Text>}
+              {!!sub && <Text style={{ fontFamily: fonts[700], fontSize: 15, lineHeight: 21, color: colors.muted }}>{sub}</Text>}
             </View>
             <RoundButton icon="x" label={s.sheet.close} onPress={onClose} />
           </View>

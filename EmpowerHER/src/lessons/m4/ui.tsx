@@ -301,7 +301,7 @@ type ViewRef = RefObject<ComponentRef<typeof View> | null>;
 export async function capture(ref: ViewRef): Promise<string | undefined> {
   try {
     const tmp = await captureRef(ref as Parameters<typeof captureRef>[0], { format: 'png', quality: 1, result: Platform.OS === 'web' ? 'data-uri' : 'tmpfile' });
-    return Platform.OS === 'web' ? tmp : await keepMedia(tmp, 'photo');
+    return Platform.OS === 'web' ? tmp : ((await keepMedia(tmp, 'photo')) ?? undefined);
   } catch {
     return undefined;
   }

@@ -5,11 +5,13 @@ import { Platform, Pressable, Text, TextInput, View } from 'react-native';
 
 import {
   BottomBar,
+  DashedButton,
   Eyebrow,
   Field,
   Icon,
   IconName,
   ListenButton,
+  PlayBar,
   PrimaryButton,
   RecordPanel,
   Screen,
@@ -22,13 +24,14 @@ import {
   TopBar,
   useSoon,
   useVoice,
+  VoiceSheet,
   plain,
   wordJustTapped,
   WatchedStrip,
   Words,
   WordTip,
 } from '@/components';
-import { keepMedia, removeMedia } from '@/files';
+import { hasRoom, keepMedia, removeMedia } from '@/files';
 import { s } from '@/strings';
 import { Answers, Customer, CustomerTag, SalesPath, useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
@@ -200,7 +203,9 @@ export function ProductScreen({ id, beat, next, back }: LessonCtx) {
   const card = a.productCard;
   const words = card.words;
   const setCard = (patch: Partial<typeof card>) => set((x) => ({ productCard: { ...x.productCard, ...patch } }));
-  const ready = info.practice || words.length >= 2;
+  const [saying, setSaying] = useState(false);
+  // Typing is never the only way: 2 words, or her voice. Or skip for now.
+  const ready = info.practice || words.length >= 2 || !!card.voice;
 
   const addWord = () => {
     const w = draft.trim();
@@ -215,13 +220,13 @@ export function ProductScreen({ id, beat, next, back }: LessonCtx) {
   };
   const save = async () => {
     const image = await capture(ref);
-    setCard({ image: image ?? card.image, saved: true });
+    setCard({ image: image && hasRoom(image) ? image : card.image, saved: true });
     next();
   };
   const share = async () => {
     setMsg(null);
     const image = await capture(ref);
-    if (image) setCard({ image, saved: true });
+    if (image) setCard({ image: hasRoom(image) ? image : card.image, saved: true });
     if (!image || !(await shareImage(image, 'product-card.png'))) setMsg(M.card.cantShare);
   };
 
@@ -233,6 +238,7 @@ export function ProductScreen({ id, beat, next, back }: LessonCtx) {
             <SecondaryButton label={M.card.share} icon="share" onPress={share} disabled={!ready} />
             <PrimaryButton label={M.card.save} icon="check" onPress={save} disabled={!ready} />
           </View>
+          {!ready && <TextButton label={s.common.skip} onPress={next} />}
         </BottomBar>
       }>
       <TopBar label={label(id)} beat={beat} onBack={back} />
@@ -288,10 +294,19 @@ export function ProductScreen({ id, beat, next, back }: LessonCtx) {
               </Pressable>
             </View>
           )}
+          {card.voice ? (
+            <View style={{ gap: 6 }}>
+              <PlayBar uri={card.voice} label={M.card.sayTitle} />
+              <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.success }}>{M.card.said}</Text>
+            </View>
+          ) : null}
+          <View style={{ flexDirection: 'row' }}>
+            <DashedButton label={card.voice ? M.card.sayAgain : M.card.say} icon="mic" onPress={() => setSaying(true)} />
+          </View>
           <Tip icon="mic" text={M.card.mic} />
           {words.length >= 5 ? (
             <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.muted }}>{M.card.max}</Text>
-          ) : M.card.need(words.length) ? (
+          ) : !card.voice && M.card.need(words.length) ? (
             <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts[800], fontSize: 14, color: colors.coralText }}>
               {M.card.need(words.length)}
             </Text>
@@ -300,6 +315,19 @@ export function ProductScreen({ id, beat, next, back }: LessonCtx) {
       )}
       <Text style={{ fontFamily: fonts[700], fontSize: 14, lineHeight: 19, color: colors.muted }}>{M.card.onlyProduct}</Text>
       {msg && <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.coralText }}>{msg}</Text>}
+      {saying && (
+        <VoiceSheet
+          title={M.card.sayTitle}
+          sub={M.card.saySub}
+          saved={card.voice}
+          onClose={() => setSaying(false)}
+          onKeep={(uri) => {
+            setCard({ voice: uri });
+            setSaying(false);
+          }}
+          onDelete={() => setCard({ voice: undefined })}
+        />
+      )}
       <NameSheet visible={editName} info={info} onClose={() => setEditName(false)} onSave={(name, product) => setCard({ name, product, saved: false })} />
     </Screen>
   );
@@ -619,7 +647,7 @@ async function keepVideo(uri: string) {
   // On the web a video is too big to keep in the browser's storage, so it is kept only until the page closes.
   if (Platform.OS === 'web') return uri;
   const kept = await keepMedia(uri, 'video');
-  removeMedia(uri);
+  if (kept) removeMedia(uri);
   return kept;
 }
 
@@ -648,7 +676,8 @@ export function RecordScreen({ id, beat, next, back }: LessonCtx) {
 
   const save = async () => {
     if (mode === 'voice' && v.uri && v.uri !== advert.recording) {
-      const kept = await keepMedia(v.uri, 'audio');
+      const kept = await v.keep();
+      if (!kept) return;
       removeMedia(advert.recording);
       set((x) => ({ advert: { ...x.advert, mode: 'voice', recording: kept } }));
     } else if (mode === 'voice' && v.uri) {

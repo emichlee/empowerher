@@ -16,7 +16,6 @@ import {
   TopBar,
   useVoice,
 } from '@/components';
-import { keepMedia } from '@/files';
 import { s } from '@/strings';
 import { useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
@@ -255,7 +254,8 @@ function L18Say({ id, beat, next, back }: LessonCtx) {
   const best = first.replies.find((r) => r.q === 2) ?? first.replies[0];
 
   const keep = async () => {
-    const kept = v.uri ? await keepMedia(v.uri, 'audio') : undefined;
+    const kept = await v.keep();
+    if (!kept) return;
     setAnswers((a) => ({ practice: [...a.practice, { situation, level, mode: 'say', recording: kept, at: Date.now() }] }));
     next();
   };

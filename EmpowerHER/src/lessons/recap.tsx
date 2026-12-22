@@ -12,7 +12,7 @@ import { skillInfo } from './skills';
 
 // Recap: the first step of Watch in lessons 1.2 to 1.4. One or two taps on what she made last time.
 
-function RecapScreen({ ctx, title, sub, children }: { ctx: LessonCtx; title: string; sub: string; children: React.ReactNode }) {
+function RecapScreen({ ctx, title, sub, children }: { ctx: LessonCtx; title: string; sub?: string; children: React.ReactNode }) {
   return (
     <Screen
       bottom={
@@ -45,7 +45,7 @@ export function MapRecap(ctx: LessonCtx) {
   const proud = useStore((st) => st.answers.proudSkill);
   const setAnswers = useStore((st) => st.setAnswers);
   return (
-    <RecapScreen ctx={ctx} title={s.recap.mapTitle} sub={picked.length ? s.recap.mapSub : ''}>
+    <RecapScreen ctx={ctx} title={s.recap.mapTitle} sub={picked.length ? s.recap.mapSub : undefined}>
       {picked.length ? (
         <Grid3 count={picked.length}>
           {picked.map((k) => {
@@ -70,7 +70,7 @@ export function IdeaRecap(ctx: LessonCtx) {
   const others = ideas.filter((i) => i.id !== fav);
 
   return (
-    <RecapScreen ctx={ctx} title={s.recap.ideaTitle} sub={ideas.length ? s.recap.ideaSub : ''}>
+    <RecapScreen ctx={ctx} title={s.recap.ideaTitle} sub={ideas.length ? s.recap.ideaSub : undefined}>
       {!favIdea ? (
         <Note text={s.recap.noIdea} />
       ) : (

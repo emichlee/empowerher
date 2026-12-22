@@ -3,8 +3,8 @@ import { useEffect } from 'react';
 
 import { lessonScreens } from '@/lessons';
 import { DoneScreen } from '@/lessons/common';
-import { lessonUrl, makeCtx } from '@/lessons/engine';
-import { LESSONS, LessonId, useStore } from '@/store';
+import { lessonUrl, makeCtx, moduleUrl } from '@/lessons/engine';
+import { isUnlocked, LESSONS, LessonId, moduleOf, useStore } from '@/store';
 
 // One route for every lesson screen: /lesson/<id>/<watch|do|show|feel|done>?step=<n>
 export default function LessonRoute() {
@@ -17,17 +17,20 @@ export default function LessonRoute() {
 
   const reach = useStore((st) => st.reach);
   const setLastScreen = useStore((st) => st.setLastScreen);
+  // The same rule as the padlocks on the module page: 4.3 also waits for the launch to end.
+  const open = useStore((st) => valid && isUnlocked(st.lessons, id, st.answers.launch));
 
   // Save where she is after every step, so a half-finished lesson resumes here.
   useEffect(() => {
-    if (index < 0) return;
+    if (index < 0 || !open) return;
     const cur = list[index];
     reach(id, ['watch', 'do', 'show', 'feel'].indexOf(cur.beat), cur.step);
     setLastScreen(lessonUrl(id, cur.beat, cur.step) as string);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, index]);
+  }, [id, index, open]);
 
   if (!valid) return <Redirect href="/home" />;
+  if (!open) return <Redirect href={moduleUrl(moduleOf(id))} />;
   if (params.beat === 'done') return <DoneScreen id={id} />;
   // Unknown step, or a lesson with no Watch (4.3): start at its first screen.
   if (index < 0) return <Redirect href={lessonUrl(id, list[0].beat, list[0].step)} />;

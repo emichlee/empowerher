@@ -5,6 +5,7 @@ export * from './Icon';
 export * from './ListenButton';
 export * from './Logo';
 export * from './RecordButton';
+export * from './SaveNotice';
 export * from './Screen';
 export * from './TopBar';
 export * from './Soon';

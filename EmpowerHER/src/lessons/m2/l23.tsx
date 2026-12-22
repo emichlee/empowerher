@@ -7,7 +7,7 @@ import Svg, { Ellipse, Path, Rect } from 'react-native-svg';
 import { captureRef } from 'react-native-view-shot';
 
 import { BottomBar, Eyebrow, Icon, IconName, PrimaryButton, Screen, SecondaryButton, Sheet, tap, TextButton, Title, TopBar, WatchedStrip } from '@/components';
-import { keepMedia } from '@/files';
+import { hasRoom, keepMedia } from '@/files';
 import { s } from '@/strings';
 import { Answers, PhotoSlot, Poster, useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
@@ -426,7 +426,7 @@ export function PosterScreen({ id, beat, next, back, jump }: LessonCtx) {
   const capture = async (): Promise<string | undefined> => {
     try {
       const tmp = await captureRef(ref as Parameters<typeof captureRef>[0], { format: 'png', quality: 1, result: Platform.OS === 'web' ? 'data-uri' : 'tmpfile' });
-      return Platform.OS === 'web' ? tmp : await keepMedia(tmp, 'photo');
+      return Platform.OS === 'web' ? tmp : ((await keepMedia(tmp, 'photo')) ?? undefined);
     } catch {
       return undefined;
     }
@@ -435,7 +435,7 @@ export function PosterScreen({ id, beat, next, back, jump }: LessonCtx) {
   /** Keep the words too, so the poster can be shown again even if the picture could not be made. */
   const keep = async () => {
     const image = await capture();
-    setPoster({ ...texts, image: image ?? a.poster.image, saved: true });
+    setPoster({ ...texts, image: image && hasRoom(image) ? image : a.poster.image, saved: true });
   };
   const save = async () => {
     await keep();
@@ -450,7 +450,7 @@ export function PosterScreen({ id, beat, next, back, jump }: LessonCtx) {
   const toGallery = async () => {
     setMsg(null);
     const image = await capture();
-    if (image) setPoster({ image });
+    if (image && hasRoom(image)) setPoster({ image });
     const r = image ? await savePosterToGallery(image) : 'failed';
     setMsg(r === 'saved' ? s.m2.poster.savedGallery : r === 'web' ? s.m2.poster.cantSaveWeb : r === 'shared' ? null : s.m2.poster.shared);
   };

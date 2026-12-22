@@ -619,7 +619,7 @@ const LEVEL_COLOR: Record<PriceLevel, string> = { lose: colors.coralBg, zero: '#
 
 // P10: the profit game. A slider moves the price; the app shows profit on one, and in a week of 20.
 export function ProfitGameScreen({ id, beat, next, back }: LessonCtx) {
-  const [ps] = useSheet();
+  const [ps, set] = useSheet();
   const v = sheetView(ps);
   const canMine = v.mine && v.cost1 !== undefined;
   const [tab, setTab] = useState<'mariam' | 'mine'>('mariam');
@@ -639,7 +639,15 @@ export function ProfitGameScreen({ id, beat, next, back }: LessonCtx) {
     <Screen
       bottom={
         <BottomBar>
-          <PrimaryButton label={GAME.next} icon="arrow" onPress={next} />
+          <PrimaryButton
+            label={GAME.next}
+            icon="arrow"
+            onPress={() => {
+              // The price she chose on the slider is ready for her on "My price", so she need not type it.
+              if (canMine && prices.mine !== undefined && ps.price === undefined) set({ price: prices.mine });
+              next();
+            }}
+          />
         </BottomBar>
       }>
       <TopBar label={label(id)} beat={beat} onBack={back} />
@@ -789,6 +797,13 @@ function PriceSlider({ value, min, max, step, high, cost, onChange }: { value: n
 
 const MY = s.m3.myPrice;
 
+/** Prices to tap instead of typing: from her cost, in the "fair" part of the profit game. Without a cost, the usual examples. */
+function quickPrices(cost?: number) {
+  if (cost === undefined) return s.m2.messages.priceSuggestions.map(Number);
+  const step = cost < 4 ? 0.5 : 1;
+  return [...new Set([1.4, 1.7, 2].map((k) => sen(Math.ceil((cost * k) / step) * step)))];
+}
+
 // My price (curriculum.md 3.2 step 7). She sets her price and picks her way. Her price fills in her poster and shop.
 export function MyPriceScreen({ id, beat, next, back }: LessonCtx) {
   const [ps, set] = useSheet();
@@ -819,6 +834,7 @@ export function MyPriceScreen({ id, beat, next, back }: LessonCtx) {
       bottom={
         <BottomBar>
           <PrimaryButton label={MY.save} icon="check" disabled={v.price === undefined} onPress={save} />
+          {v.price === undefined && <TextButton label={s.common.skip} onPress={next} />}
         </BottomBar>
       }>
       <TopBar label={label(id)} beat={beat} onBack={back} />
@@ -888,6 +904,7 @@ export function MyPriceScreen({ id, beat, next, back }: LessonCtx) {
         title={MY.priceFor(v.unit)}
         sub={v.cost1 !== undefined ? MY.cost(rm(v.cost1)) : undefined}
         value={v.price}
+        quick={quickPrices(v.cost1)}
         onClose={() => setOpen(null)}
         onSave={(n) => set({ price: n })}
       />
@@ -1064,6 +1081,8 @@ export function PriceSheetCard({ ps, onOthers }: { ps: PriceSheet; onOthers?: ()
 export function PriceSheetScreen({ id, beat, next, back }: LessonCtx) {
   const [ps, set] = useSheet();
   const mine = !ps.mariam;
+  // She skipped "My price": say so kindly, and never that it is saved or on her poster.
+  const saved = !!ps.saved && sheetView(ps).price !== undefined;
   return (
     <Screen
       bottom={
@@ -1072,11 +1091,11 @@ export function PriceSheetScreen({ id, beat, next, back }: LessonCtx) {
         </BottomBar>
       }>
       <TopBar label={label(id)} beat={beat} onBack={back} />
-      <Title size={24} sub={s.m3.sheet.sub}>
+      <Title size={24} sub={saved ? s.m3.sheet.sub : s.m3.sheet.notYet}>
         {s.m3.sheet.title}
       </Title>
       <PriceSheetCard ps={ps} onOthers={() => set((p) => ({ checkedOthers: !p.checkedOthers }))} />
-      <Note icon="image" tone="lilac" text={mine ? s.m3.sheet.filled : s.m3.sheet.mariamNote} />
+      <Note icon="image" tone="lilac" text={!saved ? s.m3.sheet.notYetHow : mine ? s.m3.sheet.filled : s.m3.sheet.mariamNote} />
     </Screen>
   );
 }

@@ -63,7 +63,7 @@ export function useVoice(maxSec: number, saved?: string) {
   const play = useAudioPlayerStatus(player);
   const [uri, setUri] = useState<string | null>(saved ?? null);
   const [levels, setLevels] = useState<number[]>([]);
-  const [error, setError] = useState<'perm' | 'fail' | null>(null);
+  const [error, setError] = useState<'perm' | 'fail' | 'full' | null>(null);
   const [busy, setBusy] = useState(false);
   const stopping = useRef(false);
 
@@ -134,8 +134,18 @@ export function useVoice(maxSec: number, saved?: string) {
     }
   }, [uri, play.playing, play.currentTime, play.duration, player]);
 
+  /** Copy the take into the app's own folder. null: there is no space, and she is told on the screen. */
+  const keep = useCallback(async () => {
+    if (!uri) return null;
+    setError(null);
+    const kept = await keepMedia(uri, 'audio');
+    if (!kept) setError('full');
+    return kept;
+  }, [uri]);
+
   const clear = useCallback(() => {
     if (play.playing) player.pause();
+    setError(null);
     setUri(null);
     setLevels([]);
   }, [player, play.playing]);
@@ -154,6 +164,7 @@ export function useVoice(maxSec: number, saved?: string) {
     start,
     stop,
     togglePlay,
+    keep,
     clear,
   };
 }
@@ -165,6 +176,14 @@ function Wave({ heights, split, on, off, width, gap }: { heights: number[]; spli
         <View key={i} style={{ width, height: h, borderRadius: width / 2, backgroundColor: i < split ? on : off }} />
       ))}
     </View>
+  );
+}
+
+function VoiceError({ error }: { error: 'perm' | 'fail' | 'full' }) {
+  return (
+    <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts[800], fontSize: 14, lineHeight: 20, color: colors.coralText, textAlign: 'center' }}>
+      {error === 'full' ? s.saving.noRoom : error === 'perm' ? s.recorder.needMic : s.recorder.cantRecord}
+    </Text>
   );
 }
 
@@ -208,6 +227,7 @@ export function RecordPanel({ v, privateText = s.recorder.privateHear }: { v: Vo
             <Icon name="trash" size={20} color={colors.muted} />
           </Pressable>
         </View>
+        {v.error && <VoiceError error={v.error} />}
         <View style={{ alignItems: 'center', gap: 8 }}>
           <RecordButton recording={false} size={96} onPress={v.start} />
           <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.muted }}>{s.recorder.tapToRecordAgain}</Text>
@@ -226,11 +246,7 @@ export function RecordPanel({ v, privateText = s.recorder.privateHear }: { v: Vo
       </Text>
       <RecordButton recording={v.recording} onPress={v.recording ? v.stop : v.start} />
       <Text style={{ fontFamily: fonts[800], fontSize: 15, color: colors.muted }}>{v.recording ? s.recorder.tapToStop : s.recorder.tapToRecord}</Text>
-      {v.error && (
-        <Text style={{ fontFamily: fonts[800], fontSize: 14, lineHeight: 20, color: colors.coralText, textAlign: 'center' }}>
-          {v.error === 'perm' ? s.recorder.needMic : s.recorder.cantRecord}
-        </Text>
-      )}
+      {v.error && <VoiceError error={v.error} />}
       <PrivateNote text={privateText} />
     </View>
   );
@@ -266,7 +282,8 @@ export function VoiceSheet({
   const v = useVoice(maxSec, saved);
   const keep = async () => {
     if (!v.uri || v.uri === saved) return onClose();
-    const kept = await keepMedia(v.uri, 'audio');
+    const kept = await v.keep();
+    if (!kept) return;
     removeMedia(saved);
     onKeep(kept);
   };
