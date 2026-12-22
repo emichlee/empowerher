@@ -1,0 +1,367 @@
+import { router } from 'expo-router';
+import { ComponentRef, useRef, useState } from 'react';
+import { Pressable, Text, View } from 'react-native';
+
+import { BottomBar, DashedButton, Icon, IconName, ListenButton, plain, PlayBar, PrimaryButton, PrivateNote, Screen, SecondaryButton, tap, Title, TopBar, VoiceSheet, Words, WordTip } from '@/components';
+import { s } from '@/strings';
+import { Answers, ProudPhoto, useStore } from '@/store';
+import { colors, fonts, shadow } from '@/theme';
+
+import { label, LessonCtx, lessonUrl } from '../engine';
+import { plural, rm } from '../m3/money';
+import { GREEN_TXT, TeachCard } from '../m3/ui';
+import { launchTasks, soldLittle } from './sales';
+import { AddProudSheet, capture, longDate, M4Note, ProudPhotoSheet, ProudWall, roundResults, salesInfo, SalesInfo, shareImage } from './ui';
+
+// Lesson 4.3 Look back and improve (curriculum.md section 6). Screens S15 to S17.
+// The results are added up from her order board with small pure functions (sales.ts).
+
+const M = s.m4;
+const R = M.results;
+
+/** Confetti-style shapes (no emoji), for the celebrate card. */
+function Shapes() {
+  const bits: [number, number, string, number, boolean][] = [
+    [20, 14, colors.accent, 20, false],
+    [300, 24, '#E0B54A', 0, true],
+    [260, 110, '#9FD9B9', 0, false],
+    [60, 112, '#FFC9BC', 0, true],
+    [150, 10, '#9FD9B9', 30, false],
+  ];
+  return (
+    <>
+      {bits.map(([x, y, c, r, round], i) => (
+        <View key={i} pointerEvents="none" style={{ position: 'absolute', left: x, top: y, width: round ? 9 : 12, height: round ? 9 : 7, borderRadius: round ? 5 : 3, backgroundColor: c, transform: [{ rotate: `${r}deg` }] }} />
+      ))}
+    </>
+  );
+}
+
+function Stat({ label: l, value, green }: { label: string; value: string; green?: boolean }) {
+  return (
+    <View style={[{ width: '47%', flexGrow: 1, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 20, backgroundColor: green ? '#F2FAF5' : colors.white }, shadow.card]}>
+      <Words style={{ fontFamily: fonts[800], fontSize: 13, color: colors.muted }}>{l}</Words>
+      <Text style={{ fontFamily: fonts[900], fontSize: 24, color: green ? GREEN_TXT : colors.ink }}>{value}</Text>
+    </View>
+  );
+}
+
+/** The 4 numbers: sold (of her goal), money in (paid only), cost, profit. */
+function StatGrid({ a, info }: { a: Answers; info: SalesInfo }) {
+  const r = roundResults(a);
+  return (
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+      <Stat label={R.sold} value={R.soldOf(r.sold, r.goal)} />
+      <Stat label={R.moneyIn} value={rm(r.moneyIn)} />
+      <Stat label={R.cost} value={r.hasCost ? rm(r.cost) : '?'} />
+      <Stat label={R.profit} value={r.hasCost ? rm(r.profit) : '?'} green={r.hasCost && r.profit >= 0} />
+      {!info.practice && !r.hasCost && <View style={{ width: '100%' }}><M4Note icon="coins" tone="rose" text={R.noCost} /></View>}
+    </View>
+  );
+}
+
+// S15: celebrate first, then her results from the order board.
+export function ResultsScreen({ id, beat, next, back }: LessonCtx) {
+  const a = useStore((st) => st.answers);
+  const info = salesInfo(a);
+  const r = roundResults(a);
+  const little = soldLittle(r.sold, r.goal);
+  return (
+    <Screen
+      bottom={
+        <BottomBar>
+          {/* Sold little: straight to keep, stop, try (curriculum.md 4.3 step 2). */}
+          <PrimaryButton label={R.next} icon="arrow" onPress={() => (little ? router.push(lessonUrl(id, 'do', 2)) : next())} />
+        </BottomBar>
+      }>
+      <TopBar label={label(id)} beat={beat} onBack={back} />
+      <View style={{ alignItems: 'center', gap: 6, paddingVertical: 18, paddingHorizontal: 16, borderRadius: 28, backgroundColor: colors.plum, overflow: 'hidden' }}>
+        <Shapes />
+        <Icon name="award" size={36} color={colors.white} />
+        <Text accessibilityRole="header" style={{ fontFamily: fonts[900], fontSize: 24, color: colors.white }}>
+          {R.did}
+        </Text>
+        <Text style={{ fontFamily: fonts[700], fontSize: 15, color: '#EBD9F0' }}>{info.practice ? R.practiced : R.started}</Text>
+      </View>
+      <StatGrid a={a} info={info} />
+      {r.notPaid.length > 0 && <M4Note icon="clock" tone="rose" text={R.notPaid(r.notPaid.map((o) => o.nick).join(', '), rm(r.notPaidTotal))} />}
+      {little && <M4Note icon="heart" tone="green" text={R.little} />}
+      <Text style={{ fontFamily: fonts[700], fontSize: 13, color: colors.muted, textAlign: 'center' }}>
+        {R.fromBoard} {R.paidOnly}
+      </Text>
+      <WordTip />
+    </Screen>
+  );
+}
+
+// What customers said: her feedback voice notes play back; she taps what she heard most.
+export function HeardScreen({ id, beat, next, back }: LessonCtx) {
+  const a = useStore((st) => st.answers);
+  const setAnswers = useStore((st) => st.setAnswers);
+  const info = salesInfo(a);
+  const H = M.heard;
+  const notes = launchTasks(a.launch.days)
+    .map((t) => a.launch.ticks[t.key]?.recording)
+    .filter((u): u is string => !!u);
+  const tags = info.service ? H.tagsService : H.tags;
+  const toggle = (t: string) => setAnswers((x) => ({ heard: x.heard.includes(t) ? x.heard.filter((y) => y !== t) : [...x.heard, t] }));
+  return (
+    <Screen
+      bottom={
+        <BottomBar>
+          <PrimaryButton label={s.common.next} icon="arrow" onPress={next} />
+        </BottomBar>
+      }>
+      <TopBar label={label(id)} beat={beat} onBack={back} />
+      <Title size={24} sub={H.sub}>
+        {H.title}
+      </Title>
+      {notes.length ? (
+        <View style={{ gap: 8 }}>
+          {notes.map((u, i) => (
+            <PlayBar key={u} uri={u} label={H.noteN(i + 1)} />
+          ))}
+        </View>
+      ) : (
+        <M4Note icon="mic" tone="rose" text={H.none} />
+      )}
+      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+        {tags.map(([icon, t]) => {
+          const on = a.heard.includes(t);
+          return (
+            <Pressable
+              key={t}
+              accessibilityRole="checkbox"
+              aria-checked={on}
+              accessibilityLabel={t}
+              onPress={() => {
+                tap();
+                toggle(t);
+              }}
+              style={[{ height: 44, paddingHorizontal: 14, borderRadius: 999, backgroundColor: on ? colors.plum : colors.white, flexDirection: 'row', alignItems: 'center', gap: 6 }, shadow.card]}>
+              <Icon name={(on ? 'check' : icon) as IconName} size={16} strokeWidth={on ? 3 : 2.2} color={on ? colors.white : colors.plum} />
+              <Text style={{ fontFamily: fonts[800], fontSize: 15, color: on ? colors.white : colors.plum }}>{t}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+      <PrivateNote />
+    </Screen>
+  );
+}
+
+type Col = 'keep' | 'stop' | 'try';
+const COLS: { id: Col; icon: IconName; color: string; bg: string }[] = [
+  { id: 'keep', icon: 'check', color: GREEN_TXT, bg: '#F2FAF5' },
+  { id: 'stop', icon: 'x', color: colors.coralText, bg: '#FFF1EC' },
+  { id: 'try', icon: 'bulb', color: '#7A5600', bg: '#FFFBEB' },
+];
+
+/** "One thing you did well" and "One thing to try next" (4.3 step 4). */
+export function kstFeedback(a: Answers) {
+  const info = salesInfo(a);
+  const r = roundResults(a);
+  const well = info.practice ? M.kst.wellPractice : M.kst.well(r.sold, plural(info.unit, r.sold), r.hasCost && r.profit > 0 ? rm(r.profit) : undefined);
+  const t = a.keepStopTry.try[0];
+  return { well, toTry: t ? M.kst.tryPick(t) : M.kst.tryNone };
+}
+
+// S16: keep, stop, try. Three columns of cards; she picks one or more in each, or records her own.
+export function KstScreen({ id, beat, next, back }: LessonCtx) {
+  const a = useStore((st) => st.answers);
+  const setAnswers = useStore((st) => st.setAnswers);
+  const [rec, setRec] = useState(false);
+  const kst = a.keepStopTry;
+  const toggle = (c: Col, t: string) => setAnswers((x) => ({ keepStopTry: { ...x.keepStopTry, [c]: x.keepStopTry[c].includes(t) ? x.keepStopTry[c].filter((y) => y !== t) : [...x.keepStopTry[c], t] } }));
+  const fb = kstFeedback(a);
+  return (
+    <Screen
+      bottom={
+        <BottomBar>
+          <PrimaryButton label={s.common.next} icon="arrow" onPress={next} />
+        </BottomBar>
+      }>
+      <TopBar label={label(id)} beat={beat} onBack={back} />
+      <Title size={24} sub={M.kst.sub}>
+        {M.kst.title}
+      </Title>
+      <View style={{ flexDirection: 'row', gap: 6 }}>
+        {COLS.map((c) => (
+          <View key={c.id} style={{ flex: 1, minWidth: 0, gap: 6, paddingVertical: 10, paddingHorizontal: 5, borderRadius: 20, backgroundColor: c.bg }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
+              <Icon name={c.icon} size={16} strokeWidth={3} color={c.color} />
+              <Text accessibilityRole="header" style={{ fontFamily: fonts[900], fontSize: 15, color: c.color }}>
+                {M.kst.cols[c.id]}
+              </Text>
+            </View>
+            {M.kst[c.id].map((t) => {
+              const on = kst[c.id].includes(t);
+              return (
+                <Pressable
+                  key={t}
+                  accessibilityRole="checkbox"
+                  aria-checked={on}
+                  accessibilityLabel={`${M.kst.cols[c.id]}: ${t}`}
+                  onPress={() => {
+                    tap();
+                    toggle(c.id, t);
+                  }}
+                  style={[
+                    { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, padding: 7, borderRadius: 12, backgroundColor: colors.white },
+                    on && { outlineWidth: 2.5, outlineStyle: 'solid', outlineColor: colors.accent },
+                  ]}>
+                  <View
+                    style={{
+                      width: 20,
+                      height: 20,
+                      borderRadius: 6,
+                      borderWidth: 2,
+                      borderColor: on ? colors.successFill : colors.dashed,
+                      backgroundColor: on ? colors.successFill : colors.white,
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                    }}>
+                    {on && <Icon name="check" size={12} strokeWidth={3.4} color={colors.white} />}
+                  </View>
+                  <Text style={{ flex: 1, fontFamily: fonts[800], fontSize: 12, lineHeight: 16, color: colors.ink }}>{t}</Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        ))}
+      </View>
+      <View style={{ flexDirection: 'row' }}>
+        <DashedButton label={kst.recording ? `${M.kst.own} · ${M.launch.recorded}` : M.kst.own} icon="mic" onPress={() => setRec(true)} />
+      </View>
+      <View style={{ gap: 6, paddingVertical: 14, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.successBg }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Icon name="check" size={18} strokeWidth={3} color={colors.successText} />
+          <Text style={{ fontFamily: fonts[900], fontSize: 16, color: colors.successText }}>{M.kst.wellHead}</Text>
+        </View>
+        <Text style={{ fontFamily: fonts[700], fontSize: 15, lineHeight: 21, color: colors.ink }}>{fb.well}</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 }}>
+          <Icon name="bulb" size={18} color={colors.coralText} />
+          <Text style={{ fontFamily: fonts[900], fontSize: 16, color: colors.coralText }}>{M.kst.tryHead}</Text>
+        </View>
+        <Text style={{ fontFamily: fonts[700], fontSize: 15, lineHeight: 21, color: colors.ink }}>{fb.toTry}</Text>
+      </View>
+      {rec && (
+        <VoiceSheet
+          title={M.kst.own}
+          sub={M.kst.ownSub}
+          saved={kst.recording}
+          onClose={() => setRec(false)}
+          onKeep={(uri) => {
+            setAnswers((x) => ({ keepStopTry: { ...x.keepStopTry, recording: uri } }));
+            setRec(false);
+          }}
+          onDelete={() => setAnswers((x) => ({ keepStopTry: { ...x.keepStopTry, recording: undefined } }))}
+        />
+      )}
+    </Screen>
+  );
+}
+
+// Make it better: short teaching cards, from the manual's vocational sessions (curriculum.md 4.3 step 5).
+export function BetterScreen({ id, beat, next, back }: LessonCtx) {
+  return (
+    <Screen
+      bottom={
+        <BottomBar>
+          <PrimaryButton label={s.common.next} icon="arrow" onPress={next} />
+        </BottomBar>
+      }>
+      <TopBar label={label(id)} beat={beat} onBack={back} />
+      <Title size={24} sub={M.better.sub}>
+        {M.better.title}
+      </Title>
+      <View style={{ gap: 10 }}>
+        {/* TODO: check with CSB — food hygiene guidance for home sellers ("Clean and safe" card). */}
+        {M.better.cards.map(([icon, t, d]) => (
+          <TeachCard key={t} icon={icon as IconName} title={t} text={d} right={<ListenButton flat size={40} label={`${s.common.listen}: ${plain(t)}`} />} />
+        ))}
+      </View>
+      <SecondaryButton label={M.better.openSheet} icon="tag" onPress={() => router.push('/kit/priceSheet')} />
+    </Screen>
+  );
+}
+
+// S17: my proud wall. Private photos of things she made and sold; she can add more any time.
+export function ProudScreen({ id, beat, next, back }: LessonCtx) {
+  const photos = useStore((st) => st.answers.proud);
+  const [adding, setAdding] = useState(false);
+  const [open, setOpen] = useState<ProudPhoto | null>(null);
+  return (
+    <Screen
+      bottom={
+        <BottomBar>
+          <PrimaryButton label={s.common.next} icon="arrow" onPress={next} />
+        </BottomBar>
+      }>
+      <TopBar label={label(id)} beat={beat} onBack={back} />
+      <Title size={24} sub={M.proud.sub}>
+        {M.proud.title}
+      </Title>
+      <ProudWall photos={photos} onAdd={() => setAdding(true)} onOpen={setOpen} />
+      <PrivateNote text={M.proud.private} />
+      <AddProudSheet visible={adding} onClose={() => setAdding(false)} />
+      <ProudPhotoSheet photo={open} onClose={() => setOpen(null)} />
+    </Screen>
+  );
+}
+
+/** Her results card (4.3 Show, My Kit): what she sold and earned, for this round. */
+export function ResultsCardView({ a }: { a: Answers }) {
+  const info = salesInfo(a);
+  const l = a.launch;
+  return (
+    <View style={[{ gap: 12, padding: 16, borderRadius: 26, backgroundColor: colors.bg }]}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <View style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.plum, alignItems: 'center', justifyContent: 'center' }}>
+          <Icon name="trend" size={24} color={colors.white} />
+        </View>
+        <View style={{ flex: 1 }}>
+          <Text style={{ fontFamily: fonts[900], fontSize: 19, lineHeight: 24, color: colors.plum }}>{info.name}</Text>
+          <Text style={{ fontFamily: fonts[700], fontSize: 13, color: colors.muted }}>
+            {[M.resultsCard.round(Math.max(1, l.round)), l.start ? longDate(l.start) : '', info.practice ? M.practice : ''].filter(Boolean).join(' · ')}
+          </Text>
+        </View>
+      </View>
+      <StatGrid a={a} info={info} />
+    </View>
+  );
+}
+
+// Show: her results card. She can share it with her CSB group if she wants.
+export function ResultsCardScreen({ id, beat, next, back }: LessonCtx) {
+  const a = useStore((st) => st.answers);
+  const ref = useRef<ComponentRef<typeof View>>(null);
+  const [msg, setMsg] = useState<string | null>(null);
+  const share = async () => {
+    setMsg(null);
+    const image = await capture(ref);
+    if (!image || !(await shareImage(image, 'my-results.png'))) setMsg(M.card.cantShare);
+  };
+  return (
+    <Screen
+      bottom={
+        <BottomBar>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <SecondaryButton label={M.resultsCard.share} icon="share" onPress={share} />
+            <PrimaryButton label={s.common.next} icon="arrow" onPress={next} />
+          </View>
+        </BottomBar>
+      }>
+      <TopBar label={label(id)} beat={beat} onBack={back} />
+      <Title size={24} sub={M.resultsCard.sub}>
+        {M.resultsCard.title}
+      </Title>
+      <View ref={ref} collapsable={false}>
+        <ResultsCardView a={a} />
+      </View>
+      {msg && <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.coralText }}>{msg}</Text>}
+      <PrivateNote />
+    </Screen>
+  );
+}
+

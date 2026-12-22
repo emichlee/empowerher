@@ -71,6 +71,8 @@ Each learner builds a kit, piece by piece, that she can use even if she never jo
 
 ### A6. The four modules (32 lessons)
 
+> **Superseded on 21 December 2026.** `curriculum.md` now has 4 lessons per module (16 in all). This table records the earlier 8-lessons-per-module version. See A10 for what changed.
+
 **Module 1: Orientation and Confidence ("hope and opportunity")**
 Goal: "I know my own skills and interests, I can see how they combine into something I could sell, and I know my first step."
 
@@ -175,6 +177,77 @@ Canva Design School (phone and poster videos), WhatsApp Business official guides
 | 1.4 vision board | Paper or a Canva template | Paper or built in the app (text boxes, photos) |
 | 1.5 and 6.5 | Favourite idea "from 1.4" (a slip) | Correctly "from 1.3" |
 | Safety rule references | "section 2a", "section 2b" | "the safety rules in `CLAUDE.md`" |
+
+### A10. Restructure to 4 lessons per module (21 December 2026)
+
+The 8 lessons per module took about a minute each in the app. With the user, `curriculum.md` was restructured into 4 lessons of 10 to 15 minutes per module, one for each session of the trainer's manual. Each lesson now has a recap, a placeholder video, 2 or 3 short tasks, Show and Feel, and some have a "This week" challenge.
+
+Where the new Module 1 content comes from:
+
+| New content | Source |
+|---|---|
+| Confidence meter moved into lesson 1.1 | Manual S1 (Confidence Line comes in the first session); it also makes the "before" score a true baseline |
+| My safe space promises | Adapted from the manual's S1 group agreement ("What makes you feel safe?": respect, no judgment, confidentiality). The wording is new. |
+| "Strengths people see in me" cards | Manual S2 strength mapping (patience, courage, faith); kindness, hard work and staying calm are new. The manual's personal timeline is left out, because the app must not ask about her past. |
+| Idea check questions | Manual S3 "Identify your idea" steps and curriculum Example F; the 3 questions are new wording |
+| First-step plan (when, and "if something stops me") | New. Based on the personal initiative training trial in Togo, where action-focused training raised women's profits by about 40% against about 5% for standard business training (World Bank, 2018). The barrier cards echo the manual's "Challenges and Barriers" statements, kept practical. |
+| Example intro and sample lines in 1.4 | Curriculum Example A and the manual's role play 1 sample dialogue |
+| Body language step | Manual S4 ("standing tall, eye contact") |
+| Practice conversations all stay in 1.4 | User decision; the other modules do not repeat them |
+| Module 3 order (pricing before saving) | Manual S9 to S12 |
+
+Still to check with CSB: the safe-space and barrier wording, and what to say about which kinds of selling are safe and legal for refugees (a `TODO` in lesson 1.2).
+
+### A11. Module 2 detail (21 December 2026)
+
+Decisions with the user: "Practise here" in the app plus optional "Do it for real" with links to the real apps and official instructions; Facebook moved to lesson 2.4; an in-app poster maker, with an optional ChatGPT or Gemini prompt instead of Canva; WhatsApp Business taught with a warning about one number on one phone; screenshots added to 2.1; a short comments practice in 2.4.
+
+| New content | Source |
+|---|---|
+| Seller scams: fake payment screenshot, "I paid too much, send it back" | Malaysian news reports, e.g. [The Star, Dec 2025](https://www.thestar.com.my/news/nation/2025/12/23/personal-shopper-duped-by-fake-payment-screencaps), [The Vibes](https://www.thevibes.com/articles/news/112870/trader-loses-rm780-in-online-payment-receipt-scam-at-local-supermarket), [TheSmartLocal](https://thesmartlocal.com/malaysia/mudah-buyer-scammer/) |
+| Caller pretending to be police or bank | Police data: phone scams (including "Macau scams") were the largest category in 2025 ([Lowyat](https://www.lowyat.net/2025/375543/malaysians-lose-rm2-7-billion-from-online-scams-says-ccid/)) |
+| UNHCR money scam | [UNHCR Malaysia: all services are free](https://help.unhcr.org/malaysia/support/beware-of-scams/) |
+| 997 open 24 hours | [Government NSRC page](https://www.malaysia.gov.my/en/topics/nsrc-997-hotline); this settles the curriculum's earlier note on conflicting hours |
+| One number in one app | [WhatsApp help](https://faq.whatsapp.com/663543925287107/) |
+| Chat Lock | [WhatsApp help](https://whatsapp.com/faq/en/android/28000010), [WhatsApp blog](https://blog.whatsapp.com/introducing-secret-code-for-chat-lock?lang=en) |
+| Screenshots | [Android help](https://support.google.com/android/answer/9075928), [iPhone help](https://support.apple.com/102616) |
+| Safe photos (no children's faces, nothing that shows where you live, camera location off) | New, following the selling-safety rules in `CLAUDE.md` |
+
+Still to check with CSB: what learners should do about WhatsApp Business and their number; whether free AI images may be used for selling (a tech site says ChatGPT's free images are non-commercial only; not confirmed on OpenAI's site); the official Facebook Help link for making a page.
+
+### A12. Module 3 detail (21 December 2026)
+
+Decisions with the user: the practice family first, then an optional private "my own plan" (3.1); saving ticks, with optional amounts (3.3); her 3.2 price fills in the Module 2 poster and practice shop; 3.4 shows the Touch 'n Go download links in an optional "Do it for real"; our own loan shark game instead of Shady Sam; the "two purses" rule added to 3.3. The user asked for real teaching points in every lesson, especially on pricing (strategies, examples, costs).
+
+| New content | Source |
+|---|---|
+| Manual sessions 9 to 12 (sorting game, budget sheet, costing exercise, profit game, pricing role play RM10 vs RM7 with the "three for RM27" reply, why-save story, savings worksheet, Touch 'n Go demo and simulated sending) | Trainer's manual, Module 3 and the role plays in Module 1 |
+| Two purses and paying yourself a fixed wage: simple rules of thumb improved business practices and record accuracy; standard accounting training had no significant effect; the effect was largest for those with the weakest starting skills | Drexler, Fischer and Schoar, "Keeping It Simple", AEJ: Applied Economics 2014 ([AEA](https://www.aeaweb.org/articles?id=10.1257/app.6.2.1), [J-PAL summary](https://www.povertyactionlab.org/evaluation/small-and-medium-enterprise-financing-and-mentoring-services-emerging-markets-dominican?lang=en)) |
+| Naming the jar: a simple, unlockable box labelled for health raised health spending by 66%; labelling the money was enough | Dupas and Robinson, Kenya ([J-PAL](https://www.povertyactionlab.org/evaluation/constraints-saving-health-expenditures-kenya)) |
+| Touch 'n Go for refugees: UNHCR card or UC letter valid 6 months, aged 12 and over; free; use your own details | [UNHCR Malaysia](https://help.unhcr.org/malaysia/assistance-and-support/tng-ewallet/), [FMT, Feb 2025](https://www.freemalaysiatoday.com/category/nation/2025/02/12/refugees-can-now-use-touch-n-go-e-wallet) |
+| App IDs: Google Play `my.com.tngdigital.ewallet`, App Store id1344696702 | App Store listing; package name from APKMirror (the Play page itself was not checked) |
+| Loan sharks are a police matter; licensed lenders can be checked through KPKT's i-Kredit portal and i-KrediKom app | [Bernama](https://bernama.com/en/news.php?id=2439180) and Malaysian news reports |
+| Pricing strategies (cost plus, market, bundle, regular customer, premium, easy numbers) and the price checklist | Common small-business practice, written for this course with Mariam's numbers from Example B; not from an official source, so CSB should review |
+
+Still to check with CSB: local prices in the examples; the hourly value of her time (Example B uses RM5); what to say in "Ask CSB" in the borrowing game and who learners should contact first; the official KPKT licence-check link; whether the Touch 'n Go rules are still current after the 2026 registration changes ([HRW, May 2026](https://www.hrw.org/news/2026/05/04/malaysia-new-refugee-registration-system-raises-concerns)).
+
+Small change: Example C's "Husband's work" is now "Family member's work", because not every learner has a husband.
+
+### A13. Module 4 redesign: "My first sales" (22 December 2026)
+
+The user asked for a fresh idea, free from the manual and the draft. I offered 4 versions (A "My first sales", B "Grow together", C "Customers who come back", D "My path"). The user chose **Version A**, plus a **product card** and a **proud wall**; a **launch length slider** in weeks with a custom option (default 2 weeks); a pitch as **video if she is comfortable, voice note if not**; and "find work" moved to a later module.
+
+| Idea | Source |
+|---|---|
+| Act, try, fix, try again (a small test and a real launch, not a written plan) | Personal initiative training in Togo: women's profits rose about 40% vs about 5% for classic training (see A10) |
+| Learning with a friend raises business activity, most for women with restricted mobility (not chosen for v1, kept for later) | Field, Jayachandran, Pande and Rigol, "Friendship at Work", AEJ: Economic Policy 2016 ([NBER](https://www.nber.org/papers/w21093), [AEA summary](https://www.aeaweb.org/research/can-strong-peer-networks-gender-gap-entrepreneurship)) |
+| Ask customers about what they did, not what they would do | "The Mom Test" by Rob Fitzpatrick ([summary](https://www.indiehackers.com/post/how-to-nail-customer-conversations-and-validate-your-business-idea-5-simple-steps-from-the-mom-test-e8eb0cccfe)); used in the follow-up and feedback questions |
+| Refugees' right to work is limited to the informal sector; a conditional formal-work route came with the 2026 DPP registration; self-employment is unclear | [Bernama](https://bernama.com/en/bfokus/news.php?id=2601181), [SCMP](https://www.scmp.com/week-asia/economics/article/3374464/malaysian-plan-let-refugees-work-spurs-advocates-call-safeguards), [HRW, May 2026](https://www.hrw.org/news/2026/05/04/malaysia-new-refugee-registration-system-raises-concerns). So the manual's "register with SSM" step is left out, pending CSB advice. |
+| Deposits for big orders, order tracking, saying no, keep-stop-try, quality and labels | Common small-business practice, written for this course; the manual's vocational sessions (peer testing, label design, quality checklist, cost again) |
+
+Ideas kept for later: business buddy, selling calendar for Malaysia (Ramadan, Hari Raya, Deepavali, Chinese New Year, school start, weddings), selling through shops with a written agreement, group buying, teach-back and peer mentoring, the "find work" path.
+
+Still to check with CSB: food hygiene guidance for home sellers; using the CSB logo on the certificate; what learners may legally do (business registration, the DPP rules).
 
 ---
 
