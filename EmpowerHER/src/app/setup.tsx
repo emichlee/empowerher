@@ -16,10 +16,8 @@ import {
 } from '@/components';
 import { AVATARS } from '@/data/avatars';
 import { s } from '@/strings';
-import { useStore } from '@/store';
+import { MAX_NICKNAME, useStore } from '@/store';
 import { colors, fonts, shadow, tints } from '@/theme';
-
-const MAX_NICKNAME = 20;
 
 // Prototype screen 3: nickname and a shape picture. Both are optional.
 // There is no phone lock screen after this: the user chose to have no PIN at all.

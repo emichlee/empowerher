@@ -1,4 +1,5 @@
 import {
+  AudioPlayer,
   RecordingPresets,
   requestRecordingPermissionsAsync,
   setAudioModeAsync,
@@ -7,8 +8,8 @@ import {
   useAudioRecorder,
   useAudioRecorderState,
 } from 'expo-audio';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { Platform, Pressable, Text, View } from 'react-native';
 
 import { keepMedia, removeMedia } from '@/files';
 import { s } from '@/strings';
@@ -29,6 +30,27 @@ const PATTERN = [10, 18, 28, 16, 34, 22, 12, 26, 38, 20, 14, 30, 24, 12, 18, 30,
 export const fmt = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
 
 export type Voice = ReturnType<typeof useVoice>;
+
+// The recording playing now. Only one plays at a time, so her notes never talk over each other.
+let sounding: AudioPlayer | null = null;
+
+function hush() {
+  try {
+    sounding?.pause();
+  } catch {
+    // Its screen has closed and the player is gone: nothing to stop.
+  }
+  sounding = null;
+}
+
+/** Play out loud. An iPhone on silent mutes recordings unless the app asks for sound first. */
+async function playAloud(player: AudioPlayer) {
+  if (sounding !== player) hush();
+  sounding = player;
+  if (Platform.OS !== 'web') await setAudioModeAsync({ allowsRecording: false, playsInSilentMode: true }).catch(() => {});
+  // She may have started another recording (or left) while the phone was getting ready.
+  if (sounding === player) player.play();
+}
 
 /**
  * @param maxSec recording stops by itself after this many seconds
@@ -89,7 +111,7 @@ export function useVoice(maxSec: number, saved?: string) {
         setError('perm');
         return;
       }
-      if (play.playing) player.pause();
+      hush();
       await setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true });
       await recorder.prepareToRecordAsync();
       recorder.record();
@@ -100,7 +122,7 @@ export function useVoice(maxSec: number, saved?: string) {
     } finally {
       setBusy(false);
     }
-  }, [recorder, player, play.playing]);
+  }, [recorder]);
 
   const togglePlay = useCallback(() => {
     if (!uri) return;
@@ -108,7 +130,7 @@ export function useVoice(maxSec: number, saved?: string) {
       player.pause();
     } else {
       if (play.duration > 0 && play.currentTime >= play.duration - 0.1) player.seekTo(0);
-      player.play();
+      playAloud(player);
     }
   }, [uri, play.playing, play.currentTime, play.duration, player]);
 
@@ -226,6 +248,8 @@ export function VoiceSheet({
   onClose,
   onKeep,
   onDelete,
+  children,
+  ready = true,
 }: {
   title: string;
   sub?: string;
@@ -234,6 +258,10 @@ export function VoiceSheet({
   onClose: () => void;
   onKeep: (kept: string) => void;
   onDelete?: () => void;
+  /** Shown above the recorder, e.g. a choice she makes first. */
+  children?: ReactNode;
+  /** false: the recorder waits until she has made that choice. */
+  ready?: boolean;
 }) {
   const v = useVoice(maxSec, saved);
   const keep = async () => {
@@ -244,22 +272,27 @@ export function VoiceSheet({
   };
   return (
     <Sheet visible onClose={onClose} title={title} sub={sub}>
-      <RecordPanel v={v} />
-      <View style={{ flexDirection: 'row', gap: 10 }}>
-        <SecondaryButton
-          label={s.common.delete}
-          icon="trash"
-          disabled={!v.uri || v.recording}
-          onPress={() => {
-            v.clear();
-            if (saved) {
-              removeMedia(saved);
-              onDelete?.();
-            }
-          }}
-        />
-        <PrimaryButton label={s.common.keep} icon="check" disabled={!v.uri || v.recording} onPress={keep} />
-      </View>
+      {children}
+      {ready && (
+        <>
+          <RecordPanel v={v} />
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            <SecondaryButton
+              label={s.common.delete}
+              icon="trash"
+              disabled={!v.uri || v.recording}
+              onPress={() => {
+                v.clear();
+                if (saved) {
+                  removeMedia(saved);
+                  onDelete?.();
+                }
+              }}
+            />
+            <PrimaryButton label={s.common.keep} icon="check" disabled={!v.uri || v.recording} onPress={keep} />
+          </View>
+        </>
+      )}
       <TextButton label={s.common.skip} onPress={onClose} />
     </Sheet>
   );
@@ -276,7 +309,7 @@ export function PlayBar({ uri, label }: { uri: string; label?: string }) {
     tap();
     if (st.playing) return player.pause();
     if (dur > 0 && st.currentTime >= dur - 0.1) player.seekTo(0);
-    player.play();
+    playAloud(player);
   };
   return (
     <View

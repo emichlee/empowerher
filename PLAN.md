@@ -257,7 +257,10 @@ These are the building blocks every screen uses. They come from `design/style-a.
   - If she has no price yet, copyable messages show "RM ___" instead of a number.
   - Service path: the unit is "job", there is no batch, and "Make your first batch" becomes "Get your tools ready".
   - Video advert: filmed with expo-image-picker and played with expo-video. On the web the video is kept only until the page closes. Not yet tested in Expo Go on a phone.
+  - Video advert (4.1): once she has filmed, a Delete button sits next to "Film again". It asks first ("Delete your video?"), then removes the file. "Not now" and "Film again" also remove a video she did not save.
+  - Keep, stop, try (4.3): "Say my own" asks her to tap Keep, Stop or Try, then record. Each recording is its own voice note, listed under the columns with play and delete, and shown again in 4.4. A new recording never replaces an old one.
   - The certificate shows the EmpowerHER logo and CSB's name only (no CSB logo yet).
+  - Certificate (4.4): with no nickname (it is optional at set-up), turning on "Show my nickname" asks for one. A pencil changes it. The new nickname is used in the whole app.
   - Module page: a "My launch" row sits between 4.2 and 4.3, and a "Change my choice" link sits under the title. Every module page says "Tap a done lesson to do it again."
   - My Kit is grouped by module and has 6 new items: product card, plan card, advert, results, proud wall and certificate.
   - Still to check with CSB (TODOs in the code): food hygiene for home sellers ("Clean and safe" card), whether the CSB logo may go on the certificate, and what learners may legally do (selling, services, growing).

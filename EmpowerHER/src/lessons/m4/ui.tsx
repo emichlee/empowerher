@@ -747,6 +747,27 @@ export function ProudPhotoSheet({ photo, onClose }: { photo: ProudPhoto | null; 
 
 // ---- Small pieces ----
 
+/** Ask before deleting something she made. "Keep" comes first. */
+export function DeleteSheet({ visible, title, text, onClose, onDelete }: { visible: boolean; title: string; text: string; onClose: () => void; onDelete: () => void }) {
+  return (
+    <Sheet visible={visible} onClose={onClose} title={title} sub={text}>
+      <View style={{ gap: 10 }}>
+        <SecondaryButton label={s.common.deleteNo} icon="check" onPress={onClose} />
+        <PrimaryButton
+          label={s.common.deleteYes}
+          icon="trash"
+          grow={false}
+          style={{ backgroundColor: colors.coral }}
+          onPress={() => {
+            onDelete();
+            onClose();
+          }}
+        />
+      </View>
+    </Sheet>
+  );
+}
+
 /** Coloured note with an icon. */
 export function M4Note({ icon, text, tone = 'yellow' }: { icon: IconName; text: string; tone?: 'yellow' | 'rose' | 'green' }) {
   const [bg, fg] = tone === 'yellow' ? [YELLOW_BG, YELLOW_TEXT] : tone === 'green' ? [GREEN_BG, GREEN_TXT] : [ROSE, colors.plum];

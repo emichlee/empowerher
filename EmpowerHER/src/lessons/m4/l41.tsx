@@ -42,6 +42,7 @@ import {
   Box,
   capture,
   CustomerRow,
+  DeleteSheet,
   endText,
   Label,
   LengthSlider,
@@ -607,12 +608,19 @@ async function filmVideo(): Promise<{ uri?: string; error?: string }> {
     if (!perm.granted) return { error: M.record.needCamera };
     const res = await ImagePicker.launchCameraAsync({ mediaTypes: ['videos'], videoMaxDuration: 60, quality: 0.5 as unknown as ImagePicker.UIImagePickerControllerQualityType });
     if (res.canceled || !res.assets[0]) return {};
-    // On the web a video is too big to keep in the browser's storage, so it is kept only until the page closes.
-    if (Platform.OS === 'web') return { uri: res.assets[0].uri };
-    return { uri: await keepMedia(res.assets[0].uri, 'video') };
+    return { uri: res.assets[0].uri };
   } catch {
     return { error: M.record.cantFilm };
   }
+}
+
+/** Move a new video into the app's own folder. */
+async function keepVideo(uri: string) {
+  // On the web a video is too big to keep in the browser's storage, so it is kept only until the page closes.
+  if (Platform.OS === 'web') return uri;
+  const kept = await keepMedia(uri, 'video');
+  removeMedia(uri);
+  return kept;
 }
 
 export function VideoPlayer({ uri }: { uri: string }) {
@@ -633,6 +641,9 @@ export function RecordScreen({ id, beat, next, back }: LessonCtx) {
   const v = useVoice(60, advert.recording);
   const [video, setVideo] = useState<string | undefined>(advert.video);
   const [error, setError] = useState<string | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [asking, setAsking] = useState(false);
+  const [deleted, setDeleted] = useState(false);
   const text = advertText(a);
 
   const save = async () => {
@@ -646,14 +657,29 @@ export function RecordScreen({ id, beat, next, back }: LessonCtx) {
       removeMedia(advert.recording);
       set((x) => ({ advert: { ...x.advert, mode: 'text', recording: undefined } }));
     } else if (mode === 'video' && video) {
-      if (advert.video && advert.video !== video) removeMedia(advert.video);
-      set((x) => ({ advert: { ...x.advert, mode: 'video', video } }));
+      if (video !== advert.video) {
+        setSaving(true);
+        const kept = await keepVideo(video).catch(() => null);
+        setSaving(false);
+        if (!kept) return setError(M.record.cantSave);
+        removeMedia(advert.video);
+        setVideo(kept);
+        set((x) => ({ advert: { ...x.advert, mode: 'video', video: kept } }));
+      } else {
+        set((x) => ({ advert: { ...x.advert, mode: 'video' } }));
+      }
     } else {
       set((x) => ({ advert: { ...x.advert, mode: x.advert.mode ?? 'text' } }));
     }
     next();
   };
+  /** A video she filmed but did not save. It should not stay on a shared phone. */
+  const dropUnsaved = () => {
+    if (video && video !== advert.video) removeMedia(video);
+  };
   const notNow = () => {
+    dropUnsaved();
+    setVideo(advert.video);
     set((x) => ({ advert: { ...x.advert, mode: x.advert.recording || x.advert.video ? x.advert.mode : 'text' } }));
     next();
   };
@@ -661,9 +687,21 @@ export function RecordScreen({ id, beat, next, back }: LessonCtx) {
     setError(null);
     const r = await filmVideo();
     if (r.error) setError(r.error);
-    if (r.uri) setVideo(r.uri);
+    if (!r.uri) return;
+    dropUnsaved();
+    setDeleted(false);
+    setVideo(r.uri);
   };
-  const canSave = mode === 'voice' ? !v.recording : !!video;
+  // Delete means no video is left: the one on screen, and an older saved one she filmed over.
+  const deleteVideo = () => {
+    dropUnsaved();
+    removeMedia(advert.video);
+    setVideo(undefined);
+    setError(null);
+    setDeleted(true);
+    set(({ advert: x }) => ({ advert: { ...x, video: undefined, mode: x.mode === 'video' ? (x.recording ? 'voice' : 'text') : x.mode } }));
+  };
+  const canSave = mode === 'voice' ? !v.recording : !!video && !saving;
 
   return (
     <Screen
@@ -687,7 +725,15 @@ export function RecordScreen({ id, beat, next, back }: LessonCtx) {
         <>
           <M4Note icon="hand" tone="rose" text={M.record.videoTip} />
           {video && <VideoPlayer uri={video} />}
-          <SecondaryButton label={video ? M.record.filmAgain : M.record.film} icon="video" grow onPress={film} />
+          {deleted && (
+            <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts[800], fontSize: 15, color: colors.muted, textAlign: 'center' }}>
+              {M.record.deleted}
+            </Text>
+          )}
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            {video && <SecondaryButton label={s.common.delete} icon="trash" onPress={() => setAsking(true)} disabled={saving} />}
+            <SecondaryButton label={video ? M.record.filmAgain : M.record.film} icon="video" grow onPress={film} disabled={saving} />
+          </View>
           {Platform.OS === 'web' && video ? <Text style={{ fontFamily: fonts[700], fontSize: 13, color: colors.muted }}>{M.record.webVideo}</Text> : null}
           {error && <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.coralText }}>{error}</Text>}
         </>
@@ -707,6 +753,7 @@ export function RecordScreen({ id, beat, next, back }: LessonCtx) {
         <Text style={{ fontFamily: fonts[700], fontSize: 15, lineHeight: 21, color: colors.ink }}>{text}</Text>
         <CopyButton text={text} />
       </Box>
+      <DeleteSheet visible={asking} title={M.record.deleteTitle} text={M.record.deleteText} onClose={() => setAsking(false)} onDelete={deleteVideo} />
     </Screen>
   );
 }

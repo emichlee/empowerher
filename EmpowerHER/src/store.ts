@@ -28,6 +28,8 @@ export const isModuleN = (n: number): n is ModuleN => (MODULE_NS as readonly num
 export const CHALLENGES = { askSomeone: '1.1', firstStep: '1.3', labelsCatalog: '2.2', post3: '2.4', smallJar: '3.3' } as const satisfies Record<string, LessonId>;
 export type ChallengeId = keyof typeof CHALLENGES;
 
+export const MAX_NICKNAME = 20;
+
 export type AvatarId = 'flower' | 'star' | 'moon' | 'leaf' | 'sun' | 'heart';
 
 export type LessonProgress = {
@@ -205,7 +207,7 @@ export type Answers = {
   launch: Launch;
   /** 4.3 What customers said: the words she tapped. */
   heard: string[];
-  keepStopTry: { keep: string[]; stop: string[]; try: string[]; recording?: string };
+  keepStopTry: KeepStopTry;
   proud: ProudPhoto[];
   /** 4.4 */
   nextStep?: 'again' | 'grow' | 'break';
@@ -283,6 +285,11 @@ export type Launch = {
 };
 
 export type ProudPhoto = { id: string; uri: string; label?: string; at: string };
+
+export type KstCol = 'keep' | 'stop' | 'try';
+/** One "Say my own" voice note, in the column she chose. */
+export type KstNote = { id: string; col: KstCol; uri: string };
+export type KeepStopTry = Record<KstCol, string[]> & { notes: KstNote[] };
 
 export type SortPile = 'need' | 'want' | 'depends';
 export type Purse = 'business' | 'home';
@@ -404,10 +411,17 @@ const emptyAnswers = (): Answers => ({
   orders: [],
   launch: { days: 14, ticks: {}, round: 0 },
   heard: [],
-  keepStopTry: { keep: [], stop: [], try: [] },
+  keepStopTry: { keep: [], stop: [], try: [], notes: [] },
   proud: [],
   certName: true,
 });
+
+/** Before notes were a list there was one recording and no column. Keep it, as an idea to try. */
+function upgradeKst(k?: Partial<KeepStopTry> & { recording?: string }): KeepStopTry {
+  const { recording, ...rest } = k ?? {};
+  const notes = rest.notes ?? (recording ? [{ id: 'first', col: 'try' as const, uri: recording }] : []);
+  return { ...emptyAnswers().keepStopTry, ...rest, notes };
+}
 
 const emptyLessons = (): Record<LessonId, LessonProgress> =>
   Object.fromEntries(LESSONS.map((id) => [id, { beat: 0, step: 0, done: false }])) as Record<LessonId, LessonProgress>;
@@ -501,7 +515,7 @@ export const useStore = create<State>()(
           lessons: Object.fromEntries(
             LESSONS.map((id) => [id, p.lessons?.[id] ?? emptyLessons()[id]]),
           ) as Record<LessonId, LessonProgress>,
-          answers: { ...emptyAnswers(), ...p.answers },
+          answers: { ...emptyAnswers(), ...p.answers, keepStopTry: upgradeKst(p.answers?.keepStopTry) },
           seen: { ...p.seen },
         };
       },

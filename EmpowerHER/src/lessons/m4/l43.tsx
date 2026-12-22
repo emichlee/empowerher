@@ -4,14 +4,15 @@ import { Pressable, Text, View } from 'react-native';
 
 import { BottomBar, DashedButton, Icon, IconName, ListenButton, plain, PlayBar, PrimaryButton, PrivateNote, Screen, SecondaryButton, tap, Title, TopBar, VoiceSheet, Words, WordTip } from '@/components';
 import { s } from '@/strings';
-import { Answers, ProudPhoto, useStore } from '@/store';
+import { removeMedia } from '@/files';
+import { Answers, KstCol, KstNote, ProudPhoto, useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
 import { label, LessonCtx, lessonUrl } from '../engine';
 import { plural, rm } from '../m3/money';
 import { GREEN_TXT, TeachCard } from '../m3/ui';
 import { launchTasks, soldLittle } from './sales';
-import { AddProudSheet, capture, longDate, M4Note, ProudPhotoSheet, ProudWall, roundResults, salesInfo, SalesInfo, shareImage } from './ui';
+import { AddProudSheet, capture, DeleteSheet, longDate, M4Note, newId, ProudPhotoSheet, ProudWall, roundResults, salesInfo, SalesInfo, shareImage } from './ui';
 
 // Lesson 4.3 Look back and improve (curriculum.md section 6). Screens S15 to S17.
 // The results are added up from her order board with small pure functions (sales.ts).
@@ -150,8 +151,7 @@ export function HeardScreen({ id, beat, next, back }: LessonCtx) {
   );
 }
 
-type Col = 'keep' | 'stop' | 'try';
-const COLS: { id: Col; icon: IconName; color: string; bg: string }[] = [
+export const KST_COLS: { id: KstCol; icon: IconName; color: string; bg: string }[] = [
   { id: 'keep', icon: 'check', color: GREEN_TXT, bg: '#F2FAF5' },
   { id: 'stop', icon: 'x', color: colors.coralText, bg: '#FFF1EC' },
   { id: 'try', icon: 'bulb', color: '#7A5600', bg: '#FFFBEB' },
@@ -163,7 +163,88 @@ export function kstFeedback(a: Answers) {
   const r = roundResults(a);
   const well = info.practice ? M.kst.wellPractice : M.kst.well(r.sold, plural(info.unit, r.sold), r.hasCost && r.profit > 0 ? rm(r.profit) : undefined);
   const t = a.keepStopTry.try[0];
-  return { well, toTry: t ? M.kst.tryPick(t) : M.kst.tryNone };
+  const said = a.keepStopTry.notes.some((n) => n.col === 'try');
+  return { well, toTry: t ? M.kst.tryPick(t) : said ? M.kst.tryOwn : M.kst.tryNone };
+}
+
+/** Her "try" ideas as words: the cards she picked, and "My voice note" if she said her own. */
+export const tryIdeas = ({ keepStopTry: k }: Answers) => [...k.try, ...(k.notes.some((n) => n.col === 'try') ? [M.kst.ownNote] : [])];
+
+/** Her own "Say my own" voice notes: which column, play, and delete (4.3). Without onDelete they only play (4.4). */
+export function KstNotes({ notes, onDelete }: { notes: KstNote[]; onDelete?: (n: KstNote) => void }) {
+  return (
+    <View style={{ gap: 8 }}>
+      {notes.map((n, i) => {
+        const col = KST_COLS.find((c) => c.id === n.col)!;
+        const name = M.kst.note(M.kst.cols[n.col], i + 1);
+        return (
+          <View key={n.id} style={[{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, paddingLeft: 8, paddingRight: onDelete ? 4 : 8, borderRadius: 22, backgroundColor: colors.white }, shadow.card]}>
+            <View style={{ width: 52, height: 52, borderRadius: 16, backgroundColor: col.bg, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
+              <Icon name={col.icon} size={16} strokeWidth={3} color={col.color} />
+              <Text style={{ fontFamily: fonts[900], fontSize: 13, color: col.color }}>{M.kst.cols[n.col]}</Text>
+            </View>
+            <View style={{ flex: 1 }}>
+              <PlayBar uri={n.uri} label={name} />
+            </View>
+            {onDelete && (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${M.kst.deleteNote}. ${name}`}
+                onPress={() => {
+                  tap();
+                  onDelete(n);
+                }}
+                style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' }}>
+                <Icon name="trash" size={20} color={colors.muted} />
+              </Pressable>
+            )}
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+/** "Say my own": tap Keep, Stop or Try, then record. Every recording is a new note, so none is replaced. */
+function OwnNoteSheet({ onClose }: { onClose: () => void }) {
+  const setAnswers = useStore((st) => st.setAnswers);
+  const [col, setCol] = useState<KstCol | null>(null);
+  return (
+    <VoiceSheet
+      title={M.kst.own}
+      sub={M.kst.ownSub}
+      ready={col !== null}
+      onClose={onClose}
+      onKeep={(uri) => {
+        if (col) setAnswers((x) => ({ keepStopTry: { ...x.keepStopTry, notes: [...x.keepStopTry.notes, { id: newId(), col, uri }] } }));
+        onClose();
+      }}>
+      <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', gap: 10, padding: 3 }}>
+        {KST_COLS.map((c) => {
+          const on = col === c.id;
+          return (
+            <Pressable
+              key={c.id}
+              accessibilityRole="radio"
+              aria-checked={on}
+              accessibilityLabel={M.kst.cols[c.id]}
+              onPress={() => {
+                tap();
+                setCol(c.id);
+              }}
+              style={[
+                { flex: 1, height: 72, borderRadius: 20, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center', gap: 4 },
+                shadow.card,
+                on && { outlineWidth: 3, outlineStyle: 'solid', outlineColor: colors.accent },
+              ]}>
+              <Icon name={c.icon} size={22} strokeWidth={3} color={c.color} />
+              <Text style={{ fontFamily: fonts[900], fontSize: 16, color: c.color }}>{M.kst.cols[c.id]}</Text>
+            </Pressable>
+          );
+        })}
+      </View>
+    </VoiceSheet>
+  );
 }
 
 // S16: keep, stop, try. Three columns of cards; she picks one or more in each, or records her own.
@@ -171,8 +252,13 @@ export function KstScreen({ id, beat, next, back }: LessonCtx) {
   const a = useStore((st) => st.answers);
   const setAnswers = useStore((st) => st.setAnswers);
   const [rec, setRec] = useState(false);
+  const [removing, setRemoving] = useState<KstNote | null>(null);
   const kst = a.keepStopTry;
-  const toggle = (c: Col, t: string) => setAnswers((x) => ({ keepStopTry: { ...x.keepStopTry, [c]: x.keepStopTry[c].includes(t) ? x.keepStopTry[c].filter((y) => y !== t) : [...x.keepStopTry[c], t] } }));
+  const remove = (n: KstNote) => {
+    removeMedia(n.uri);
+    setAnswers((x) => ({ keepStopTry: { ...x.keepStopTry, notes: x.keepStopTry.notes.filter((y) => y.id !== n.id) } }));
+  };
+  const toggle = (c: KstCol, t: string) => setAnswers((x) => ({ keepStopTry: { ...x.keepStopTry, [c]: x.keepStopTry[c].includes(t) ? x.keepStopTry[c].filter((y) => y !== t) : [...x.keepStopTry[c], t] } }));
   const fb = kstFeedback(a);
   return (
     <Screen
@@ -186,7 +272,7 @@ export function KstScreen({ id, beat, next, back }: LessonCtx) {
         {M.kst.title}
       </Title>
       <View style={{ flexDirection: 'row', gap: 6 }}>
-        {COLS.map((c) => (
+        {KST_COLS.map((c) => (
           <View key={c.id} style={{ flex: 1, minWidth: 0, gap: 6, paddingVertical: 10, paddingHorizontal: 5, borderRadius: 20, backgroundColor: c.bg }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 }}>
               <Icon name={c.icon} size={16} strokeWidth={3} color={c.color} />
@@ -230,8 +316,16 @@ export function KstScreen({ id, beat, next, back }: LessonCtx) {
           </View>
         ))}
       </View>
+      {kst.notes.length > 0 && (
+        <View style={{ gap: 8 }}>
+          <Text accessibilityRole="header" style={{ fontFamily: fonts[900], fontSize: 16, color: colors.plum }}>
+            {M.kst.notes}
+          </Text>
+          <KstNotes notes={kst.notes} onDelete={setRemoving} />
+        </View>
+      )}
       <View style={{ flexDirection: 'row' }}>
-        <DashedButton label={kst.recording ? `${M.kst.own} · ${M.launch.recorded}` : M.kst.own} icon="mic" onPress={() => setRec(true)} />
+        <DashedButton label={kst.notes.length ? M.kst.ownMore : M.kst.own} icon="mic" onPress={() => setRec(true)} />
       </View>
       <View style={{ gap: 6, paddingVertical: 14, paddingHorizontal: 16, borderRadius: 22, backgroundColor: colors.successBg }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -245,19 +339,8 @@ export function KstScreen({ id, beat, next, back }: LessonCtx) {
         </View>
         <Text style={{ fontFamily: fonts[700], fontSize: 15, lineHeight: 21, color: colors.ink }}>{fb.toTry}</Text>
       </View>
-      {rec && (
-        <VoiceSheet
-          title={M.kst.own}
-          sub={M.kst.ownSub}
-          saved={kst.recording}
-          onClose={() => setRec(false)}
-          onKeep={(uri) => {
-            setAnswers((x) => ({ keepStopTry: { ...x.keepStopTry, recording: uri } }));
-            setRec(false);
-          }}
-          onDelete={() => setAnswers((x) => ({ keepStopTry: { ...x.keepStopTry, recording: undefined } }))}
-        />
-      )}
+      {rec && <OwnNoteSheet onClose={() => setRec(false)} />}
+      <DeleteSheet visible={!!removing} title={M.kst.deleteTitle} text={M.kst.deleteText} onClose={() => setRemoving(null)} onDelete={() => removing && remove(removing)} />
     </Screen>
   );
 }

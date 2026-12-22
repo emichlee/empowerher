@@ -2,9 +2,9 @@ import { Href, router } from 'expo-router';
 import { ComponentRef, useEffect, useRef, useState } from 'react';
 import { Pressable, Switch, Text, View } from 'react-native';
 
-import { BottomBar, Eyebrow, Face, FACE_LEVELS, FaceLevel, Icon, IconName, LogoMark, PrimaryButton, Screen, SecondaryButton, Sheet, tap, Title, TopBar } from '@/components';
+import { BottomBar, Eyebrow, Face, FACE_LEVELS, FaceLevel, Field, Icon, IconName, LogoMark, PrimaryButton, RoundButton, Screen, SecondaryButton, Sheet, tap, Title, TopBar } from '@/components';
 import { s } from '@/strings';
-import { Answers, useStore } from '@/store';
+import { Answers, MAX_NICKNAME, useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
 import { label, LessonCtx } from '../engine';
@@ -12,6 +12,7 @@ import { KIT, kitModule } from '../kit';
 import { Pill } from '../m2/ui';
 import { Feedback, GREEN_TXT } from '../m3/ui';
 import { ChoiceCard, goalText } from './l41';
+import { KST_COLS, KstNotes, tryIdeas } from './l43';
 import { endText, fullDate, LengthSlider, lengthText, M4Note, OwnLengthSheet, salesInfo, saveImage, shareImage, startLaunch, capture, todayKey } from './ui';
 
 // Lesson 4.4 What's next for me? (curriculum.md section 6). Screens S18 to S21, then the badge and "course complete".
@@ -26,16 +27,11 @@ function Next({ onPress, text = s.common.next, icon = 'arrow' as IconName }: { o
   );
 }
 
-/** Small chips: her keep, stop and try picks. */
+/** Small chips: her keep, stop and try picks, and her own voice notes. */
 function KstChips({ a }: { a: Answers }) {
-  const cols: ['keep' | 'stop' | 'try', IconName, string, string][] = [
-    ['keep', 'check', GREEN_TXT, '#F2FAF5'],
-    ['stop', 'x', colors.coralText, '#FFF1EC'],
-    ['try', 'bulb', '#7A5600', '#FFFBEB'],
-  ];
   return (
     <View style={{ gap: 8 }}>
-      {cols.map(([c, icon, fg, bg]) =>
+      {KST_COLS.map(({ id: c, icon, color: fg, bg }) =>
         a.keepStopTry[c].length ? (
           <View key={c} style={{ gap: 6, padding: 12, borderRadius: 20, backgroundColor: bg }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
@@ -52,6 +48,7 @@ function KstChips({ a }: { a: Answers }) {
           </View>
         ) : null,
       )}
+      <KstNotes notes={a.keepStopTry.notes} />
     </View>
   );
 }
@@ -59,7 +56,7 @@ function KstChips({ a }: { a: Answers }) {
 // Recap: her keep, stop, try.
 export function KstRecap({ id, beat, next, back }: LessonCtx) {
   const a = useStore((st) => st.answers);
-  const any = a.keepStopTry.keep.length + a.keepStopTry.stop.length + a.keepStopTry.try.length > 0;
+  const any = a.keepStopTry.keep.length + a.keepStopTry.stop.length + a.keepStopTry.try.length + a.keepStopTry.notes.length > 0;
   return (
     <Screen bottom={<Next onPress={next} />}>
       <TopBar label={label(id)} beat={beat} onBack={back} />
@@ -80,6 +77,7 @@ export function NextStepScreen({ id, beat, next, back }: LessonCtx) {
   const setAnswers = useStore((st) => st.setAnswers);
   const [plan, setPlan] = useState(false);
   const N = M.next;
+  const tries = tryIdeas(a);
   return (
     <Screen bottom={<Next onPress={next} />}>
       <TopBar label={label(id)} beat={beat} onBack={back} />
@@ -94,7 +92,8 @@ export function NextStepScreen({ id, beat, next, back }: LessonCtx) {
       </View>
       {a.nextStep === 'again' && (
         <View style={{ gap: 8 }}>
-          {a.keepStopTry.try.length > 0 && <M4Note icon="bulb" text={`${N.againTries}: ${a.keepStopTry.try.join(', ')}`} />}
+          {tries.length > 0 && <M4Note icon="bulb" text={`${N.againTries}: ${tries.join(', ')}`} />}
+          <KstNotes notes={a.keepStopTry.notes.filter((n) => n.col === 'try')} />
           <SecondaryButton label={N.plan} icon="refresh" onPress={() => setPlan(true)} />
         </View>
       )}
@@ -123,11 +122,12 @@ function NextRoundSheet({ visible, onClose }: { visible: boolean; onClose: () =>
   const [started, setStarted] = useState(false);
   const info = salesInfo(a);
   const N = M.next;
+  const tries = tryIdeas(a);
   const running = !!a.launch.start && !a.launch.ended;
   const setGoal = (g: number) => setAnswers((x) => ({ plan: { ...x.plan, goal: Math.max(1, g), batch: Math.max(1, g) } }));
   return (
     <Sheet visible={visible} onClose={onClose} title={N.againHead} sub={N.planSub}>
-      {a.keepStopTry.try.length > 0 && <M4Note icon="bulb" text={`${N.againTries}: ${a.keepStopTry.try.join(', ')}`} />}
+      {tries.length > 0 && <M4Note icon="bulb" text={`${N.againTries}: ${tries.join(', ')}`} />}
       <View style={[{ gap: 8, padding: 14, borderRadius: 22, backgroundColor: colors.white }, shadow.card]}>
         <Text style={{ fontFamily: fonts[900], fontSize: 15, color: colors.plum }}>{M.plan.goalTitle}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 18 }}>
@@ -377,15 +377,39 @@ export function CertificateView({ nickname, showName, badges, date }: { nickname
   );
 }
 
+/** Her nickname for the certificate. It is optional at set-up, so she can add or change it here. */
+function NicknameSheet({ onClose }: { onClose: () => void }) {
+  const nickname = useStore((st) => st.nickname);
+  const setProfile = useStore((st) => st.setProfile);
+  const setAnswers = useStore((st) => st.setAnswers);
+  const [draft, setDraft] = useState(nickname);
+  const save = () => {
+    if (!draft.trim()) return;
+    setProfile({ nickname: draft.trim() });
+    setAnswers({ certName: true });
+    onClose();
+  };
+  return (
+    <Sheet visible onClose={onClose} title={M.cert.nameTitle} sub={s.setup.sub}>
+      <Field value={draft} onChangeText={setDraft} maxLength={MAX_NICKNAME} autoFocus autoCapitalize="words" autoComplete="off" returnKeyType="done" onSubmitEditing={save} accessibilityLabel={s.setup.nickname} placeholder={s.setup.nickname} />
+      <PrimaryButton label={s.common.save} icon="check" grow={false} disabled={!draft.trim()} onPress={save} />
+    </Sheet>
+  );
+}
+
 /** The certificate with its name switch, Save and Share (4.4 Show, and My Kit). */
 export function CertificateBlock() {
   const a = useStore((st) => st.answers);
-  const nickname = useStore((st) => st.nickname);
+  const nickname = useStore((st) => st.nickname.trim());
   const badges = useStore((st) => st.badges);
   const setAnswers = useStore((st) => st.setAnswers);
   const ref = useRef<ComponentRef<typeof View>>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [naming, setNaming] = useState(false);
   const C = M.cert;
+  // With no nickname there is nothing to show, so the switch is off and turning it on asks for one.
+  const nameOn = a.certName && !!nickname;
+  const showName = (on: boolean) => (on && !nickname ? setNaming(true) : setAnswers({ certName: on }));
   // Badges for every module she has finished (the Module 4 badge comes after this lesson's Feel).
   const lessons = useStore((st) => st.lessons);
   const shown = [...new Set([...badges, ...(lessons['4.3'].done ? ['module4'] : [])])];
@@ -412,14 +436,30 @@ export function CertificateBlock() {
         <CertificateView nickname={nickname} showName={a.certName} badges={shown} date={a.certMade ?? todayKey()} />
       </View>
       <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 10, paddingHorizontal: 14, borderRadius: 20, backgroundColor: colors.white }, shadow.card]}>
-        <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#F3E6EE', alignItems: 'center', justifyContent: 'center' }}>
-          <Icon name="eye" size={18} color={colors.plum} />
-        </View>
-        <Text style={{ flex: 1, fontFamily: fonts[800], fontSize: 16, color: colors.ink }}>{C.showName}</Text>
+        {/* The words work like the switch, so the whole row can be tapped. Screen readers use the switch. */}
+        <Pressable
+          accessible={false}
+          focusable={false}
+          onPress={() => {
+            tap();
+            showName(!nameOn);
+          }}
+          style={{ flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: '#F3E6EE', alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name="eye" size={18} color={colors.plum} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={{ fontFamily: fonts[800], fontSize: 16, color: colors.ink }}>{C.showName}</Text>
+            <Text numberOfLines={nickname ? 1 : 2} style={{ fontFamily: fonts[700], fontSize: 14, lineHeight: 19, color: colors.muted }}>
+              {nickname || C.noName}
+            </Text>
+          </View>
+        </Pressable>
+        {!!nickname && <RoundButton icon="pencil" label={C.changeName} iconSize={18} withShadow={false} onPress={() => setNaming(true)} />}
         <Switch
-          accessibilityLabel={C.showName}
-          value={a.certName}
-          onValueChange={(v) => setAnswers({ certName: v })}
+          accessibilityLabel={nickname ? C.showName : `${C.showName}. ${C.noName}`}
+          value={nameOn}
+          onValueChange={showName}
           trackColor={{ false: '#D9C3E0', true: colors.successFill }}
           thumbColor={colors.white}
           {...({ activeThumbColor: colors.white } as object)}
@@ -430,6 +470,7 @@ export function CertificateBlock() {
         <SecondaryButton label={C.share} icon="share" grow onPress={share} />
       </View>
       {msg && <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.muted, textAlign: 'center' }}>{msg}</Text>}
+      {naming && <NicknameSheet onClose={() => setNaming(false)} />}
     </View>
   );
 }
