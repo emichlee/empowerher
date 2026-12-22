@@ -709,7 +709,7 @@ Original examples written for the audience (fictional, illustrative numbers). Ch
 - **What I sell:** homemade sambal in small jars, made fresh each week.
 - **Who buys:** neighbours, families and working people who want a quick home-style meal.
 - **Price:** RM12 per jar, RM33 for three.
-- **Cost:** about RM7 per jar (ingredients, jar, label, gas, my time).
+- **Cost:** about RM7.50 per jar (ingredients, jar, label, gas, my time).
 - **How I sell:** WhatsApp Business catalog, a poster, word of mouth. Pickup at a set time.
 - **First goal:** sell 20 jars a week for one month.
 - **First step this week:** make 10 jars and test them with 5 neighbours.
@@ -750,7 +750,7 @@ Original examples written for the audience (fictional, illustrative numbers). Ch
 - **Order confirmation:** "Thank you for your order! It will be ready on Saturday. I'll message you when it's ready."
 - **Complaint reply:** "I'm sorry about that. Thank you for telling me. I can replace it or give a discount on your next order."
 
-### Example F: Good plan vs weak plan (for the swipe game)
+### Example F: Good plan vs weak plan (for the idea check in 1.2)
 
 - **Good:** a clear product, a named customer group, a price that covers costs, a simple way to sell, a small first step.
 - **Weak:** "I'll sell to everyone," no price, no idea what it costs, no way for customers to reach me.
