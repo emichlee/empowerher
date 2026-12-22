@@ -1,9 +1,10 @@
+import { Href, router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Text, View } from 'react-native';
 
 import { BottomBar, Eyebrow, Icon, IconName, ListenButton, plain, PrimaryButton, Screen, SecondaryButton, Title, TopBar, WatchedStrip, Words, WordTip } from '@/components';
 import { s } from '@/strings';
-import { Order, useStore } from '@/store';
+import { launchStarted, Order, useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
 import { label, LessonCtx } from '../engine';
@@ -13,7 +14,7 @@ import { rm } from '../m3/money';
 import { Feedback, GREEN_TXT, MoneyRow, TeachCard } from '../m3/ui';
 import { ChoiceCard, goalText, PlanCard } from './l41';
 import { depositFor, orderTotal } from './sales';
-import { boardOrders, Box, lengthText, M4Note, OrderBoard, OrderSheet, placeOf, sampleOrders, salesInfo, startLaunch, useSales, what } from './ui';
+import { boardOrders, boardRound, Box, lengthText, M4Note, OrderBoard, OrderSheet, placeOf, sampleOrders, salesInfo, startLaunch, useSales, what } from './ui';
 
 // Lesson 4.2 Take orders without stress (curriculum.md section 6). Screens S11 to S13, then "Start my launch".
 
@@ -39,7 +40,7 @@ export function PlanRecap({ id, beat, next, back }: LessonCtx) {
         {M.planRecap.title}
       </Title>
       <PlanCard a={a} info={info} />
-      <M4Note icon="calendar" tone="rose" text={M.planRecap.length(info.practice ? lengthText(7) : lengthText(a.launch.start ? a.launch.days : a.launchDays))} />
+      {!info.practice && <M4Note icon="calendar" tone="rose" text={M.planRecap.length(lengthText(launchStarted(a.launch) ? a.launch.days : a.launchDays))} />}
     </Screen>
   );
 }
@@ -60,7 +61,7 @@ export function BoardScreen({ id, beat, next, back }: LessonCtx) {
   const setAnswers = useStore((st) => st.setAnswers);
   const info = salesInfo(a);
   const [open, setOpen] = useState<Order | null | 'new'>(null);
-  const round = a.launch.round;
+  const round = boardRound(a);
   const orders = boardOrders(a);
   const practice = round === 0;
 
@@ -239,40 +240,48 @@ export function SayNoScreen({ id, beat, next, back }: LessonCtx) {
 }
 
 // Ready to launch (Show): her goal, batch, launch length, first customers and advert. "Start my launch" puts the launch card on Home.
+// "I'm learning for now": the same plan as an example, with no launch. She can read how a launch works if she wants.
 export function ReadyScreen({ id, beat, next, back }: LessonCtx) {
   const a = useStore((st) => st.answers);
   const setAnswers = useStore((st) => st.setAnswers);
   const info = salesInfo(a);
   const R = M.ready;
-  const started = !!a.launch.start;
+  const started = launchStarted(a.launch);
+  const learn = info.practice;
   const rows: [string, string][] = [[R.goal, goalText(info)]];
   if (!info.service) rows.push([R.batch, M.plan.batchText(info.batch)]);
-  rows.push([R.length, info.practice ? lengthText(7) : lengthText(started ? a.launch.days : a.launchDays)]);
+  if (!learn) rows.push([R.length, lengthText(started ? a.launch.days : a.launchDays)]);
   rows.push([R.customers, a.customers.length ? a.customers.map((c) => c.nick).join(', ') : R.none]);
   rows.push([R.advert, a.advert.mode ? R.advertModes[a.advert.mode] : R.none]);
   return (
     <Screen
       bottom={
         <Next
-          text={started ? s.common.next : info.practice ? R.startPractice : R.start}
-          icon={started ? 'arrow' : 'rocket'}
+          text={started || learn ? s.common.next : R.start}
+          icon={started || learn ? 'arrow' : 'rocket'}
           onPress={() => {
-            if (!started) setAnswers((x) => startLaunch(x));
+            if (!started && !learn) setAnswers((x) => startLaunch(x));
             next();
           }}
         />
       }>
       <TopBar label={label(id)} beat={beat} onBack={back} />
-      <Title size={24} sub={R.sub}>
-        {R.title}
+      <Title size={24} sub={learn ? R.subLearn : R.sub}>
+        {learn ? R.titleLearn : R.title}
       </Title>
       <Box style={{ gap: 0, paddingVertical: 6 }}>
         {rows.map(([l, v], i) => (
           <MoneyRow key={l} left={l} right={<Text style={{ flexShrink: 1, textAlign: 'right', fontFamily: fonts[900], fontSize: 15, color: colors.ink }}>{v}</Text>} line={i < rows.length - 1} />
         ))}
       </Box>
-      <M4Note icon="rocket" tone="green" text={started ? R.started : R.onHome} />
-      {info.practice && <M4Note icon="star" tone="rose" text={R.practiceNote} />}
+      {learn ? (
+        <>
+          <M4Note icon="heart" tone="green" text={R.noteLearn} />
+          <SecondaryButton label={M.launchSteps.title} icon="book" onPress={() => router.push('/launch-steps' as Href)} />
+        </>
+      ) : (
+        !a.launch.ended && <M4Note icon="rocket" tone="green" text={started ? R.started : R.onHome} />
+      )}
     </Screen>
   );
 }

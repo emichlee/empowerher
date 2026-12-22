@@ -625,12 +625,13 @@ export function WaysScreen({ id, beat, next, back }: LessonCtx) {
 
 const GAME = s.m3.profitGame;
 
-/** The price range of the slider. Mariam: RM6 to RM18 (curriculum.md 3.2 step 6). Her product: around her cost. */
-function gameRange(cost: number, mariam: boolean) {
-  if (mariam) return { min: 6, max: 18, step: 0.5, high: MARIAM.othersHigh };
+/** The price range of the slider. Mariam: RM6 to RM18 (curriculum.md 3.2 step 6). Her product: around her cost. It grows to fit a price she saved. */
+function gameRange(cost: number, mariam: boolean, saved?: number) {
+  const fit = <R extends { min: number; max: number }>(r: R): R => (saved === undefined ? r : { ...r, min: Math.min(r.min, saved), max: Math.max(r.max, saved) });
+  if (mariam) return fit({ min: 6, max: 18, step: 0.5, high: MARIAM.othersHigh });
   const step = cost < 4 ? 0.1 : 0.5;
   const snap = (n: number) => sen(Math.round(n / step) * step);
-  return { min: Math.max(step, snap(cost * 0.6)), max: Math.max(snap(cost * 3), snap(cost + 2)), step, high: sen(cost * 2.5) };
+  return fit({ min: Math.max(step, snap(cost * 0.6)), max: Math.max(snap(cost * 3), snap(cost + 2)), step, high: sen(cost * 2.5) });
 }
 
 function feedbackFor(level: PriceLevel, price: number, cost: number, unit: string, perWeek: number): { tone: 'good' | 'try' | 'warn'; head: string; text: string } {
@@ -653,13 +654,16 @@ export function ProfitGameScreen({ id, beat, next, back }: LessonCtx) {
   const [ps, set] = useSheet();
   const { v, work } = useView(ps);
   const canMine = v.mine && v.cost1 !== undefined;
-  const [tab, setTab] = useState<'mariam' | 'mine'>('mariam');
+  // Mariam's example first. When she comes back with a price, her own slider opens.
+  const [tab, setTab] = useState<'mariam' | 'mine'>(canMine && ps.price !== undefined ? 'mine' : 'mariam');
   const mariam = tab === 'mariam' || !canMine;
   const cost = mariam ? MARIAM.cost : v.cost1!;
   const unit = mariam ? CALC.mariamUnit : v.unit;
-  const range = gameRange(cost, mariam);
+  // The price saved on "My price": hers, or Mariam's if she uses the sambal for the whole lesson.
+  const saved = mariam && v.mine ? undefined : ps.price;
+  const range = gameRange(cost, mariam, saved);
   const [prices, setPrices] = useState<Record<string, number>>({});
-  const start = mariam ? MARIAM.price : Math.min(range.max, Math.max(range.min, v.price ?? sen(Math.ceil(cost * 1.6))));
+  const start = saved ?? (mariam ? MARIAM.price : Math.min(range.max, Math.max(range.min, sen(Math.ceil(cost * 1.6)))));
   const price = prices[tab] ?? start;
   const setPrice = (n: number) => setPrices((p) => ({ ...p, [tab]: Math.min(range.max, Math.max(range.min, sen(Math.round(n / range.step) * range.step))) }));
   const level = priceLevel(price, cost, range.high);
@@ -671,15 +675,19 @@ export function ProfitGameScreen({ id, beat, next, back }: LessonCtx) {
     <Screen
       bottom={
         <BottomBar>
-          <PrimaryButton
-            label={GAME.next}
-            icon="arrow"
-            onPress={() => {
-              // The price she chose on the slider is ready for her on "My price", so she need not type it.
-              if (canMine && prices.mine !== undefined && ps.price === undefined) set({ price: prices.mine });
-              next();
-            }}
-          />
+          {canMine && mariam ? (
+            <PrimaryButton label={GAME.nowMine} icon="arrow" onPress={() => setTab('mine')} />
+          ) : (
+            <PrimaryButton
+              label={canMine || !v.mine ? GAME.next : s.common.next}
+              icon="arrow"
+              onPress={() => {
+                // "My price" always shows the price that is on the slider now, also when she comes back and moves it again.
+                if (canMine || !v.mine) set({ price });
+                next();
+              }}
+            />
+          )}
         </BottomBar>
       }>
       <TopBar label={label(id)} beat={beat} onBack={back} />
@@ -724,6 +732,7 @@ export function ProfitGameScreen({ id, beat, next, back }: LessonCtx) {
         <StatBox label={GAME.perWeek(perWeek, plural(unit))} value={rm(weekProfit(price, cost, perWeek))} bad={profit < 0} />
       </View>
       <Feedback tone={fb.tone} head={fb.head} text={fb.text} />
+      {v.mine && !canMine && <Note icon="coins" tone="lilac" text={GAME.noCost} />}
     </Screen>
   );
 }
@@ -880,6 +889,7 @@ export function MyPriceScreen({ id, beat, next, back }: LessonCtx) {
           <Text style={{ flex: 1, fontFamily: fonts[900], fontSize: 16, lineHeight: 21, color: colors.ink }}>{MY.priceFor(v.unit)}</Text>
           <AmountBox value={v.price} label={MY.priceFor(v.unit)} onPress={() => setOpen('price')} highlight={v.price === undefined} />
         </View>
+        {v.price !== undefined && <Text style={{ fontFamily: fonts[700], fontSize: 14, color: colors.muted }}>{MY.changeHint}</Text>}
         {v.cost1 !== undefined && <Text style={{ fontFamily: fonts[700], fontSize: 15, color: colors.muted }}>{MY.cost(rm(v.cost1))}</Text>}
         {v.profit1 !== undefined && !below && <Words style={{ fontFamily: fonts[900], fontSize: 17, color: GREEN_TXT }}>{MY.profit(rm(v.profit1))}</Words>}
         {below && <Feedback tone="try" head={MY.below} />}

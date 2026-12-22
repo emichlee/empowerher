@@ -199,7 +199,7 @@ These are the building blocks every screen uses. They come from `design/style-a.
 - **Product card, results card, certificate:** saved as images with `react-native-view-shot` and shared with the phone's share sheet. The certificate's name switch hides her nickname.
 - **Proud wall:** photos in expo-file-system, reachable from Home and the Business Kit.
 - **Business Kit page:** every piece from Modules 1 to 4.
-- **Start choice in 4.1:** "I want to start selling", "I'm learning for now" (practice with Mariam's Sambal and a pretend 1-week launch) or "I want to offer a service". Changeable from the Module 4 page.
+- **Start choice in 4.1:** "I want to start selling", "I'm learning for now" (practice with Mariam's Sambal; no launch since 22 December 2026, and its own 4.3 and 4.4) or "I want to offer a service". Changeable from the Module 4 page.
 - **Redo any lesson or module:** finished lessons stay open; redoing shows her saved work to update, and never removes a badge. Say so on the "learning for now" path and in 4.4.
 - **Check:** `npx tsc --noEmit`, web screenshots at 390×844 against the approved screens, resume-after-reload (including mid-launch), and the results maths.
 
@@ -218,6 +218,7 @@ These are the building blocks every screen uses. They come from `design/style-a.
 - The Module 1 page has 4 bubbles, not the prototype's 8.
 - New lesson steps not in the prototype: My safe space, recap steps, overlap examples, idea check, first-step plan, example intro, body language, phrasebank, and the This week cards on Home.
 - My Kit and Settings are new screens, not in the prototype.
+- Home and Modules (user request, 22 December 2026): every lesson and inside page has a round Home button next to Back (not in the prototype). The Modules tab opens a new page with all 4 modules; tapping one opens its lessons.
 - The Phone lock screen (prototype screen 4) is left out: no PIN anywhere.
 - Font rendering and shadows on iOS differ slightly from the browser prototype.
 - Module 1 build (4 lessons):
@@ -252,14 +253,15 @@ These are the building blocks every screen uses. They come from `design/style-a.
     - My own plan (3.1): each line has "I don't know" and "Another person looks after this". With no money in, the card shows no "Left" or "More out than in".
     - My costs (3.2): "I don't know" offers a small number to start with. Costs with no number are listed as "Not counted yet".
     - Two purses, the small jar and Home: her saved total is hidden until she taps it.
+    - My own plan (3.1): each part has its own note when she leaves it out, and "Skip this activity" is separate from leaving out one part. The practice family's numbers are no longer offered.
+    - Profit game (3.2): the price on her own slider always becomes "My price", also when she comes back and changes it. The slider grows to fit a high price.
     - Main buttons are never dotted, so a tap in the middle always does the button's action ("Set my price" used to open the word card).
 - Words that fit her work (all modules, 22 December 2026): `EmpowerHER/src/lessons/work.ts` works out food, things, a service, or not known. Strings that depend on it have an `any` version and versions for each kind. Mariam's own example stays food.
 - Module 4 build (4 lessons and the launch):
   - Order board: tap a card to move it on (New, Ready, Done) instead of dragging. Tap again to change paid, the number or the total.
   - 4.2 order: the deposit teaching cards are their own screen before the quiz, and a new "Ready to launch" Show screen ("Start my launch") comes before Feel.
   - 4.3 has no Watch: it starts with the celebration and results. If she sold little (none, or under a third of her goal), "What did I learn?" goes straight to Keep, stop, try.
-  - Then and now (4.4): one face for today, next to the average of her 1.1 confidence meter.
-  - Practice orders in 4.2 are cleared when the real launch starts. The pretend launch ("learning for now") is 1 week with fixed pretend orders: 8 jars sold and paid at RM12, and Lina's 1 jar ready but not paid, so 4.3 shows RM96 in, RM60 cost, RM36 profit.
+  - Practice orders in 4.2 are cleared when the real launch starts.
   - Her own advert starts "Hello! Are you looking for …?" (a template we chose). "How they hear" in the plan says "WhatsApp Status and groups", because 2.4 does not save a choice. She can change it.
   - If she has no price yet, copyable messages show "RM ___" instead of a number.
   - Service path: the unit is "job", there is no batch, and "Make your first batch" becomes "Get your tools ready".
@@ -270,4 +272,10 @@ These are the building blocks every screen uses. They come from `design/style-a.
   - Certificate (4.4): with no nickname (it is optional at set-up), turning on "Show my nickname" asks for one. A pencil changes it. The new nickname is used in the whole app.
   - Module page: a "My launch" row sits between 4.2 and 4.3, and a "Change my choice" link sits under the title. Every module page says "Tap a done lesson to do it again."
   - My Kit is grouped by module and has 6 new items: product card, plan card, advert, results, proud wall and certificate.
+  - Changed 22 December 2026 (user decisions, curriculum section 6):
+    - Learning for now: no launch and no lock. The pretend launch is gone. "How a launch works" (`app/launch-steps.tsx`) is optional reading, 4.3 and 4.4 have their own screens (`lessons/m4/learn.tsx`), and the kit gets a "What I learned" card. `lessonScreens()` picks the version. An old saved pretend launch is ignored, so her first real launch is round 1.
+    - Changing between learning and selling keeps both sets of work (`choosePath` in `store.ts`).
+    - Next rounds (`app/round.tsx`, `lessons/m4/round.tsx`): she writes her own goal and steps, by day, by week or both. The Home card shows only her steps. Changes to a running plan are saved at once.
+    - Then and now (4.4): everyone answers the 8 questions from 1.1 again, then sees both sets side by side. Older saves with one face for today still open.
+    - The new wording (learner reflection, step ideas, goal replies) is marked TODO: check with CSB.
   - Still to check with CSB (TODOs in the code): food hygiene for home sellers ("Clean and safe" card), whether the CSB logo may go on the certificate, and what learners may legally do (selling, services, growing).

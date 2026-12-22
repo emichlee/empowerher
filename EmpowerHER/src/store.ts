@@ -4,6 +4,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import type { FaceLevel } from '@/components/Face';
 import { removeAllMedia } from '@/files';
+import { dayKey } from '@/lessons/m3/money';
 import { saveWorked } from '@/saving';
 
 // Everything she makes is saved on the phone (AsyncStorage) after every change.
@@ -40,6 +41,9 @@ export type LessonProgress = {
   step: number;
   done: boolean;
   feel?: FaceLevel;
+  /** Module 4 only: finished while "I'm learning for now", and finished for real. When she changes her choice, both are kept. */
+  learnDone?: boolean;
+  realDone?: boolean;
 };
 
 export type IdeaAnswer = 'yes' | 'notSure' | 'no';
@@ -94,6 +98,8 @@ export type Answers = {
   promises: string[];
   /** Confidence meter "before" (8 answers, null = not answered). */
   meterBefore: (FaceLevel | null)[];
+  /** 4.4: the same 8 questions, asked again at the end of the course (user decision, 22 December 2026: everyone answers them). */
+  meterAfter: (FaceLevel | null)[];
   /** Picked card keys: skill ids, strength ids, and her own cards. */
   skills: string[];
   /** Her own cards, as keys: "own:<text>" (typed) or "voice:<uri>" (said). */
@@ -202,8 +208,10 @@ export type Answers = {
   aisha: number[];
 
   // Module 4 My first sales. Customers are nicknames only: never a phone number or an address.
-  /** Start choice in 4.1. "learn" practises with Mariam's Sambal and a pretend 1-week launch. Changeable from the Module 4 page. */
+  /** Start choice in 4.1. "learn" practises with Mariam's Sambal, with no launch. Changeable from the Module 4 page: use choosePath, never setAnswers. */
   path?: SalesPath;
+  /** Her Module 4 work for the other choice (learning, or for real), kept until she changes back. */
+  otherPath?: PathWork;
   productCard: ProductCard;
   customers: Customer[];
   /** Plan card lines she changed (the rest are filled in from earlier lessons), and her goal and first batch. */
@@ -223,7 +231,15 @@ export type Answers = {
   nextStep?: 'again' | 'grow' | 'break';
   /** "Grow a little": the first step she picked. */
   growStep?: number;
+  /** 4.4, "Do another round": the plan she is writing now. Saved after every tap. */
+  nextRound?: RoundDraft;
+  /** Older saves: one face for "today". Now the 8 questions are asked again (meterAfter). */
   confidenceNow?: FaceLevel;
+  /** 4.3 and 4.4 for "I'm learning for now". */
+  learned: Learned;
+  learnNext?: 'real' | 'keep' | 'later';
+  /** "Try it for real": what she wants to do. Used when she finishes the course. */
+  realPath?: 'sell' | 'service';
   /** Certificate: show her nickname on it. certMade: the day she first saw it (it is then in her Business Kit). */
   certName: boolean;
   certMade?: string;
@@ -233,6 +249,44 @@ export type Answers = {
 export type WalletMove = { task: 'pay' | 'send' | 'getPaid' | 'topUp'; who: string; amount: number };
 
 export type SalesPath = 'sell' | 'learn' | 'service';
+
+/** The parts of Module 4 that belong to one choice: Mariam's (learning) or her own. */
+export type PathWork = Pick<Answers, 'productCard' | 'customers' | 'plan' | 'advert'>;
+
+/** 4.3 "What I know now": the 9 business topics of the course. */
+export type TopicId = 'idea' | 'talk' | 'shop' | 'photos' | 'price' | 'saving' | 'safe' | 'small' | 'orders';
+export type ThoughtId = 'learned' | 'surprised' | 'try';
+/** One thought: ideas she tapped, her own words, or her voice. */
+export type Thought = { picks: string[]; text?: string; recording?: string };
+export type Learned = {
+  know: Partial<Record<TopicId, 'know' | 'again'>>;
+  thoughts: Partial<Record<ThoughtId, Thought>>;
+  /** Is business for me? */
+  forMe?: 'soon' | 'later' | 'noJob' | 'notSure' | 'notForMe';
+  /** What would help me start? */
+  help: string[];
+  /** Lessons she did again after she marked them "See it again". */
+  seen?: LessonId[];
+};
+
+/** One step in her own round plan: typed, or said. */
+export type PlanStep = { id: string; text?: string; recording?: string };
+export type RoundView = 'day' | 'week' | 'both';
+/** Her own plan for a next round (4.4). The app gives the template, she fills it in. */
+export type RoundPlan = {
+  /** A number to sell (or customers), or her own words. Empty: she skipped the goal. */
+  goalKind?: 'number' | 'own';
+  goal: number;
+  goalText?: string;
+  goalVoice?: string;
+  view: RoundView;
+  /** Steps by weekday (0 = Sunday). In a round over 1 week, they come back every week. */
+  day: Partial<Record<number, PlanStep[]>>;
+  /** Steps by week (0 = the first week). */
+  week: Partial<Record<number, PlanStep[]>>;
+};
+/** page: where she is on the planning page. edit: she is changing the plan of the round that is running. */
+export type RoundDraft = Omit<RoundPlan, 'view'> & { view?: RoundView; days: number; page: number; edit?: boolean };
 
 export type ProductCard = {
   /** Shop or product name on the card, and what it is ("Sewing repairs"). Empty: filled in from earlier lessons. */
@@ -287,7 +341,7 @@ export type Launch = {
   start?: string;
   /** Length in days. */
   days: number;
-  /** Pretend 1-week practice launch ("I'm learning for now"). */
+  /** Older saves only: the pretend 1-week launch for "I'm learning for now". Treated as not started. */
   pretend?: boolean;
   /** Task key → when she ticked it (and an optional voice note or photo). */
   ticks: Record<string, LaunchTick>;
@@ -297,6 +351,10 @@ export type Launch = {
   ended?: string;
   /** Round number: 1 for the first launch, 2 for "Do another round", and so on. */
   round: number;
+  /** From round 2: her own plan. Round 1 uses the launch tasks (m4/sales.ts). */
+  plan?: RoundPlan;
+  /** Her own goal: did she reach it? (4.3) */
+  reached?: 'yes' | 'almost' | 'notYet';
 };
 
 export type ProudPhoto = { id: string; uri: string; label?: string; at: string };
@@ -394,6 +452,7 @@ const emptyAnswers = (): Answers => ({
   goalRecordings: {},
   firstStep: {},
   meterBefore: Array(8).fill(null),
+  meterAfter: Array(8).fill(null),
   practice: [],
   practiceSetup: { situation: 0, level: 0, mode: 'pick' },
   thisWeek: {},
@@ -428,8 +487,55 @@ const emptyAnswers = (): Answers => ({
   heard: [],
   keepStopTry: { keep: [], stop: [], try: [], notes: [] },
   proud: [],
+  learned: { know: {}, thoughts: {}, help: [] },
   certName: true,
 });
+
+/** 4.3 "What I know now": the lesson that teaches each topic. */
+export const TOPIC_LESSON: Record<TopicId, LessonId> = { idea: '1.2', talk: '1.4', shop: '2.2', photos: '2.3', price: '3.2', saving: '3.3', safe: '3.4', small: '4.1', orders: '4.2' };
+
+/** Lessons she marked "See it again" and has not done again yet. */
+export const againLessons = (l: Learned): LessonId[] =>
+  (Object.keys(TOPIC_LESSON) as TopicId[]).filter((t) => l.know[t] === 'again').map((t) => TOPIC_LESSON[t]).filter((id) => !l.seen?.includes(id));
+
+/**
+ * Change her Module 4 choice. Selling and a service share the same work. Learning has its own (Mariam's Sambal), so:
+ * - the work for each is kept and comes back when she changes back;
+ * - lessons she finished while learning open again for real (and show as done again if she goes back to learning);
+ * - a running launch is paused while she is learning.
+ */
+function changePath(st: Saved, path: SalesPath): Partial<Saved> {
+  const a = st.answers;
+  const learn = path === 'learn';
+  const was = a.path === 'learn';
+  if (a.path === undefined || learn === was) return { answers: { ...a, path } };
+  const { productCard, customers, plan, advert } = a;
+  const fresh: PathWork = learn
+    ? { productCard: { words: [] }, customers: [], plan: {}, advert: { blocks: {} } }
+    : // What she wrote about her own product before, without the practice parts.
+      { productCard: { ...productCard, mariamWords: undefined, image: undefined, saved: false }, customers: customers.filter((c) => !/^c[0-2]$/.test(c.id)), plan: {}, advert: { blocks: {} } };
+  const running = !!a.launch.start && !a.launch.ended && !a.launch.pretend && !a.launch.pausedOn;
+  const lessons = { ...st.lessons };
+  for (const id of MODULES[4]) {
+    const p = lessons[id];
+    const learnDone = p.learnDone ?? (was && p.done);
+    const realDone = p.realDone ?? (!was && p.done);
+    const done = learn ? learnDone || realDone : realDone;
+    lessons[id] = { ...p, learnDone, realDone, done, ...(!done && { beat: 0, step: 0 }) };
+  }
+  return {
+    lessons,
+    answers: {
+      ...a,
+      ...(a.otherPath ?? fresh),
+      otherPath: { productCard, customers, plan, advert },
+      path,
+      // The practice orders are made again for her own work (or Mariam's).
+      orders: a.orders.filter((o) => !(o.round === 0 && o.sample)),
+      launch: learn && running ? { ...a.launch, pausedOn: dayKey(new Date()) } : a.launch,
+    },
+  };
+}
 
 /** Before notes were a list there was one recording and no column. Keep it, as an idea to try. */
 function upgradeKst(k?: Partial<KeepStopTry> & { recording?: string }): KeepStopTry {
@@ -466,6 +572,8 @@ type State = Saved & {
   reach: (id: LessonId, beat: number, step?: number) => void;
   setFeel: (id: LessonId, level: FaceLevel) => void;
   completeLesson: (id: LessonId) => void;
+  /** Her Module 4 choice: selling, learning for now, or a service. Nothing she made is lost. */
+  choosePath: (path: SalesPath) => void;
   setAnswers: (patch: Partial<Answers> | ((a: Answers) => Partial<Answers>)) => void;
   addBadge: (badge: string) => void;
   setLastScreen: (route?: string) => void;
@@ -515,7 +623,16 @@ export const useStore = create<State>()(
         }),
       setFeel: (id, level) => set((st) => ({ lessons: { ...st.lessons, [id]: { ...st.lessons[id], feel: level } } })),
       completeLesson: (id) =>
-        set((st) => ({ lessons: { ...st.lessons, [id]: { ...st.lessons[id], beat: 3, done: true } } })),
+        set((st) => {
+          const how = moduleOf(id) !== 4 ? {} : st.answers.path === 'learn' ? { learnDone: true } : { realDone: true };
+          const seen = Object.entries(TOPIC_LESSON).some(([t, l]) => l === id && st.answers.learned.know[t as TopicId] === 'again');
+          return {
+            lessons: { ...st.lessons, [id]: { ...st.lessons[id], beat: 3, done: true, ...how } },
+            // A lesson she wanted to see again is done: it leaves the list on Home.
+            ...(seen && { answers: { ...st.answers, learned: { ...st.answers.learned, seen: [...new Set([...(st.answers.learned.seen ?? []), id])] } } }),
+          };
+        }),
+      choosePath: (path) => set((st) => changePath(st, path)),
       setAnswers: (patch) =>
         set((st) => ({ answers: { ...st.answers, ...(typeof patch === 'function' ? patch(st.answers) : patch) } })),
       addBadge: (badge) => set((st) => (st.badges.includes(badge) ? {} : { badges: [...st.badges, badge] })),
@@ -560,18 +677,28 @@ export const doneCount = (lessons: Lessons, m: ModuleN = 1) => MODULES[m].filter
 
 export const moduleDone = (lessons: Lessons, m: ModuleN) => doneCount(lessons, m) === MODULES[m].length;
 
+/** A real launch she has started. (Pretend launches in older saves do not count.) */
+export const launchStarted = (l: Launch) => !!l.start && !l.pretend;
+
 /** The launch is over when she ended it, or ticked the last task (4.3 opens then). */
-export const launchOver = (l: Launch) => !!l.ended;
+export const launchOver = (l: Launch) => launchStarted(l) && !!l.ended;
+
+/** Is a real launch running? It waits while she is "learning for now". */
+export const launchRunning = (a: Pick<Answers, 'launch' | 'path'>) => a.path !== 'learn' && launchStarted(a.launch) && !a.launch.ended;
+
+/** 4.3 and 4.4 look back at a launch, or at what she learned in the course ("I'm learning for now", or no launch yet). */
+export const lookBack = (a: Pick<Answers, 'launch' | 'path'>): 'launch' | 'learning' => (a.path === 'learn' || !launchStarted(a.launch) ? 'learning' : 'launch');
 
 /**
  * A lesson is open when every lesson before it is done (a module opens when the one before it is finished).
- * Finished lessons always stay open, so she can do them again. 4.3 also waits for the launch to end.
+ * Finished lessons always stay open, so she can do them again. 4.3 also waits for the launch to end,
+ * but never when she is learning for now (user decision, 22 December 2026).
  */
-export const isUnlocked = (lessons: Lessons, id: LessonId, launch?: Launch) => {
+export const isUnlocked = (lessons: Lessons, id: LessonId, a?: Pick<Answers, 'launch' | 'path'>) => {
   if (lessons[id].done) return true;
   const i = LESSONS.indexOf(id);
   if (i > 0 && !lessons[LESSONS[i - 1]].done) return false;
-  if (id === '4.3' && launch && !launchOver(launch)) return false;
+  if (id === '4.3' && a && a.path !== 'learn' && !launchOver(a.launch)) return false;
   return true;
 };
 

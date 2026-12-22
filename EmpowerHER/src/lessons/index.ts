@@ -1,5 +1,5 @@
 import type { IconName } from '@/components/Icon';
-import type { LessonId } from '@/store';
+import { Answers, LessonId, lookBack } from '@/store';
 
 import { FeelScreen, WatchScreen } from './common';
 import { ScreenDef, withSteps } from './engine';
@@ -23,20 +23,20 @@ import { AdvertScreen, CustomersScreen, KitRecap, LengthScreen, PathScreen, Plan
 import { BoardScreen, DepositCardsScreen, DepositQuizScreen, MessagesScreen as ReadyMessagesScreen, PlanRecap, ReadyScreen, SayNoScreen } from './m4/l42';
 import { BetterScreen, HeardScreen, KstScreen, ProudScreen, ResultsCardScreen, ResultsScreen } from './m4/l43';
 import { CertScreen, KitPageScreen, KstRecap, NextStepScreen, ThenNowScreen } from './m4/l44';
+import { ForMeScreen, HelpScreen, KnowScreen, LearnedCardScreen, LearnedRecap, LearnNextScreen, ThoughtsScreen, WellScreen } from './m4/learn';
 import { IntroRecord, SafeSpace } from './welcome';
 
 // Every lesson runs Watch → Do → Show → Feel (curriculum.md section 3). Steps are in curriculum order.
 // Recap is the first step of Watch in lessons 1.2 to 1.4. Feel comes last in every lesson.
 // Keep MIX_STEP (ideas.tsx) and CHOOSE_STEP (practice.tsx) in step with the order below.
+/** The 8 confidence questions: in 1.1, and again in 4.4 for everyone. */
+const METER = Array.from({ length: 8 }, (_, i): ScreenDef => ({ beat: 'do', Comp: MeterScreen, arg: i }));
+
 const LESSON_SCREENS: Record<LessonId, ScreenDef[]> = {
   '1.1': [
     { beat: 'watch', Comp: WatchScreen },
     { beat: 'do', Comp: SafeSpace },
-    ...Array.from({ length: 8 }, (_, i): ScreenDef => ({
-      beat: 'do',
-      Comp: MeterScreen,
-      arg: i,
-    })),
+    ...METER,
     { beat: 'do', Comp: SkillsScreen },
     { beat: 'do', Comp: StrengthsScreen },
     { beat: 'show', Comp: IntroRecord },
@@ -193,14 +193,41 @@ const LESSON_SCREENS: Record<LessonId, ScreenDef[]> = {
   '4.4': [
     { beat: 'watch', Comp: KstRecap },
     { beat: 'do', Comp: NextStepScreen },
+    // The same 8 questions as in Module 1, then her answers side by side (user decision, 22 December 2026). METER_STEP in l44.tsx is the first.
+    ...METER,
     { beat: 'do', Comp: ThenNowScreen },
     { beat: 'show', Comp: KitPageScreen },
     { beat: 'show', Comp: CertScreen },
   ],
 };
 
-export function lessonScreens(id: LessonId) {
-  return withSteps([...LESSON_SCREENS[id], { beat: 'feel', Comp: FeelScreen }]);
+// "I'm learning for now" (user decision, 22 December 2026): no launch, so 4.1 has no launch length,
+// and 4.3 and 4.4 look back at what she learned in the whole course.
+const LEARN_SCREENS: Partial<Record<LessonId, ScreenDef[]>> = {
+  '4.1': LESSON_SCREENS['4.1'].filter((d) => d.Comp !== LengthScreen),
+  '4.3': [
+    { beat: 'do', Comp: WellScreen },
+    { beat: 'do', Comp: KnowScreen },
+    { beat: 'do', Comp: ThoughtsScreen },
+    { beat: 'do', Comp: ForMeScreen },
+    { beat: 'do', Comp: HelpScreen },
+    { beat: 'do', Comp: BetterScreen },
+    { beat: 'show', Comp: LearnedCardScreen },
+  ],
+  '4.4': [
+    { beat: 'watch', Comp: LearnedRecap },
+    { beat: 'do', Comp: LearnNextScreen },
+    ...METER,
+    { beat: 'do', Comp: ThenNowScreen },
+    { beat: 'show', Comp: KitPageScreen },
+    { beat: 'show', Comp: CertScreen },
+  ],
+};
+
+export function lessonScreens(id: LessonId, a: Pick<Answers, 'launch' | 'path'>) {
+  const learning = id === '4.1' ? a.path === 'learn' : lookBack(a) === 'learning';
+  const list = (learning && LEARN_SCREENS[id]) || LESSON_SCREENS[id];
+  return withSteps([...list, { beat: 'feel', Comp: FeelScreen }]);
 }
 
 export const LESSON_ICONS: Record<LessonId, IconName> = {

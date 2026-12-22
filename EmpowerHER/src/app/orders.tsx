@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { BottomBar, PrimaryButton, Screen, Title, TopBar } from '@/components';
-import { M4Note, boardOrders, OrderBoard, OrderSheet, useSales } from '@/lessons/m4/ui';
+import { M4Note, boardOrders, boardRound, OrderBoard, OrderSheet, useSales } from '@/lessons/m4/ui';
 import { s } from '@/strings';
 import { Order, useStore } from '@/store';
 
@@ -25,7 +25,7 @@ export default function Orders() {
       <OrderBoard orders={boardOrders(a)} info={info} onOpen={setOpen} />
       <M4Note icon="wallet" text={s.m4.board.paidNote} />
       <M4Note icon="lock" tone="rose" text={s.m4.board.privateNote} />
-      {open && <OrderSheet order={open === 'new' ? null : open} info={info} round={a.launch.round} onClose={() => setOpen(null)} />}
+      {open && <OrderSheet order={open === 'new' ? null : open} info={info} round={boardRound(a)} onClose={() => setOpen(null)} />}
     </Screen>
   );
 }

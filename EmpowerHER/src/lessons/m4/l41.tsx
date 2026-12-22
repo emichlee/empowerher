@@ -49,12 +49,10 @@ import {
   DeleteSheet,
   endText,
   Label,
-  LengthSlider,
-  lengthText,
+  LengthPicker,
   M4Note,
   newId,
   NumberBox,
-  OwnLengthSheet,
   PlanLine,
   ProductCardView,
   RemoveButton,
@@ -116,14 +114,14 @@ export function KitRecap({ id, beat, next, back }: LessonCtx) {
 // TODO: check with CSB — what learners may legally do (selling, services); the app gives no legal advice until CSB confirms.
 export function PathScreen({ id, beat, next, back }: LessonCtx) {
   const path = useStore((st) => st.answers.path);
-  const set = useSet();
+  const choose = useStore((st) => st.choosePath);
   return (
     <Screen bottom={<Next onPress={next} disabled={!path} />}>
       <TopBar label={label(id)} beat={beat} onBack={back} />
       <Title size={24} sub={M.path.sub}>
         {M.path.title}
       </Title>
-      <PathChoices path={path} onPick={(p) => set({ path: p })} />
+      <PathChoices path={path} onPick={choose} />
       <PathFeedback path={path} />
     </Screen>
   );
@@ -512,42 +510,25 @@ export function PlanCard({ a, info, onEdit }: { a: Answers; info: SalesInfo; onE
 }
 
 // S7 and S8: How long is my launch? A week slider, 2 weeks by default, or her own time.
+// Not shown to "I'm learning for now": there is no launch (lessons/index.ts).
 export function LengthScreen({ id, beat, next, back }: LessonCtx) {
   const days = useStore((st) => st.answers.launchDays);
-  const practice = useStore((st) => st.answers.path === 'learn');
   const { service } = useSales();
   const set = useSet();
-  const [own, setOwn] = useState(false);
-  const weeks = days % 7 === 0;
   return (
     <Screen bottom={<Next onPress={next} />}>
       <TopBar label={label(id)} beat={beat} onBack={back} />
-      <Title size={24} sub={practice ? undefined : service ? M.length.subService : M.length.sub}>
+      <Title size={24} sub={service ? M.length.subService : M.length.sub}>
         {M.length.title}
       </Title>
-      {practice ? (
-        <M4Note icon="calendar" tone="rose" text={`${M.length.practiceTitle}: ${M.length.practiceText}`} />
-      ) : (
-        <>
-          <View style={[{ alignItems: 'center', gap: 4, paddingTop: 22, paddingHorizontal: 16, paddingBottom: 14, borderRadius: 28, backgroundColor: colors.white }, shadow.card]}>
-            <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts[900], fontSize: 52, lineHeight: 58, color: colors.coral }}>
-              {weeks ? days / 7 : days}
-            </Text>
-            <Text style={{ fontFamily: fonts[900], fontSize: 18, color: colors.plum }}>{lengthText(days).replace(/^\d+ /, '')}</Text>
-            <View style={{ alignSelf: 'stretch', marginTop: 10 }}>
-              <LengthSlider days={days} onChange={(d) => set({ launchDays: d })} onOwn={() => setOwn(true)} />
-            </View>
-          </View>
-          <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Dot icon="calendar" bg="#DDF0E5" color="#2F7A55" />
-            <Text style={{ flex: 1, fontFamily: fonts[800], fontSize: 15, lineHeight: 21, color: colors.ink }}>
-              {M.length.tasks} {M.length.ends(endText(days))}
-            </Text>
-          </Box>
-          <Text style={{ fontFamily: fonts[700], fontSize: 14, color: colors.muted, textAlign: 'center' }}>{M.length.later}</Text>
-        </>
-      )}
-      <OwnLengthSheet visible={own} days={days} onClose={() => setOwn(false)} onSave={(d) => set({ launchDays: d })} />
+      <LengthPicker days={days} onChange={(d) => set({ launchDays: d })} />
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <Dot icon="calendar" bg="#DDF0E5" color="#2F7A55" />
+        <Text style={{ flex: 1, fontFamily: fonts[800], fontSize: 15, lineHeight: 21, color: colors.ink }}>
+          {M.length.tasks} {M.length.ends(endText(days))}
+        </Text>
+      </Box>
+      <Text style={{ fontFamily: fonts[700], fontSize: 14, color: colors.muted, textAlign: 'center' }}>{M.length.later}</Text>
     </Screen>
   );
 }

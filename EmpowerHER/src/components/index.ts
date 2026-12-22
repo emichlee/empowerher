@@ -13,6 +13,7 @@ export * from './Sheet';
 export * from './Voice';
 export * from './FaceSlider';
 export * from './BottomNav';
+export * from './ModuleCards';
 export * from './Confetti';
 export * from './DevReset';
 export * from './Word';

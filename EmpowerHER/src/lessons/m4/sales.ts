@@ -1,4 +1,4 @@
-import type { Order } from '../../store';
+import type { Order, PlanStep, RoundPlan } from '../../store';
 
 // Pure functions for Module 4 (curriculum.md section 6). Checked by scripts/check-money.mjs.
 // No imports apart from types, so Node can load this file directly. (sen, dayKey and fromKey are the same as in m3/money.ts.)
@@ -137,3 +137,54 @@ export function launchDay(start: string, today: string, pausedOn?: string) {
 
 /** After a pause, the launch moves on by the days she paused, so nothing is missed. */
 export const resumeStart = (start: string, pausedOn: string, today: string) => addDays(start, Math.max(0, daysBetween(pausedOn, today)));
+
+// ---- Her own round plan (4.4 "Do another round"; user decision, 22 December 2026) ----
+// From round 2 she writes the plan. The app gives the template: a box for each day, for each week, or both.
+
+/** How many weeks a round touches: 5 days = 1, 2 weeks = 2, 10 days = 2. */
+export const weeksOf = (days: number) => Math.ceil(clampDays(days) / 7);
+
+/** The app suggests one way to plan: day by day for up to 2 weeks, week by week for longer. */
+export const suggestView = (days: number): 'day' | 'week' => (days <= 14 ? 'day' : 'week');
+
+/** The day boxes, first day first: 5 days from a Tuesday = Tue to Sat. A round over 1 week has 7 boxes, which come back every week. 0 = Sunday. */
+export function dayBoxes(days: number, start: string): number[] {
+  const first = fromKey(start).getDay();
+  return Array.from({ length: Math.min(7, clampDays(days)) }, (_, i) => (first + i) % 7);
+}
+
+/** One step of her plan on one day (or in one week). key is unique, and stays the same if the round is paused and moves on. */
+export type PlanTask = { key: string; step: PlanStep; kind: 'day' | 'week'; day: number; week: number };
+
+/** Every step in the round, in order. */
+export function planTasks(plan: Pick<RoundPlan, 'day' | 'week' | 'view'>, days: number, start: string): PlanTask[] {
+  const d = clampDays(days);
+  const first = fromKey(start).getDay();
+  const out: PlanTask[] = [];
+  const boxes = dayBoxes(d, start);
+  for (let w = 0; w < weeksOf(d); w++) {
+    if (plan.view !== 'day') for (const step of plan.week[w] ?? []) out.push({ key: `${step.id}-w${w}`, step, kind: 'week', day: w * 7, week: w });
+    if (plan.view === 'week') continue;
+    for (let i = 0; i < 7 && w * 7 + i < d; i++) for (const step of plan.day[(first + i) % 7] ?? []) out.push({ key: `${step.id}-w${w}`, step, kind: 'day', day: w * 7 + i, week: w });
+  }
+  // A short round that starts later than she planned: steps for a day outside the round move to the last day, so none is lost.
+  if (plan.view !== 'week' && d < 7)
+    for (let wd = 0; wd < 7; wd++) if (!boxes.includes(wd)) for (const step of plan.day[wd] ?? []) out.push({ key: `${step.id}-w0`, step, kind: 'day', day: d - 1, week: 0 });
+  return out;
+}
+
+/**
+ * What to show on Home: today's steps, this week's steps, and earlier steps that are still open (she can do them or leave them).
+ * With nothing for today, "next" is the next step to come.
+ */
+export function planToday(tasks: readonly PlanTask[], ticked: Readonly<Record<string, unknown>>, dayIndex: number) {
+  const week = Math.floor(dayIndex / 7);
+  const today = tasks.filter((t) => t.kind === 'day' && t.day === dayIndex);
+  const thisWeek = tasks.filter((t) => t.kind === 'week' && t.week === week);
+  const earlier = tasks.filter((t) => !ticked[t.key] && (t.kind === 'day' ? t.day < dayIndex && t.day > dayIndex - 7 : t.week < week));
+  const next = tasks.find((t) => !ticked[t.key] && (t.kind === 'day' ? t.day > dayIndex : t.week > week));
+  return { today, thisWeek, earlier, next };
+}
+
+/** How many steps are in the plan, and how many she has ticked. */
+export const planCount = (tasks: readonly PlanTask[], ticked: Readonly<Record<string, unknown>>) => ({ done: tasks.filter((t) => ticked[t.key]).length, of: tasks.length });

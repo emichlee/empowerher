@@ -9,7 +9,7 @@ import { PathChoices, PathFeedback } from '@/lessons/m4/l41';
 import { launchDay } from '@/lessons/m4/sales';
 import { todayKey } from '@/lessons/m4/ui';
 import { s } from '@/strings';
-import { doneCount, isModuleN, isUnlocked, Launch, LessonId, MODULES, SalesPath, useStore } from '@/store';
+import { doneCount, isModuleN, isUnlocked, Launch, launchStarted, LessonId, MODULES, SalesPath, useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
 // New screen N1 (Module 1) and M1 (Module 2): a module's 4 lessons. Each opens after the one before it.
@@ -19,14 +19,15 @@ export default function ModulePage() {
   const lastScreen = useStore((st) => st.lastScreen);
   const launch = useStore((st) => st.answers.launch);
   const path = useStore((st) => st.answers.path);
+  const learn = path === 'learn';
 
   const m = Number(n);
   if (!isModuleN(m)) return <Redirect href="/home" />;
 
   const list = MODULES[m] as readonly LessonId[];
   const done = doneCount(lessons, m);
-  // 4.3 waits for the launch to end (curriculum.md section 6).
-  const current = list.find((id) => !lessons[id].done && isUnlocked(lessons, id, launch));
+  // 4.3 waits for the launch to end (curriculum.md section 6), but not when she is learning for now.
+  const current = list.find((id) => !lessons[id].done && isUnlocked(lessons, id, { launch, path }));
 
   const open = (id: LessonId) => {
     // Resume a half-finished lesson where she left off.
@@ -36,12 +37,12 @@ export default function ModulePage() {
 
   return (
     <Screen>
-      <TopBar label={s.home.moduleN(m)} onBack={() => (router.canGoBack() ? router.back() : router.replace('/home'))} />
+      <TopBar label={s.home.moduleN(m)} onBack={() => (router.canGoBack() ? router.back() : router.replace('/modules' as Href))} />
       <View style={{ gap: 6 }}>
         <Text accessibilityRole="header" style={{ fontFamily: fonts[900], fontSize: 30, lineHeight: 36, color: colors.plum }}>
           {s.modules[m - 1]}
         </Text>
-        <Text style={{ fontFamily: fonts[700], fontSize: 16, lineHeight: 22, color: colors.muted }}>{s.module1.subs[m]}</Text>
+        <Text style={{ fontFamily: fonts[700], fontSize: 16, lineHeight: 22, color: colors.muted }}>{m === 4 && learn ? s.module1.subLearn : s.module1.subs[m]}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 4 }}>
           <View style={{ flex: 1, height: 10, borderRadius: 999, backgroundColor: colors.track, overflow: 'hidden' }}>
             <View style={{ width: `${(done / list.length) * 100}%`, height: '100%', borderRadius: 999, backgroundColor: colors.plum }} />
@@ -55,11 +56,12 @@ export default function ModulePage() {
           <Fragment key={id}>
             <Bubble
               id={id}
+              name={(learn && s.lesson.namesLearn[id]) || s.lesson.names[id]}
               state={lessons[id].done ? 'done' : id === current ? 'current' : 'locked'}
               resuming={id === current && !!lastScreen?.startsWith(`/lesson/${id}/`)}
               onPress={() => open(id)}
             />
-            {id === '4.2' && <LaunchRow launch={launch} ready={lessons['4.2'].done} practice={path === 'learn'} />}
+            {id === '4.2' && (learn ? <StepsRow /> : <LaunchRow launch={launch} ready={lessons['4.2'].done} looked={lessons['4.3'].done} />)}
           </Fragment>
         ))}
       </View>
@@ -79,7 +81,7 @@ const MP = s.m4.modulePage;
 /** Module 4: her start choice, which she can change any time. */
 function PathChip({ path }: { path: SalesPath }) {
   const [open, setOpen] = useState(false);
-  const setAnswers = useStore((st) => st.setAnswers);
+  const choosePath = useStore((st) => st.choosePath);
   return (
     <>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap', marginTop: 6 }}>
@@ -98,30 +100,34 @@ function PathChip({ path }: { path: SalesPath }) {
         </Pressable>
       </View>
       <Sheet visible={open} onClose={() => setOpen(false)} title={P.changeTitle}>
-        <Text style={{ fontFamily: fonts[700], fontSize: 15, lineHeight: 21, color: colors.muted }}>{P.changeSub}</Text>
-        <PathChoices path={path} onPick={(p) => setAnswers({ path: p })} />
+        <Text style={{ fontFamily: fonts[700], fontSize: 15, lineHeight: 21, color: colors.muted }}>{path === 'learn' ? P.changeSubLearn : P.changeSub}</Text>
+        <PathChoices path={path} onPick={choosePath} />
         <PathFeedback path={path} />
       </Sheet>
     </>
   );
 }
 
-/** Module 4: the launch sits between lesson 4.2 and 4.3. */
-function LaunchRow({ launch, ready, practice }: { launch: Launch; ready: boolean; practice: boolean }) {
-  const running = !!launch.start && !launch.ended;
-  const over = !!launch.ended;
-  const day = launch.start ? Math.min(launch.days, launchDay(launch.start, todayKey(), launch.pausedOn) + 1) : 0;
-  const line = over ? MP.launchDone : running ? MP.launchGoing(day, launch.days) : ready ? MP.launchOpen : MP.launchLocked;
+/** Module 4: the launch sits between lesson 4.2 and 4.3. Tap to start it, see it on Home, or plan the next round. */
+function LaunchRow({ launch, ready, looked }: { launch: Launch; ready: boolean; looked: boolean }) {
+  // A pretend launch in an older save was not a launch.
+  const started = launchStarted(launch);
+  const running = started && !launch.ended;
+  const over = started && !!launch.ended;
+  const day = started ? Math.min(launch.days, launchDay(launch.start!, todayKey(), launch.pausedOn) + 1) : 0;
+  const line = over ? (looked ? MP.launchNext : MP.launchDone) : running ? MP.launchGoing(day, launch.days) : ready ? MP.launchOpen : MP.launchLocked;
   const live = running || over;
+  // Her plan is ready ("Start my launch" is the last screen of 4.2), or she looked back and can plan again.
+  const href = running ? '/home' : over ? (looked ? '/round' : undefined) : ready ? (lessonUrl('4.2', 'show') as string) : undefined;
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${MP.launch}. ${line}`}
-      aria-disabled={!running}
+      aria-disabled={!href}
       onPress={() => {
-        if (!running) return;
+        if (!href) return;
         tap();
-        router.push('/home');
+        router.push(href as Href);
       }}
       style={[
         { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 28, borderWidth: 2, borderStyle: live ? 'solid' : 'dashed', borderColor: running ? colors.coral : colors.track, backgroundColor: running ? '#FFF4F0' : colors.white },
@@ -130,7 +136,7 @@ function LaunchRow({ launch, ready, practice }: { launch: Launch; ready: boolean
         <Icon name="rocket" size={24} color={over ? colors.success : running ? colors.white : colors.muted} />
       </View>
       <View style={{ flex: 1, gap: 2 }}>
-        <Text style={{ fontFamily: fonts[800], fontSize: 13, color: colors.muted }}>{practice || launch.pretend ? MP.launchPractice : MP.launchLabel}</Text>
+        <Text style={{ fontFamily: fonts[800], fontSize: 13, color: colors.muted }}>{started && launch.round > 1 ? MP.launchRound(launch.round) : MP.launchLabel}</Text>
         <Text style={{ fontFamily: fonts[900], fontSize: 17, lineHeight: 22, color: colors.ink }}>{MP.launch}</Text>
         <Text style={{ fontFamily: fonts[700], fontSize: 13, lineHeight: 18, color: over ? colors.success : running ? colors.coral : colors.muted }}>{line}</Text>
       </View>
@@ -138,26 +144,51 @@ function LaunchRow({ launch, ready, practice }: { launch: Launch; ready: boolean
         <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: colors.successFill, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="check" size={16} strokeWidth={3} color={colors.white} />
         </View>
-      ) : running ? (
+      ) : href ? (
         <Icon name="arrow" size={20} color={colors.coral} />
       ) : null}
     </Pressable>
   );
 }
 
+/** "I'm learning for now": the launch is something to read, whenever she wants. It never locks a lesson. */
+function StepsRow() {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${s.m4.launchSteps.title}. ${MP.stepsLabel}. ${MP.stepsLine}`}
+      onPress={() => {
+        tap();
+        router.push('/launch-steps' as Href);
+      }}
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 14, borderRadius: 28, borderWidth: 2, borderStyle: 'dashed', borderColor: '#D9C3E0', backgroundColor: colors.white, opacity: pressed ? 0.9 : 1 })}>
+      <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: '#E7DDF4', alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name="book" size={24} color={colors.plum} />
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={{ fontFamily: fonts[800], fontSize: 13, color: colors.muted }}>{MP.stepsLabel}</Text>
+        <Text style={{ fontFamily: fonts[900], fontSize: 17, lineHeight: 22, color: colors.ink }}>{s.m4.launchSteps.title}</Text>
+        <Text style={{ fontFamily: fonts[700], fontSize: 13, lineHeight: 18, color: colors.muted }}>{MP.stepsLine}</Text>
+      </View>
+      <Icon name="arrow" size={20} color={colors.coral} />
+    </Pressable>
+  );
+}
+
 function Bubble({
   id,
+  name,
   state,
   resuming,
   onPress,
 }: {
   id: LessonId;
+  name: string;
   state: 'done' | 'current' | 'locked';
   resuming: boolean;
   onPress: () => void;
 }) {
   const [hint, showHint] = useSoon();
-  const name = s.lesson.names[id];
   const minutes = s.module1.minutes(s.lesson.minutes[id]);
   const icon = LESSON_ICONS[id];
 

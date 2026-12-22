@@ -1,12 +1,16 @@
 import type { IconName } from '@/components/Icon';
 import { s } from '@/strings';
-import type { Answers, LessonId } from '@/store';
+import { Answers, launchOver, launchStarted, LessonId } from '@/store';
 import type { Tint } from '@/theme';
 
 // "My Business Kit": everything she made in Module 1, in lesson order.
 // Each item is listed only once she has made something for it.
 
 export type KitId = keyof typeof s.kit.items;
+
+/** Has she put anything on her "What I learned" card? */
+const hasLearned = ({ learned: l }: Answers) =>
+  Object.values(l.know).some(Boolean) || Object.values(l.thoughts).some((t) => t && (t.picks.length || t.text || t.recording)) || !!l.forMe || l.help.length > 0;
 
 export const KIT: { id: KitId; icon: IconName; tint: Tint; lesson: LessonId; count: (a: Answers) => string | null }[] = [
   { id: 'map', icon: 'hand', tint: 'coral', lesson: '1.1', count: (a) => (a.skills.length ? s.kit.cards(a.skills.length) : null) },
@@ -53,8 +57,10 @@ export const KIT: { id: KitId; icon: IconName; tint: Tint; lesson: LessonId; cou
   { id: 'productCard', icon: 'tag', tint: 'coral', lesson: '4.1', count: (a) => (a.productCard.saved ? '' : null) },
   { id: 'planCard', icon: 'flag', tint: 'lilac', lesson: '4.1', count: (a) => (a.plan.checked ? '' : null) },
   { id: 'advert', icon: 'mic', tint: 'amber', lesson: '4.1', count: (a) => (a.advert.mode ? '' : null) },
-  { id: 'results', icon: 'trend', tint: 'mint', lesson: '4.3', count: (a) => (a.launch.ended ? '' : null) },
-  { id: 'proudWall', icon: 'image', tint: 'pink', lesson: '4.3', count: (a) => (a.proud.length ? s.kit.photosCount(a.proud.length) : a.launch.start ? '' : null) },
+  { id: 'results', icon: 'trend', tint: 'mint', lesson: '4.3', count: (a) => (launchOver(a.launch) ? '' : null) },
+  // "I'm learning for now": what she learned in the course, instead of results.
+  { id: 'learned', icon: 'book', tint: 'mint', lesson: '4.3', count: (a) => (hasLearned(a) ? '' : null) },
+  { id: 'proudWall', icon: 'image', tint: 'pink', lesson: '4.3', count: (a) => (a.proud.length ? s.kit.photosCount(a.proud.length) : launchStarted(a.launch) ? '' : null) },
   { id: 'certificate', icon: 'award', tint: 'yellow', lesson: '4.4', count: (a) => (a.certMade ? '' : null) },
 ];
 

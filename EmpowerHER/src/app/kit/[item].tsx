@@ -19,6 +19,7 @@ import { SavingPlanCard } from '@/lessons/m3/l33';
 import { SafeMoneyCard } from '@/lessons/m3/l34';
 import { advertText, PlanCard, VideoPlayer } from '@/lessons/m4/l41';
 import { ResultsCardView } from '@/lessons/m4/l43';
+import { LearnedCard, LearnedVoices } from '@/lessons/m4/learn';
 import { CertificateBlock } from '@/lessons/m4/l44';
 import { AddProudSheet, capture, ProductCardView, ProudPhotoSheet, ProudWall, salesInfo, shareImage } from '@/lessons/m4/ui';
 import { VisionPreview } from '@/lessons/vision';
@@ -248,6 +249,15 @@ function Body({ id, a }: { id: string; a: Answers }) {
         <ShareCard label={s.m4.resultsCard.share} file="my-results.png">
           <ResultsCardView a={a} />
         </ShareCard>
+      );
+    case 'learned':
+      return (
+        <>
+          <ShareCard label={s.m4.learn.card.share} file="what-i-learned.png">
+            <LearnedCard a={a} />
+          </ShareCard>
+          <LearnedVoices a={a} />
+        </>
       );
     case 'proudWall':
       return <ProudKit photos={a.proud} />;

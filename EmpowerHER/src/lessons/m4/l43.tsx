@@ -5,15 +5,16 @@ import { Pressable, Text, View } from 'react-native';
 import { BottomBar, DashedButton, Icon, IconName, ListenButton, plain, PlayBar, PrimaryButton, PrivateNote, Screen, SecondaryButton, tap, Title, TopBar, VoiceSheet, Words, WordTip } from '@/components';
 import { s } from '@/strings';
 import { removeMedia } from '@/files';
-import { Answers, KstCol, KstNote, ProudPhoto, useStore } from '@/store';
+import { Answers, KstCol, KstNote, lookBack, ProudPhoto, RoundPlan, useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
 import { label, LessonCtx, lessonUrl } from '../engine';
-import { byWork } from '../work';
+import { byWork, workKind } from '../work';
+import { Pill } from '../m2/ui';
 import { plural, rm } from '../m3/money';
-import { GREEN_TXT, TeachCard } from '../m3/ui';
-import { launchTasks, soldLittle } from './sales';
-import { AddProudSheet, capture, DeleteSheet, longDate, M4Note, newId, ProudPhotoSheet, ProudWall, roundResults, salesInfo, SalesInfo, shareImage, useSales } from './ui';
+import { Feedback, GREEN_TXT, TeachCard } from '../m3/ui';
+import { planCount, planTasks, soldLittle } from './sales';
+import { AddProudSheet, asSeller, Box, capture, DeleteSheet, longDate, M4Note, newId, ProudPhotoSheet, ProudWall, roundResults, salesInfo, SalesInfo, shareImage } from './ui';
 
 // Lesson 4.3 Look back and improve (curriculum.md section 6). Screens S15 to S17.
 // The results are added up from her order board with small pure functions (sales.ts).
@@ -22,7 +23,7 @@ const M = s.m4;
 const R = M.results;
 
 /** Confetti-style shapes (no emoji), for the celebrate card. */
-function Shapes() {
+export function Shapes() {
   const bits: [number, number, string, number, boolean][] = [
     [20, 14, colors.accent, 20, false],
     [300, 24, '#E0B54A', 0, true],
@@ -39,7 +40,7 @@ function Shapes() {
   );
 }
 
-function Stat({ label: l, value, green }: { label: string; value: string; green?: boolean }) {
+export function Stat({ label: l, value, green }: { label: string; value: string; green?: boolean }) {
   return (
     <View style={[{ width: '47%', flexGrow: 1, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 20, backgroundColor: green ? '#F2FAF5' : colors.white }, shadow.card]}>
       <Words style={{ fontFamily: fonts[800], fontSize: 13, color: colors.muted }}>{l}</Words>
@@ -48,16 +49,17 @@ function Stat({ label: l, value, green }: { label: string; value: string; green?
   );
 }
 
-/** The 4 numbers: sold (of her goal), money in (paid only), cost, profit. */
+/** The 4 numbers: sold (of her goal, if it is a number), money in (paid only), cost, profit. */
 function StatGrid({ a, info }: { a: Answers; info: SalesInfo }) {
   const r = roundResults(a);
+  const counted = !a.launch.plan || a.launch.plan.goalKind === 'number';
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-      <Stat label={byWork(R.sold, info.work)} value={R.soldOf(r.sold, r.goal)} />
+      <Stat label={byWork(R.sold, info.work)} value={counted ? R.soldOf(r.sold, r.goal) : String(r.sold)} />
       <Stat label={R.moneyIn} value={rm(r.moneyIn)} />
       <Stat label={R.cost} value={r.hasCost ? rm(r.cost) : '?'} />
       <Stat label={R.profit} value={r.hasCost ? rm(r.profit) : '?'} green={r.hasCost && r.profit >= 0} />
-      {!info.practice && !r.hasCost && <View style={{ width: '100%' }}><M4Note icon="coins" tone="rose" text={R.noCost} /></View>}
+      {!r.hasCost && <View style={{ width: '100%' }}><M4Note icon="coins" tone="rose" text={R.noCost} /></View>}
     </View>
   );
 }
@@ -67,7 +69,11 @@ export function ResultsScreen({ id, beat, next, back }: LessonCtx) {
   const a = useStore((st) => st.answers);
   const info = salesInfo(a);
   const r = roundResults(a);
-  const little = soldLittle(r.sold, r.goal);
+  // A next round has her own plan. With her own goal, she says if she reached it (sales are not compared).
+  const plan = a.launch.plan;
+  const own = !!plan && plan.goalKind !== 'number';
+  const little = !own && soldLittle(r.sold, r.goal);
+  const steps = plan && a.launch.start ? planCount(planTasks(plan, a.launch.days, a.launch.start), a.launch.ticks) : undefined;
   return (
     <Screen
       bottom={
@@ -83,9 +89,11 @@ export function ResultsScreen({ id, beat, next, back }: LessonCtx) {
         <Text accessibilityRole="header" style={{ fontFamily: fonts[900], fontSize: 24, color: colors.white }}>
           {R.did}
         </Text>
-        <Text style={{ fontFamily: fonts[700], fontSize: 15, color: '#EBD9F0' }}>{info.practice ? R.practiced : r.sold ? R.started : R.tried}</Text>
+        <Text style={{ fontFamily: fonts[700], fontSize: 15, color: '#EBD9F0' }}>{r.sold ? R.started : R.tried}</Text>
       </View>
+      {own && plan && <ReachedBox plan={plan} />}
       <StatGrid a={a} info={info} />
+      {!!steps?.of && <M4Note icon="check" tone="green" text={M.round.card.steps(steps.done, steps.of)} />}
       {r.notPaid.length > 0 && <M4Note icon="clock" tone="rose" text={R.notPaid(r.notPaid.map((o) => o.nick).join(', '), rm(r.notPaidTotal))} />}
       {little && <M4Note icon="heart" tone="green" text={R.little} />}
       <Text style={{ fontFamily: fonts[700], fontSize: 13, color: colors.muted, textAlign: 'center' }}>
@@ -96,14 +104,41 @@ export function ResultsScreen({ id, beat, next, back }: LessonCtx) {
   );
 }
 
+/** "Did you reach your goal?" Yes, almost or not yet: every answer gets a kind reply. */
+function ReachedBox({ plan }: { plan: RoundPlan }) {
+  const reached = useStore((st) => st.answers.launch.reached);
+  const setAnswers = useStore((st) => st.setAnswers);
+  const Q = M.round.reached;
+  if (!plan.goalText && !plan.goalVoice) return null;
+  const reply = reached && Q.replies[reached];
+  return (
+    <>
+      <Box>
+        <Text accessibilityRole="header" style={{ fontFamily: fonts[900], fontSize: 18, color: colors.plum }}>
+          {Q.title}
+        </Text>
+        {plan.goalText ? <Text style={{ fontFamily: fonts[800], fontSize: 16, lineHeight: 22, color: colors.ink }}>“{plan.goalText}”</Text> : null}
+        {plan.goalVoice ? <PlayBar uri={plan.goalVoice} label={M.round.goal.voice} /> : null}
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {(['yes', 'almost', 'notYet'] as const).map((k) => {
+            const [icon, t] = Q.choices[k];
+            return <Pill key={k} label={t} icon={icon as IconName} on={reached === k} onPress={() => setAnswers((x) => ({ launch: { ...x.launch, reached: k } }))} />;
+          })}
+        </View>
+      </Box>
+      {reply && <Feedback head={reply[0]} text={reply[1]} />}
+    </>
+  );
+}
+
 // What customers said: her feedback voice notes play back; she taps what she heard most.
 export function HeardScreen({ id, beat, next, back }: LessonCtx) {
   const a = useStore((st) => st.answers);
   const setAnswers = useStore((st) => st.setAnswers);
   const info = salesInfo(a);
   const H = M.heard;
-  const notes = launchTasks(a.launch.days)
-    .map((t) => a.launch.ticks[t.key]?.recording)
+  const notes = Object.values(a.launch.ticks)
+    .map((t) => t.recording)
     .filter((u): u is string => !!u);
   const tags = byWork(H.tags, info.work);
   const toggle = (t: string) => setAnswers((x) => ({ heard: x.heard.includes(t) ? x.heard.filter((y) => y !== t) : [...x.heard, t] }));
@@ -162,7 +197,7 @@ export const KST_COLS: { id: KstCol; icon: IconName; color: string; bg: string }
 export function kstFeedback(a: Answers) {
   const info = salesInfo(a);
   const r = roundResults(a);
-  const well = info.practice ? M.kst.wellPractice : byWork(M.kst.well, info.work)(r.sold, plural(info.unit, r.sold), r.hasCost && r.profit > 0 ? rm(r.profit) : undefined);
+  const well = byWork(M.kst.well, info.work)(r.sold, plural(info.unit, r.sold), r.hasCost && r.profit > 0 ? rm(r.profit) : undefined);
   const t = a.keepStopTry.try[0];
   const said = a.keepStopTry.notes.some((n) => n.col === 'try');
   return { well, toTry: t ? M.kst.tryPick(t) : said ? M.kst.tryOwn : M.kst.tryNone };
@@ -349,8 +384,12 @@ export function KstScreen({ id, beat, next, back }: LessonCtx) {
 }
 
 // Make it better: short teaching cards, from the manual's vocational sessions (curriculum.md 4.3 step 5).
+// "I'm learning for now": the same cards as "If you start one day", in words for her own kind of work.
 export function BetterScreen({ id, beat, next, back }: LessonCtx) {
-  const { work } = useSales();
+  const a = useStore((st) => st.answers);
+  const learn = lookBack(a) === 'learning';
+  const work = learn ? workKind(a) : salesInfo(a).work;
+  const T = learn ? M.learn.better : M.better;
   return (
     <Screen
       bottom={
@@ -359,8 +398,8 @@ export function BetterScreen({ id, beat, next, back }: LessonCtx) {
         </BottomBar>
       }>
       <TopBar label={label(id)} beat={beat} onBack={back} />
-      <Title size={24} sub={M.better.sub}>
-        {M.better.title}
+      <Title size={24} sub={T.sub}>
+        {T.title}
       </Title>
       <View style={{ gap: 10 }}>
         {/* TODO: check with CSB — food hygiene guidance for home sellers ("Clean and safe" card). */}
@@ -368,7 +407,7 @@ export function BetterScreen({ id, beat, next, back }: LessonCtx) {
           <TeachCard key={t} icon={icon as IconName} title={t} text={d} right={<ListenButton flat size={40} label={`${s.common.listen}: ${plain(t)}`} />} />
         ))}
       </View>
-      <SecondaryButton label={M.better.openSheet} icon="tag" onPress={() => router.push('/kit/priceSheet')} />
+      {(!learn || a.priceSheet.saved) && <SecondaryButton label={M.better.openSheet} icon="tag" onPress={() => router.push('/kit/priceSheet')} />}
     </Screen>
   );
 }
@@ -397,8 +436,9 @@ export function ProudScreen({ id, beat, next, back }: LessonCtx) {
   );
 }
 
-/** Her results card (4.3 Show, My Kit): what she sold and earned, for this round. */
-export function ResultsCardView({ a }: { a: Answers }) {
+/** Her results card (4.3 Show, My Kit): what she sold and earned, for this round. Always her own launch, also while she is learning for now. */
+export function ResultsCardView({ a: all }: { a: Answers }) {
+  const a = asSeller(all);
   const info = salesInfo(a);
   const l = a.launch;
   return (
@@ -410,7 +450,7 @@ export function ResultsCardView({ a }: { a: Answers }) {
         <View style={{ flex: 1 }}>
           <Text style={{ fontFamily: fonts[900], fontSize: 19, lineHeight: 24, color: colors.plum }}>{info.name}</Text>
           <Text style={{ fontFamily: fonts[700], fontSize: 13, color: colors.muted }}>
-            {[M.resultsCard.round(Math.max(1, l.round)), l.start ? longDate(l.start) : '', info.practice ? M.practice : ''].filter(Boolean).join(' · ')}
+            {[M.resultsCard.round(Math.max(1, l.round)), l.start ? longDate(l.start) : ''].filter(Boolean).join(' · ')}
           </Text>
         </View>
       </View>

@@ -357,7 +357,7 @@ All numbers are examples. TODO: check with CSB that the prices feel right for le
    - cut a want;
    - spend less on a flexible cost;
    - earn a little more.
-6. **My own plan** (optional, about 3 min). "Plan only the money you look after. Rough numbers are fine." It is private and stays on this phone, and she can skip. Each line also has **"I don't know"** and **"Another person looks after this"** (user decision, 22 December 2026): that line is left out, with a kind note, and she can start with the practice family's number. The same 4 parts, with picture cards and a number pad. She can choose "about" amounts with quick buttons (RM50, RM100, RM200, more). If money changes a lot from month to month: "Use a low month. Then a good month feels like a bonus."
+6. **My own plan** (optional, about 3 min). "Plan only the money you look after. Rough numbers are fine." It is private and stays on this phone, and she can skip. Each line also has **"Or leave this part out: I don't know / Another person looks after this"** (user decision, 22 December 2026): that line is left out, with its **own** kind note for that part (for example Food: "Do you buy some of it? Then write only your part."). There are two different ways to skip: leave out one part (inside the card), or **"Skip this activity"** (the link at the bottom). The practice family's numbers are never offered here, because she has already seen their plan. TODO: check with CSB, the wording of the 7 notes. The same 4 parts, with picture cards and a number pad. She can choose "about" amounts with quick buttons (RM50, RM100, RM200, more). If money changes a lot from month to month: "Use a low month. Then a good month feels like a bonus."
 7. **Show:** the practice family budget card, or her own budget card if she made one.
 8. **Feel.**
 
@@ -396,7 +396,7 @@ This lesson has the most teaching. The main message: **a price is not a guess. L
    - Profit near zero: "You're working for free. Count your time."
    - Fair: "RM4.50 a jar. 20 jars a week = RM90 profit."
    - Very high: "Check the market. Will people pay this? Tell them why it's special."
-7. **My price** (about 1 min). She sets her price and picks her strategy. The app saves her **price sheet** (cost per item, price, profit per item, strategy, bundle price if any). Her price fills in her Module 2 poster and practice shop; she can change it there.
+7. **My price** (about 1 min). She sets her price and picks her strategy. The price starts as the one she set on her own slider in the profit game, every time she changes it (user decision, 22 December 2026). The app saves her **price sheet** (cost per item, price, profit per item, strategy, bundle price if any). Her price fills in her Module 2 poster and practice shop; she can change it there.
 8. **Hold your price** (about 2 min). This is the manual's pricing role play. A customer says: "Your jar is RM10. Can I pay RM7?" She picks a reply:
    - "OK, RM7." Feedback: "You were kind. But at RM7 you may lose money. Try offering something else."
    - "No." Feedback: "You kept your price, well done. Try saying it kindly, and give another choice."
@@ -552,16 +552,16 @@ The lesson numbers are now 4.1 to 4.4, to match the app ("Module 4: My business"
 | 4.1 Plan a small test | about 15 min | Product card, plan card, launch length, advert (video or voice note) |
 | 4.2 Take orders without stress | about 14 min | Order board ready, message templates |
 | Launch (her chosen weeks) | about 5 min a day | Orders, sales, customer feedback |
-| 4.3 Look back and improve | about 14 min | Results card, keep-stop-try, proud wall |
-| 4.4 What's next for me? | about 12 min | Next-round plan, Business Kit page, certificate |
+| 4.3 Look back and improve | about 14 min | Results card, keep-stop-try, proud wall (learning for now: a "What I learned" card) |
+| 4.4 What's next for me? | about 14 min | Next-round plan, confidence then and now, Business Kit page, certificate |
 
 **Privacy on this module.** Customers are saved by **nickname only** (for example "Kak Siti", "Neighbour 3B"). The app never asks for or stores a customer's phone number or address; chats happen in her own WhatsApp. A pickup area is fine; a home address never.
 
 **If she is not ready to sell yet.** That is completely OK. Some women want to learn about business as one option for later, and that is a good reason to take this module. At the start of 4.1 she chooses one of:
 - **"I want to start selling"**: the full module with a real launch.
-- **"I'm learning for now"**: everything works as practice with Mariam's Sambal; the launch is a pretend 1-week practice with sample orders and no real selling. The app says: "That's OK. Learning about business is a great first step. When you have an idea, or want to start for real, you can do this module again, or any module."
+- **"I'm learning for now"**: 4.1 and 4.2 work as practice with Mariam's Sambal. **There is no launch, and nothing waits for one** (user decision, 22 December 2026, replacing the pretend 1-week launch). "How a launch works" is optional reading: the launch steps, as something to learn from if she chooses to try one day. Lessons 4.3 and 4.4 have their own version for her: she looks back at what she learned about business in the whole course, not at sales (see "4.3 for learners" and "4.4 for learners"). The app says: "That's OK. Learning about business is a great first step. When you have an idea, or want to start for real, you can do this module again, or any module."
 - **"I want to offer a service"** (sewing repairs, henna, cooking for a neighbour's event): the full module, with "service" wording and no stock or batch.
-She can change her choice any time from the Module 4 page. Her plan and kit are always saved.
+She can change her choice any time from the Module 4 page. Her plan and kit are always saved. If she changes from learning to selling (or a service), the Module 4 lessons open again for her own work, and her first real launch is round 1. Changing back brings her finished lessons back.
 
 ### Lesson 4.1: Plan a small test (about 15 minutes)
 
@@ -587,7 +587,7 @@ She can change her choice any time from the Module 4 page. Her plan and kit are 
    - **My goal:** "Sell [10] [jars]". She picks the number;
    - **My batch:** how many she will make first (it suggests the goal number, so nothing is wasted).
    This is the manual's 5-part business plan (Example A), made short.
-7. **How long is my launch?** (about 1 min). A slider in weeks: **1, 2, 3, 4, 5, 6, then "My own"**. The default is **2 weeks**. "My own" opens a picker for any number of days or weeks (from 3 days to 12 weeks). Under the slider: "You can change this later." The app then spreads her daily tasks across that time (see "Launch" below).
+7. **How long is my launch?** (about 1 min; not shown when she is learning for now). A slider in weeks: **1, 2, 3, 4, 5, 6, then "My own"**. The default is **2 weeks**. "My own" opens a picker for any number of days or weeks (from 3 days to 12 weeks). Under the slider: "You can change this later." The app then spreads her daily tasks across that time (see "Launch" below).
 8. **My advert: video or voice note?** (about 3 min). First, Mariam's example (Example D, as audio, and as a short video with only her hands and the jars). Then she builds her own with 5 blocks, filled in from her product card:
    1. **Hello and a question** that makes people listen: "Do you come home tired and want something tasty with your rice?"
    2. **What I sell:** "I make fresh sambal at home every week."
@@ -629,7 +629,7 @@ She can change her choice any time from the Module 4 page. Her plan and kit are 
    - "Sorry, I can't deliver. Pickup is at [place]."
    - If a buyer asks personal questions: "Let's talk only about the order, thank you."
    Teaching point: you choose how much you make. Your family time and your rest matter too.
-7. **Ready to launch** (about 1 min). A summary: goal, batch, launch length, first customers, advert. Button: "Start my launch". The launch card appears on Home.
+7. **Ready to launch** (about 1 min). A summary: goal, batch, launch length, first customers, advert. Button: "Start my launch". The launch card appears on Home. **Learning for now:** the screen is called "A practice plan" and has no start button. It has a link to "How a launch works", and lesson 4.3 opens straight away.
 8. **Feel.**
 
 ### Launch (her chosen time frame, about 5 minutes a day)
@@ -653,6 +653,17 @@ A card on Home shows **today's task**, a progress bar for her goal ("4 of 10 sol
 - **2 weeks (default):** the 10 core tasks spread out, plus "Post again" and "Follow up" in week 2.
 - **Longer:** the core tasks in the first 2 weeks, then 2 or 3 small tasks each extra week ("Post twice", "Follow up with 2 customers", "Update your order board", "Add to your proud wall").
 - **Custom under 1 week:** only tasks 1, 2, 3, 5, 6 and 10.
+
+These steps are for the **first** launch only. The cooking pot picture shows only for food; a service has "Get your tools ready" instead of "Make your first batch".
+
+**Next rounds** (user decision, 22 December 2026). From round 2 she writes her own plan. The app gives only an empty template, and never the first-launch steps:
+1. **My next goal:** a number ("Sell 15 jars", "8 customers"), or her own goal in her own words (tap one, say it or write it). She can skip it.
+2. **How long?** The same week slider.
+3. **How do I want to plan?** "Day by day" or "Week by week" (two big cards), with "Both" a little smaller below. The app marks the one that suits her time.
+4. **My plan:** a box for each day ("On Monday, I will…") or each week ("In week 1, I will…"). She writes a step, says it, or opens "Need an idea?" (her own "try" picks from 4.3 first, then short ideas for her kind of work). Empty boxes are OK. For more than 1 week, day by day means she plans one week and it comes back every week.
+5. **Ready:** her plan in short, then "Start my next round".
+
+Home then shows **her** steps for today and this week. Steps she has not done stay in "From before, if you want", and are never shown as missed. With a number goal the bar counts sales; with her own goal it counts the steps she did. She can change the plan any time. Afterwards, 4.3 asks "Did you reach your goal?" (Yes / Almost / Not yet) when the goal was her own words, with a kind reply for each. TODO: check with CSB, the step ideas and the replies.
 
 ### Lesson 4.3: Look back and improve (about 14 minutes)
 
@@ -680,19 +691,36 @@ A card on Home shows **today's task**, a progress bar for her goal ("4 of 10 sol
 7. **Show:** her results card (she can share it with her CSB group if she wants, with the phone's share button).
 8. **Feel.**
 
-### Lesson 4.4: What's next for me? (about 12 minutes)
+**4.3 for learners ("I'm learning for now"): Look back at what I learned** (user decision, 22 December 2026). It opens after 4.2, with no launch. Every step can be skipped, and none needs writing. TODO: check with CSB, all the wording here is new.
+1. **Celebrate first:** "Well done! You learned how a small business works", with the lessons she finished and the things she made.
+2. **What I know now:** 9 topics from Modules 1 to 4 (finding an idea, talking to customers, a shop on WhatsApp, photos and a poster, a fair price, saving, keeping money safe, starting small, taking orders). For each: "I know this" or "See it again".
+3. **My thoughts:** one thing I learned, one thing that surprised me, one thing I want to try one day. Tap an idea, say it or write it.
+4. **Is business for me?** Yes, soon / Maybe later / If I don't find a job / Not sure yet / Not for me. Every answer is OK and gets a kind reply. "Not for me" goes straight to her card.
+5. **What would help me start?** A clear idea, more practice, more time, someone to help me, a little money.
+6. **If you start one day:** the "Make it better" cards from step 5 above.
+7. **Show:** a "What I learned" card. It goes in her Business Kit in place of the results card.
+8. **Feel.**
+
+### Lesson 4.4: What's next for me? (about 14 minutes)
 
 1. **Recap** (about 1 min): her keep-stop-try.
 2. **Choose my next step** (about 3 min). Picture cards; she picks one (she can change it later):
-   - **Do another round:** a new goal and a new launch length (it opens the plan card and slider again, with her "try" ideas filled in).
+   - **Do another round:** she picks a new goal and a new time, and writes her own steps (see "Next rounds" above).
    - **Grow a little:** a few more customers, a second product, or a bundle. One first step.
    - **Take a break:** "Rest is OK. Your plan and your kit are saved. Come back any time."
    (A "find work" option is planned for a later module.)
    Under the cards: "You can redo any lesson or module, any time. Your work is saved."
-3. **My confidence, then and now** (about 2 min). The confidence meter from lesson 1.1 again. The app shows her Module 1 answer next to today's: "Look how far you've come." If her score is lower, the message is kind: "Some weeks are hard. You still finished the course."
+3. **My confidence, then and now** (about 3 min). **Every learner, on every path, answers the same 8 confidence questions from lesson 1.1 again** (user decision, 22 December 2026: "this step is crucial"). One question per screen, with the same faces. She can skip one. Then the app shows her Module 1 answers next to today's, all together and question by question: "Look how far you've come." Only questions she answered both times are compared. If her score is lower, the message is kind: "Some weeks are hard. You still finished the course."
 4. **My Business Kit** (about 3 min). One page with everything she made, in sections: My strengths (Module 1), My shop (Module 2), My money (Module 3), My first sales (Module 4: product card, plan card, advert, results, proud wall). She can open each piece and share any of them with the phone's share button.
 5. **Course certificate** (about 2 min). A certificate image: "EmpowerHER Online: I finished the course", the date, the 4 module badges, and the CSB logo (TODO: check with CSB that the logo may be used). Her nickname is on it, with a switch to hide it. She can save it to her phone or share it.
 6. **Feel,** then the Module 4 badge and the course-complete screen.
+
+**4.4 for learners ("I'm learning for now")** (user decision, 22 December 2026). The recap is her "What I learned" card. Her next step is one of:
+- **Try it for real:** she picks selling or a service. When she has finished the course, "Start for real" opens lesson 4.1 for her own work.
+- **Keep learning:** the lessons she marked "See it again" are listed, and wait for her on Home.
+- **Keep it for later:** everything is saved.
+
+Steps 3 to 6 are the same for everyone, including the 8 confidence questions. TODO: check with CSB, the wording of the three choices.
 
 ### Module 4 reference content
 

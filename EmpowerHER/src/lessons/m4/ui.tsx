@@ -7,7 +7,7 @@ import { captureRef } from 'react-native-view-shot';
 import { Field, Icon, IconName, PrimaryButton, SecondaryButton, Sheet, tap, TextButton, wordJustTapped, Words } from '@/components';
 import { keepMedia, removeMedia } from '@/files';
 import { s } from '@/strings';
-import { Answers, Customer, Launch, Order, OrderStage, ProudPhoto, useStore } from '@/store';
+import { Answers, Customer, Order, OrderStage, ProudPhoto, RoundPlan, useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
 import { Jar, savePosterToGallery } from '../m2/l23';
@@ -456,7 +456,11 @@ const COLS: { id: OrderStage; color: string; bg: string }[] = [
 ];
 
 /** The orders on the board now: this launch round (or the practice orders before the first launch). */
-export const boardOrders = (a: Answers) => a.orders.filter((o) => o.round === a.launch.round);
+export const boardRound = (a: Answers) => (a.path === 'learn' || a.launch.pretend ? 0 : a.launch.round);
+export const boardOrders = (a: Answers) => a.orders.filter((o) => o.round === boardRound(a));
+
+/** Module 4 as if she is selling: for her real results and real work, while she is "learning for now". */
+export const asSeller = (a: Answers): Answers => (a.path === 'learn' ? { ...a, path: 'sell' } : a);
 
 /** Results for this round, added up from the board (4.3). */
 export function roundResults(a: Answers) {
@@ -477,21 +481,6 @@ export function sampleOrders(info: SalesInfo): Order[] {
     paid: i === 2,
     sample: true,
     round: 0,
-  }));
-}
-
-/** The pretend week's orders ("I'm learning for now"): 8 jars sold and paid, 1 ready and not paid. */
-export function pretendOrders(round: number): Order[] {
-  return M.board.pretendOrders.map(([nick, qty, day], i) => ({
-    id: `pretend${round}-${i}`,
-    nick: nick as string,
-    qty: qty as number,
-    total: (qty as number) * MARIAM.price,
-    day: day as string,
-    stage: i === 4 ? 'ready' : 'done',
-    paid: i !== 4,
-    sample: true,
-    round,
   }));
 }
 
@@ -862,13 +851,48 @@ export function Box({ children, style }: { children: ReactNode; style?: object }
   return <View style={[{ gap: 10, paddingVertical: 14, paddingHorizontal: 16, borderRadius: 24, backgroundColor: colors.white }, shadow.card, style]}>{children}</View>;
 }
 
-/** Launch: start (or start again after "Do another round"). Practice: 1 week with pretend orders. */
-export function startLaunch(a: Answers): Partial<Answers> {
-  const practice = a.path === 'learn';
-  const round = a.launch.round + 1;
-  const days = practice ? 7 : a.launchDays;
-  const launch: Launch = { start: todayKey(), days, pretend: practice, ticks: {}, round };
-  // The practice orders from 4.2 (round 0) are cleared; earlier rounds stay for her records.
-  const kept = a.orders.filter((o) => o.round !== 0);
-  return { launch, orders: practice ? [...kept, ...pretendOrders(round)] : kept };
+/** Start a launch: round 1 with the launch tasks, or her next round with her own plan (app/round.tsx). */
+export function startLaunch(a: Answers, plan?: RoundPlan): Partial<Answers> {
+  // A pretend launch in an older save was not a round.
+  const old = a.launch.pretend ? a.launch.round : 0;
+  const before = a.launch.pretend ? Math.max(0, ...a.orders.filter((o) => !o.sample && o.round !== old).map((o) => o.round)) : a.launch.round;
+  // The practice orders (round 0, or a pretend launch) are cleared; earlier rounds stay for her records.
+  const orders = a.orders.filter((o) => o.round !== 0 && !o.sample && !(old && o.round === old));
+  return { launch: { start: todayKey(), days: a.launchDays, ticks: {}, round: before + 1, ...(plan && { plan }) }, orders };
+}
+
+/** Her launch length: a big number, the week slider, and "My own". */
+export function LengthPicker({ days, onChange }: { days: number; onChange: (d: number) => void }) {
+  const [own, setOwn] = useState(false);
+  return (
+    <>
+      <View style={[{ alignItems: 'center', gap: 4, paddingTop: 22, paddingHorizontal: 16, paddingBottom: 14, borderRadius: 28, backgroundColor: colors.white }, shadow.card]}>
+        <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts[900], fontSize: 52, lineHeight: 58, color: colors.coral }}>
+          {days % 7 === 0 ? days / 7 : days}
+        </Text>
+        <Text style={{ fontFamily: fonts[900], fontSize: 18, color: colors.plum }}>{lengthText(days).replace(/^\d+ /, '')}</Text>
+        <View style={{ alignSelf: 'stretch', marginTop: 10 }}>
+          <LengthSlider days={days} onChange={onChange} onOwn={() => setOwn(true)} />
+        </View>
+      </View>
+      <OwnLengthSheet visible={own} days={days} onClose={() => setOwn(false)} onSave={onChange} />
+    </>
+  );
+}
+
+/** A small pink button in a card, two in a row: "Say it", "Write it". */
+export function SmallAction({ icon, text, name = text, onPress }: { icon: IconName; text: string; name?: string; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={name}
+      onPress={() => {
+        tap();
+        onPress();
+      }}
+      style={({ pressed }) => ({ flex: 1, minHeight: 48, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.coralBg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, opacity: pressed ? 0.85 : 1 })}>
+      <Icon name={icon} size={18} color={colors.coralText} />
+      <Text style={{ fontFamily: fonts[800], fontSize: 15, color: colors.coralText }}>{text}</Text>
+    </Pressable>
+  );
 }

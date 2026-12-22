@@ -16,7 +16,7 @@ export default function Soon() {
 
   return (
     <Screen bottom={page === 'library' ? <BottomNav active="library" /> : undefined}>
-      <TopBar label={title} onBack={() => (router.canGoBack() ? router.back() : router.replace('/home'))} />
+      <TopBar label={title} home={page !== 'library'} onBack={() => (router.canGoBack() ? router.back() : router.replace('/home'))} />
       <Title>{title}</Title>
       <View style={[{ alignItems: 'center', gap: 14, padding: 24, borderRadius: 28, backgroundColor: colors.white }, shadow.card]}>
         <IconCircle icon={icon} tint="lilac" size={80} iconSize={38} />

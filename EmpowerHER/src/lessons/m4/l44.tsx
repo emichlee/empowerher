@@ -2,24 +2,26 @@ import { Href, router } from 'expo-router';
 import { ComponentRef, useEffect, useRef, useState } from 'react';
 import { Pressable, Switch, Text, View } from 'react-native';
 
-import { BottomBar, Eyebrow, Face, FACE_LEVELS, FaceLevel, Field, Icon, IconName, LogoMark, PrimaryButton, RoundButton, Screen, SecondaryButton, Sheet, tap, Title, TopBar } from '@/components';
+import { BottomBar, Eyebrow, Face, FaceLevel, Field, Icon, IconName, LogoMark, PrimaryButton, RoundButton, Screen, SecondaryButton, Sheet, tap, Title, TopBar } from '@/components';
 import { s } from '@/strings';
-import { Answers, MAX_NICKNAME, useStore } from '@/store';
+import { Answers, launchRunning, lookBack, MAX_NICKNAME, useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
 import { label, LessonCtx } from '../engine';
 import { byWork } from '../work';
 import { didText } from '../praise';
-import { KIT, kitModule } from '../kit';
+import { KIT, KitId, kitModule } from '../kit';
 import { Pill } from '../m2/ui';
 import { Feedback, GREEN_TXT } from '../m3/ui';
-import { ChoiceCard, goalText } from './l41';
+import { ChoiceCard } from './l41';
 import { KST_COLS, KstNotes, tryIdeas } from './l43';
-import { endText, fullDate, LengthSlider, lengthText, M4Note, OwnLengthSheet, salesInfo, saveImage, shareImage, startLaunch, capture, todayKey } from './ui';
+import { Box, capture, fullDate, M4Note, salesInfo, saveImage, shareImage, todayKey } from './ui';
 
 // Lesson 4.4 What's next for me? (curriculum.md section 6). Screens S18 to S21, then the badge and "course complete".
 
 const M = s.m4;
+/** Where the 8 repeated confidence questions start in 4.4 (Do). Keep in step with lessons/index.ts. */
+const METER_STEP = 1;
 
 function Next({ onPress, text = s.common.next, icon = 'arrow' as IconName }: { onPress: () => void; text?: string; icon?: IconName }) {
   return (
@@ -77,7 +79,6 @@ type Step = NonNullable<Answers['nextStep']>;
 export function NextStepScreen({ id, beat, next, back }: LessonCtx) {
   const a = useStore((st) => st.answers);
   const setAnswers = useStore((st) => st.setAnswers);
-  const [plan, setPlan] = useState(false);
   const N = M.next;
   const tries = tryIdeas(a);
   const { work } = salesInfo(a);
@@ -97,7 +98,12 @@ export function NextStepScreen({ id, beat, next, back }: LessonCtx) {
         <View style={{ gap: 8 }}>
           {tries.length > 0 && <M4Note icon="bulb" text={`${N.againTries}: ${tries.join(', ')}`} />}
           <KstNotes notes={a.keepStopTry.notes.filter((n) => n.col === 'try')} />
-          <SecondaryButton label={N.plan} icon="refresh" onPress={() => setPlan(true)} />
+          {/* She picks the goal and the time, and writes the plan herself (app/round.tsx). */}
+          {launchRunning(a) ? (
+            <M4Note icon="rocket" tone="green" text={N.startedNext} />
+          ) : (
+            <SecondaryButton label={a.nextRound?.page ? N.planGoOn : N.plan} icon="pencil" onPress={() => router.push('/round' as Href)} />
+          )}
         </View>
       )}
       {a.nextStep === 'grow' && (
@@ -112,119 +118,49 @@ export function NextStepScreen({ id, beat, next, back }: LessonCtx) {
       )}
       {a.nextStep === 'break' && <Feedback head={N.breakHead} text={N.breakText} />}
       <M4Note icon="refresh" tone="rose" text={M.redo} />
-      <NextRoundSheet visible={plan} onClose={() => setPlan(false)} />
     </Screen>
   );
 }
 
-/** "Do another round": a new goal and launch length, with her "try" ideas. Starts the next launch. */
-function NextRoundSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
-  const a = useStore((st) => st.answers);
-  const setAnswers = useStore((st) => st.setAnswers);
-  const [own, setOwn] = useState(false);
-  const [started, setStarted] = useState(false);
-  const info = salesInfo(a);
-  const N = M.next;
-  const tries = tryIdeas(a);
-  const running = !!a.launch.start && !a.launch.ended;
-  const setGoal = (g: number) => setAnswers((x) => ({ plan: { ...x.plan, goal: Math.max(1, g), batch: Math.max(1, g) } }));
-  return (
-    <Sheet visible={visible} onClose={onClose} title={N.againHead} sub={N.planSub}>
-      {tries.length > 0 && <M4Note icon="bulb" text={`${N.againTries}: ${tries.join(', ')}`} />}
-      <View style={[{ gap: 8, padding: 14, borderRadius: 22, backgroundColor: colors.white }, shadow.card]}>
-        <Text style={{ fontFamily: fonts[900], fontSize: 15, color: colors.plum }}>{M.plan.goalTitle}</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 18 }}>
-          <Round icon="minus" label={M.length.less} onPress={() => setGoal(info.goal - 1)} />
-          <Text accessibilityLiveRegion="polite" style={{ minWidth: 130, textAlign: 'center', fontFamily: fonts[900], fontSize: 20, color: colors.coral }}>
-            {goalText(info)}
-          </Text>
-          <Round icon="plus" label={M.length.more} onPress={() => setGoal(info.goal + 1)} />
-        </View>
-      </View>
-      {!info.practice && (
-        <View style={[{ gap: 8, padding: 14, borderRadius: 22, backgroundColor: colors.white }, shadow.card]}>
-          <Text style={{ fontFamily: fonts[900], fontSize: 15, color: colors.plum }}>
-            {M.length.title} {lengthText(a.launchDays)}
-          </Text>
-          <LengthSlider days={a.launchDays} onChange={(d) => setAnswers({ launchDays: d })} onOwn={() => setOwn(true)} />
-          <Text style={{ fontFamily: fonts[700], fontSize: 13, color: colors.muted }}>{M.length.ends(endText(a.launchDays))}</Text>
-        </View>
-      )}
-      {started || running ? (
-        <M4Note icon="rocket" tone="green" text={N.startedNext} />
-      ) : (
-        <PrimaryButton
-          label={N.startNext}
-          icon="rocket"
-          grow={false}
-          onPress={() => {
-            setAnswers((x) => startLaunch(x));
-            setStarted(true);
-          }}
-        />
-      )}
-      <OwnLengthSheet visible={own} days={a.launchDays} onClose={() => setOwn(false)} onSave={(d) => setAnswers({ launchDays: d })} />
-    </Sheet>
-  );
-}
+type Levels = readonly (FaceLevel | null)[];
+const mean = (list: readonly number[]) => list.reduce((n, x) => n + x, 0) / list.length;
 
-function Round({ icon, label: l, onPress }: { icon: IconName; label: string; onPress: () => void }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={l}
-      onPress={() => {
-        tap();
-        onPress();
-      }}
-      style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: '#F3E6EE', alignItems: 'center', justifyContent: 'center' }}>
-      <Icon name={icon} size={22} color={colors.plum} />
-    </Pressable>
-  );
-}
-
-/** Her lesson 1.1 confidence: the average of the 8 meter answers she gave (null if she skipped them all). */
-export function meterAverage(answers: readonly (FaceLevel | null)[]): FaceLevel | null {
+/** The average face of the 8 answers she gave (null if she skipped them all). */
+export function meterAverage(answers: Levels): FaceLevel | null {
   const got = answers.filter((x): x is FaceLevel => x !== null);
-  return got.length ? (Math.round(got.reduce<number>((n, x) => n + x, 0) / got.length) as FaceLevel) : null;
+  return got.length ? (Math.round(mean(got)) as FaceLevel) : null;
 }
 
-// S19: my confidence, then and now. Her Module 1 answer next to today's; kind wording if lower.
-export function ThenNowScreen({ id, beat, next, back }: LessonCtx) {
-  const before = useStore((st) => st.answers.meterBefore);
-  const now = useStore((st) => st.answers.confidenceNow);
-  const setAnswers = useStore((st) => st.setAnswers);
+/** Then and now: compares only the questions she answered both times, so a skipped one never counts against her. */
+export function meterChange(before: Levels, after: Levels) {
+  const both = before.map((b, i) => [b, after[i] ?? null] as const).filter((p): p is readonly [FaceLevel, FaceLevel] => p[0] !== null && p[1] !== null);
+  const [then, now] = [mean(both.map((p) => p[0])), mean(both.map((p) => p[1]))];
+  return { both: both.length, up: both.filter(([b, n]) => n > b).length, way: !both.length || then === now ? ('same' as const) : now > then ? ('up' as const) : ('down' as const) };
+}
+
+// S19: my confidence, then and now. Everyone has just answered the same 8 questions as in Module 1; kind wording if lower.
+export function ThenNowScreen({ id, beat, next, back, jump }: LessonCtx) {
+  const a = useStore((st) => st.answers);
+  const { meterBefore: before, meterAfter: after } = a;
   const then = meterAverage(before);
+  // Older saves have one face for today.
+  const now = meterAverage(after) ?? a.confidenceNow ?? null;
   const T = M.thenNow;
-  const did = useStore((st) => didText(st.answers));
+  const { way, up } = meterChange(before, after);
   // Kind wording if her score is lower (curriculum.md 4.4 step 3). It says only what she really did.
-  const fb = now === undefined ? undefined : then !== null && now < then ? T.down : [then !== null && now > then ? T.up : T.same, did];
+  const fb = way === 'down' ? T.down : [way === 'up' ? T.up : T.same, didText(a)];
   return (
     <Screen bottom={<Next onPress={next} text={T.kit} />}>
       <TopBar label={label(id)} beat={beat} onBack={back} />
-      <Title size={24}>{T.title}</Title>
-      <Text style={{ fontFamily: fonts[800], fontSize: 16, color: colors.ink }}>{T.ask}</Text>
-      <View style={{ flexDirection: 'row', gap: 4 }}>
-        {FACE_LEVELS.map((l) => {
-          const on = now === l;
-          return (
-            <Pressable
-              key={l}
-              accessibilityRole="radio"
-              aria-selected={on}
-              accessibilityLabel={s.faces[l]}
-              onPress={() => {
-                tap();
-                setAnswers({ confidenceNow: l });
-              }}
-              style={[{ flex: 1, alignItems: 'center', gap: 4, paddingVertical: 8, borderRadius: 18 }, on && { backgroundColor: colors.white, outlineWidth: 3, outlineStyle: 'solid', outlineColor: colors.plum }]}>
-              <Face level={l} size={46} />
-              <Text style={{ fontFamily: fonts[800], fontSize: 12, color: colors.ink, textAlign: 'center' }}>{s.faces[l]}</Text>
-            </Pressable>
-          );
-        })}
-      </View>
-      {now !== undefined && (
+      <Title size={24} sub={T.sub}>
+        {T.title}
+      </Title>
+      {now === null ? (
+        <>
+          <M4Note icon="heart" tone="rose" text={T.noNow} />
+          <SecondaryButton label={T.answer} icon="smile" onPress={() => jump('do', METER_STEP)} />
+        </>
+      ) : (
         <>
           <View style={{ flexDirection: 'row', gap: 10, alignItems: 'stretch' }}>
             <FaceBox title={T.then} level={then} />
@@ -234,11 +170,50 @@ export function ThenNowScreen({ id, beat, next, back }: LessonCtx) {
             <FaceBox title={T.now} level={now} highlight />
           </View>
           {then === null && <Text style={{ fontFamily: fonts[700], fontSize: 14, color: colors.muted }}>{T.noThen}</Text>}
-          {fb && <Feedback head={fb[0]} text={fb[1]} />}
+          <Feedback head={fb[0]} text={fb[1]} />
+          {up > 0 && <M4Note icon="trend" tone="green" text={T.wentUp(up)} />}
+          {after.some((x) => x !== null) && (
+            <Box style={{ gap: 0, paddingVertical: 8 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingBottom: 6 }}>
+                <Text accessibilityRole="header" style={{ flex: 1, fontFamily: fonts[900], fontSize: 16, color: colors.plum }}>
+                  {T.each}
+                </Text>
+                <Text style={[colHead, { width: 58 }]}>{T.then}</Text>
+                <View style={{ width: 16 }} />
+                <Text style={[colHead, { width: 44 }]}>{T.now}</Text>
+              </View>
+              {s.meter.statements.map((q, i) => (
+                <View
+                  key={q}
+                  accessible
+                  accessibilityLabel={`${q} ${T.then}: ${faceName(before[i])}. ${T.now}: ${faceName(after[i])}.`}
+                  style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 56, paddingVertical: 6, borderTopWidth: 1.5, borderTopColor: '#F3E6EE' }}>
+                  <Text style={{ flex: 1, fontFamily: fonts[800], fontSize: 14, lineHeight: 19, color: colors.ink }}>{q}</Text>
+                  <View style={{ width: 58, alignItems: 'center' }}>
+                    <SmallFace level={before[i]} />
+                  </View>
+                  <View style={{ width: 16 }}>
+                    <Icon name="arrow" size={16} strokeWidth={3} color={colors.muted} />
+                  </View>
+                  <View style={{ width: 44, alignItems: 'center' }}>
+                    <SmallFace level={after[i]} />
+                  </View>
+                </View>
+              ))}
+            </Box>
+          )}
         </>
       )}
     </Screen>
   );
+}
+
+const colHead = { fontFamily: fonts[800], fontSize: 12, color: colors.muted, textAlign: 'center' } as const;
+const faceName = (l?: FaceLevel | null) => (l === null || l === undefined ? M.thenNow.skipped : s.faces[l]);
+
+/** Her face for one question. Skipped: an empty circle. */
+function SmallFace({ level }: { level?: FaceLevel | null }) {
+  return level === null || level === undefined ? <View style={{ width: 36, height: 36, borderRadius: 18, borderWidth: 2, borderStyle: 'dashed', borderColor: colors.dashed }} /> : <Face level={level} size={36} />;
 }
 
 function FaceBox({ title, level, highlight }: { title: string; level: FaceLevel | null; highlight?: boolean }) {
@@ -263,12 +238,17 @@ const SECTIONS: { icon: IconName; fg: string; bg: string }[] = [
   { icon: 'rocket', fg: GREEN_TXT, bg: '#F2FAF5' },
 ];
 
+const SELLER_ITEMS: KitId[] = ['results', 'proudWall'];
+const LEARNER_ITEMS: KitId[] = ['learned'];
+
 /** The Business Kit page: every piece from Modules 1 to 4, in sections. Tap a piece to open (and share) it. */
 export function KitSections({ a }: { a: Answers }) {
+  const learn = lookBack(a) === 'learning';
   return (
     <View style={{ gap: 8 }}>
       {SECTIONS.map((sec, i) => {
-        const items = KIT.filter((k) => kitModule(k) === i + 1 && k.id !== 'certificate');
+        // Her results are for selling, "What I learned" is for learning. The other one shows only if she has made it.
+        const items = KIT.filter((k) => kitModule(k) === i + 1 && k.id !== 'certificate' && (!(learn ? SELLER_ITEMS : LEARNER_ITEMS).includes(k.id) || k.count(a) !== null));
         return (
           <View key={i} style={{ gap: 8, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 22, backgroundColor: sec.bg }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -276,7 +256,7 @@ export function KitSections({ a }: { a: Answers }) {
                 <Icon name={sec.icon} size={18} color={sec.fg} />
               </View>
               <Text accessibilityRole="header" style={{ flex: 1, fontFamily: fonts[900], fontSize: 16, color: sec.fg }}>
-                {s.kit.sections[i]}
+                {i === 3 && learn ? s.kit.sectionLearn : s.kit.sections[i]}
               </Text>
             </View>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>

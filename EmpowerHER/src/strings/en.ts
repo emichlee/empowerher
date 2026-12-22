@@ -7,10 +7,14 @@ type SortPileId = 'need' | 'want' | 'depends';
 
 type PracticeScript = { extra: string; turns: { them: readonly string[]; replies: { q: 0 | 1 | 2; text: string; well?: string; tip?: string }[] }[] };
 
+/** "a jar", "an hour". */
+const aUnit = (unit: string) => `${/^([aeio]|hour)/i.test(unit) ? 'an' : 'a'} ${unit}`;
+
 export const en = {
   common: {
     logo: 'EmpowerHER logo',
     back: 'Back',
+    home: 'Go to Home',
     listen: 'Listen',
     listenSoon: 'Listen is coming soon.',
     next: 'Next',
@@ -80,6 +84,8 @@ export const en = {
       // Source: approved screen S1.
       4: 'Plan a small test. Sell. Learn. Try again.',
     },
+    // Module 4 for "I'm learning for now".
+    subLearn: '4 lessons. Learn how a small business works. No real selling.',
     progress: (n: number) => `${n} of 4`,
     start: 'Start',
     continue: 'Go on',
@@ -113,7 +119,9 @@ export const en = {
       '4.3': 'Look back and improve',
       '4.4': 'What’s next for me?',
     },
-    minutes: { '1.1': 13, '1.2': 12, '1.3': 13, '1.4': 14, '2.1': 14, '2.2': 15, '2.3': 15, '2.4': 15, '3.1': 14, '3.2': 15, '3.3': 13, '3.4': 15, '4.1': 15, '4.2': 14, '4.3': 14, '4.4': 12 },
+    // "I'm learning for now": 4.3 looks back at the course.
+    namesLearn: { '4.3': 'Look back at what I learned' } as Record<string, string>,
+    minutes: { '1.1': 13, '1.2': 12, '1.3': 13, '1.4': 14, '2.1': 14, '2.2': 15, '2.3': 15, '2.4': 15, '3.1': 14, '3.2': 15, '3.3': 13, '3.4': 15, '4.1': 15, '4.2': 14, '4.3': 14, '4.4': 14 },
     // Placeholder video cards. CSB will record the videos later.
     watch: {
       '1.1': ['A welcome from your mentor', '“You don’t need to be perfect. Today you do one small thing.”'],
@@ -157,6 +165,11 @@ export const en = {
       '4.3': 'Well done for looking back.',
       '4.4': 'Well done. You finished the course.',
     },
+    // Module 4 while she is "learning for now".
+    doneLearn: {
+      '4.1': 'Well done. You practised making a plan.',
+      '4.2': 'Well done. You practised taking orders.',
+    } as Record<string, string>,
     /** "Your photos and poster are in your Business Kit." */
     inKit: (things: string, many: boolean) => `Your ${things} ${many ? 'are' : 'is'} in your Business Kit.`,
     jarOnHome: 'Your small jar is on Home. Tick it each day you save.',
@@ -179,6 +192,7 @@ export const en = {
       planCard: ['plan card', false],
       advert: ['advert', false],
       results: ['results', true],
+      learned: ['“What I learned” card', false],
       proudWall: ['proud wall', false],
     } as Record<string, [string, boolean]>,
     lessonsDone: (n: number) => `${n} of 4 lessons`,
@@ -587,6 +601,8 @@ export const en = {
     high: 'Yes!',
     slider: 'How true it is',
     skip: 'Skip this one',
+    // 4.4: the same questions again (user decision, 22 December 2026).
+    again: 'You answered these in Module 1. How true are they today?',
   },
   say: {
     title: 'Say it out loud',
@@ -981,8 +997,9 @@ export const en = {
       jar: 'You have a small jar.',
       pay: 'You can pay and get paid safely.',
       planned: 'You planned a small test.',
+      plannedLearn: 'You know how a small business starts.',
       sold: 'You sold to real customers.',
-      practised: 'You practised selling.',
+      practised: 'You practised taking orders.',
       tried: 'You were brave and tried.',
       learned: 'You looked back and learned.',
       nextStep: 'You know your next step.',
@@ -1005,6 +1022,7 @@ export const en = {
       safeMoney: 'Safe money card',
       productCard: 'Product card',
       planCard: 'Plan card',
+      learned: 'What I learned',
       advert: 'Advert',
       results: 'Results',
       proudWall: 'Proud wall',
@@ -1029,6 +1047,8 @@ export const en = {
     moduleSoon: 'This module is coming soon.',
     moduleLocked: (m: number) => `Finish Module ${m} first.`,
     myModules: 'My modules',
+    modulesSub: 'Tap a module to see its lessons.',
+    lessonsDone: (n: number, of: number) => `${n} of ${of} lessons done`,
     moduleN: (n: number) => `Module ${n}`,
     status: { done: 'Done', start: 'Start here', soon: 'Coming soon', locked: (m: number) => `After Module ${m}` },
     inProgress: (n: number, of: number) => `Lesson ${n} of ${of}`,
@@ -1063,10 +1083,13 @@ export const en = {
       planCard: 'My plan card',
       advert: 'My advert',
       results: 'My results',
+      learned: 'What I learned',
       proudWall: 'My proud wall',
       certificate: 'My certificate',
     },
     sections: ['My strengths', 'My shop', 'My money', 'My first sales'],
+    // Module 4 for "I'm learning for now".
+    sectionLearn: 'My business',
     photosCount: (n: number) => (n === 1 ? '1 photo' : `${n} photos`),
     cards: (n: number) => (n === 1 ? '1 card' : `${n} cards`),
     ideasCount: (n: number) => (n === 1 ? '1 idea' : `${n} ideas`),
@@ -1530,7 +1553,7 @@ export const en = {
         any: (p?: string) => (p ? p.charAt(0).toUpperCase() + p.slice(1) : ''),
         food: (p?: string) => (p ? `Fresh ${p}` : ''),
       },
-      priceDefault: (p?: string, u?: string) => (p ? `RM${p}${u ? ` a ${u}` : ''}` : ''),
+      priceDefault: (p?: string, u?: string) => (p ? `RM${p}${u ? ` ${aUnit(u)}` : ''}` : ''),
       orderSuggestions: { any: ['Order on WhatsApp', 'Message me to order'], service: ['Book on WhatsApp', 'Message me to book'] },
       checkRead: 'Check: can you read it on a small screen?',
       tryAI: 'Try with AI',
@@ -1958,13 +1981,21 @@ export const en = {
       sub: 'Plan only the money you look after. Rough numbers are fine.',
       dontKnow: 'I don’t know',
       other: 'Another person looks after this',
-      dontKnowSaid: 'That is OK. Many people don’t know this number. We leave it out.',
-      otherSaid: 'That is OK. We leave it out. Even RM5 of your own is enough for a plan.',
-      // Only for lines in the practice family's budget (Example C).
-      guess: (rm: string) => `The practice family pays ${rm}. You can start with that.`,
-      useGuess: (rm: string) => `Use ${rm} for now`,
-      start: 'Make my plan',
-      skip: 'Skip',
+      // Two different skips (user request, 22 December 2026): leave out one part, or skip the whole activity.
+      leaveOut: 'Or leave this part out:',
+      nextPart: 'Next part',
+      lastPart: 'See my plan',
+      skip: 'Skip this activity',
+      // Each part has its own answer, so it is clear what is left out. No numbers from the practice family here. TODO: check with CSB — the 7 notes.
+      said: {
+        in: { other: 'That is OK. Plan with the money you look after. Even RM5 is enough.', unknown: 'That is OK. We leave it out. Your plan still works.' },
+        rent: { other: 'That is OK. Rent is not in your plan.', unknown: 'That is OK. Many people don’t know the rent. It is not in your plan.' },
+        bills: { other: 'That is OK. Electricity and water are not in your plan.', unknown: 'That is OK. This is hard to know. It changes every month. It is not in your plan.' },
+        phone: { other: 'OK. Phone and data are not in your plan. Do you buy your own top-up? Then write only that.', unknown: 'OK. Think of your last top-up. Or leave it out.' },
+        food: { other: 'OK. Food is not in your plan. Do you buy some of it? Then write only your part.', unknown: 'OK. Think of one shopping trip. How many in a month? Or leave it out.' },
+        transport: { other: 'OK. Transport is not in your plan. Do you pay for your own bus? Then write only that.', unknown: 'OK. Think of one bus trip. How many in a month? Or leave it out.' },
+        saving: { other: 'OK. Saving is not in your plan. You can start your own small jar in lesson 3.3.', unknown: 'OK. Any small amount is good. Or leave it out.' },
+      },
       lines: [
         { id: 'in', icon: 'coins', q: 'Money in, about how much?', kind: 'in' },
         { id: 'rent', icon: 'home', q: 'Rent, about how much?', kind: 'fixed' },
@@ -2230,16 +2261,19 @@ export const en = {
       zeroTitle: 'Almost no profit',
       zero: 'You’re working for free. Count your time.',
       fairTitle: 'A fair price!',
-      fair: (profit: string, unit: string, n: number, units: string, week: string) => `${profit} a ${unit}. ${n} ${units} a week = ${week} profit.`,
+      fair: (profit: string, unit: string, n: number, units: string, week: string) => `${profit} ${aUnit(unit)}. ${n} ${units} a week = ${week} profit.`,
       highTitle: 'Very high',
       high: 'Check the market. Will people pay this? Tell them why it’s special.',
       next: 'Set my price',
+      // On Mariam's tab: go to her own slider first, so the price she sets is her own.
+      nowMine: 'Now my price',
       noCost: 'Add your costs first, on “My costs”.',
     },
     myPrice: {
       title: 'My price',
       sub: 'Set your price. Pick your way to price.',
       priceFor: (unit: string) => `My price for one ${unit}`,
+      changeHint: 'Tap the price to change it.',
       cost: (rm: string) => `It costs you about ${rm}.`,
       profit: (rm: string) => `Your [[profit|profit]] on one: ${rm}`,
       below: 'This is below your cost. You would lose money. Try a higher price.',
@@ -2323,7 +2357,7 @@ export const en = {
     priceRecap: {
       title: 'Your price',
       sub: 'Today: saving for good and bad weeks.',
-      line: (price: string, unit: string, profit: string) => `${price} a ${unit}. Your profit: ${profit} on each one.`,
+      line: (price: string, unit: string, profit: string) => `${price} ${aUnit(unit)}. Your profit: ${profit} on each one.`,
       none: 'No price yet. That is fine.',
     },
     story: {
@@ -2743,6 +2777,7 @@ export const en = {
       change: 'Change my choice',
       changeTitle: 'Change my choice',
       changeSub: 'Your plan and your kit stay saved.',
+      changeSubLearn: 'If you choose to sell, the lessons open again for your own work. What you made is saved.',
       now: (name: string) => `My choice: ${name}`,
     },
 
@@ -2883,8 +2918,6 @@ export const en = {
       more: 'More',
       range: 'From 3 days to 12 weeks.',
       use: (text: string) => `Use ${text}`,
-      practiceTitle: 'Your practice launch',
-      practiceText: '1 week, with pretend orders. No real selling. You can do it all today if you want.',
     },
 
     // 4.1 My advert. Source: curriculum.md 4.1 step 8 and Example D.
@@ -2977,14 +3010,6 @@ export const en = {
         ['Kak Siti', 2, 'Sat 10am'],
         ['Lina', 1, 'Sat 11am'],
         ['Amina', 3, 'Fri 5pm'],
-      ],
-      // Extra pretend orders for the practice launch ("I'm learning for now").
-      pretendOrders: [
-        ['Neighbour 3B', 1, 'Wed'],
-        ['Kak Siti', 2, 'Sat'],
-        ['Amina', 3, 'Fri'],
-        ['Mama Yusuf', 2, 'Sun'],
-        ['Lina', 1, 'Sun'],
       ],
       orderTitle: 'Order',
       newTitle: 'New order',
@@ -3090,16 +3115,17 @@ export const en = {
       advertModes: { video: 'Video', voice: 'Voice note', text: 'Words to copy' },
       none: 'Not yet',
       start: 'Start my launch',
-      startPractice: 'Start my practice launch',
       started: 'Your launch is on Home.',
       onHome: 'Your launch card will be on Home, with one small task a day.',
-      practiceNote: 'Practice: pretend orders, no real selling.',
+      // "I'm learning for now": no launch (user decision, 22 December 2026). TODO: check with CSB.
+      titleLearn: 'A practice plan',
+      subLearn: 'This is what a plan looks like. No real selling.',
+      noteLearn: 'You don’t have to launch. You can read how it works, if you want.',
     },
 
     // The launch (Home card and tasks). Source: curriculum.md section 6, "Launch".
     launch: {
       eyebrow: (day: number, of: number) => `My launch · Day ${day} of ${of}`,
-      eyebrowPractice: (day: number, of: number) => `Practice launch · Day ${day} of ${of}`,
       paused: 'My launch · Paused',
       goal: (n: number, unit: string) => `My goal: sell ${n} ${unit}`,
       goalService: (n: number) => `My goal: ${n} customers`,
@@ -3164,13 +3190,233 @@ export const en = {
       startedNote: (date: string) => `Started ${date}`,
     },
 
+    // How a launch works: the launch steps as something to read, for "I'm learning for now" (user decision, 22 December 2026).
+    // The steps themselves are launch.tasks above. TODO: check with CSB — the wording around them.
+    launchSteps: {
+      title: 'How a launch works',
+      sub: 'If you choose to try it one day, these are the steps.',
+      noRush: 'You don’t have to do this now. It is here to learn from.',
+      tell: 'Tell people',
+      make: { any: 'Make and sell', service: 'Do the work' },
+      ask: 'Ask your customers',
+      look: 'Look back',
+      timeHead: 'How long?',
+      time: 'You choose. 2 weeks is a good start. One small step a day, about 5 minutes.',
+      try: 'I want to try it',
+      tryTitle: 'Try it for real',
+      trySub: 'Module 4 opens again, this time for your own work. What you made is saved.',
+      tryGo: 'Start lesson 4.1',
+    },
+
+    // 4.3 and 4.4 for "I'm learning for now": she looks back at the course, not at a launch (user decision, 22 December 2026).
+    // TODO: check with CSB — all the wording in this block. The lessons it names are from the curriculum.
+    learn: {
+      well: {
+        did: 'Well done!',
+        text: 'You learned how a small business works.',
+        lessons: 'Lessons finished',
+        madeCount: 'Things I made',
+        made: 'You made:',
+        next: 'What do I know now?',
+      },
+      know: {
+        title: 'What I know now',
+        sub: 'Tap one for each. You can leave some out.',
+        yes: 'I know this',
+        again: 'See it again',
+        topics: {
+          idea: ['bulb', 'Finding a business idea'],
+          talk: ['chat', 'Talking to customers'],
+          shop: ['shop', 'A shop on WhatsApp'],
+          photos: ['camera', 'Good photos and a poster'],
+          price: ['tag', 'A fair price'],
+          saving: ['jar', 'Saving in good weeks'],
+          safe: ['shield', 'Keeping my money safe'],
+          small: ['flag', 'Starting small'],
+          orders: ['list', 'Taking orders'],
+        },
+        knowHead: (n: number) => (n === 1 ? 'You know 1 of these!' : `You know ${n} of these!`),
+        againText: 'You can do a lesson again any time. It is good to look twice.',
+      },
+      thoughts: {
+        title: 'My thoughts',
+        sub: 'Tap one, say it, or write it. You can skip.',
+        say: 'Say it',
+        write: 'Write it',
+        prompts: {
+          learned: ['bulb', 'One thing I learned'],
+          surprised: ['sparkle', 'One thing that surprised me'],
+          try: ['flag', 'One thing I want to try one day'],
+        },
+        ideas: {
+          learned: ['Start small', 'Know my costs', 'Save in a good week', 'Stop and check a message'],
+          surprised: ['I have many skills', 'A price has many parts', 'Small steps are enough', 'It’s OK to say no'],
+          try: ['Talk to a customer', 'Make a poster', 'Set a price', 'Start a small jar'],
+        },
+      },
+      forMe: {
+        title: 'Is business for me?',
+        sub: 'Every answer is OK. You can change it later.',
+        choices: {
+          soon: ['rocket', 'Yes, soon'],
+          later: ['clock', 'Maybe later'],
+          noJob: ['bag', 'If I don’t find a job'],
+          notSure: ['help', 'Not sure yet'],
+          notForMe: ['heart', 'Not for me'],
+        },
+        replies: {
+          soon: ['That is exciting!', 'Start small. You know the steps now.'],
+          later: ['Good plan.', 'What you learned stays with you. Come back when you are ready.'],
+          noJob: ['It is good to have a second plan.', 'You can start with one customer. The steps are here for you.'],
+          notSure: ['That is OK.', 'You don’t have to choose now. You can try one small thing first.'],
+          notForMe: ['Good to know!', 'You can use these skills in a job and at home too: talking, money, and staying safe online.'],
+        },
+      },
+      help: {
+        title: 'What would help me start?',
+        sub: 'Tap one or more. You can skip.',
+        items: {
+          idea: ['bulb', 'A clear idea', 'Lesson 1.2 helps you find one.'],
+          practice: ['chat', 'More practice', 'Practise talking in lesson 1.4.'],
+          time: ['clock', 'More time', 'One small step a week is OK.'],
+          someone: ['users', 'Someone to help me', 'Ask CSB, or someone you trust.'],
+          money: ['coins', 'A little money', 'Start small. The small jar in lesson 3.3 can help.'],
+        },
+      },
+      better: { title: 'If you start one day', sub: 'Small things that bring customers back.' },
+      card: {
+        title: 'What I learned',
+        sub: 'Share it with your CSB group if you want.',
+        know: 'I know about',
+        again: 'I want to see again',
+        forMe: 'Is business for me?',
+        help: 'What would help me',
+        voice: 'I said it in a voice note',
+        share: 'Share my card',
+        empty: 'You can add your thoughts any time.',
+      },
+      recap: { title: 'What you learned', sub: 'Today you choose your next step.' },
+      next: {
+        choices: {
+          real: ['rocket', 'Try it for real', 'Start small, with your own work.'],
+          keep: ['book', 'Keep learning', 'See some lessons again.'],
+          later: ['moon', 'Keep it for later', 'Everything is saved.'],
+        },
+        realHead: 'What do you want to try?',
+        realNote: 'Finish this lesson first. Then you can start.',
+        keepHead: 'I want to see again:',
+        keepNote: 'Finish this lesson first. Then they are on Home.',
+        keepNone: 'You can open any lesson again. Tap Modules on Home.',
+        laterHead: 'That is OK.',
+        laterText: 'What you learned stays with you. Come back any time.',
+      },
+      homeAgain: 'See it again',
+      start: 'Start for real',
+      startSub: 'Plan a small start, with your own work.',
+    },
+
+    // 4.4 "Do another round": she writes her own plan. The app gives an empty template (user decision, 22 December 2026).
+    // TODO: check with CSB — the wording and the ideas.
+    round: {
+      top: 'My next round',
+      page: (n: number, of: number) => `${n} of ${of}`,
+      weekdays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+      goal: {
+        title: 'What is my next goal?',
+        sub: 'Pick one. You can change it later.',
+        number: ['flag', 'A number', { any: 'How many I want to sell.', service: 'How many customers I want.' }],
+        own: ['heart', 'My own goal', 'Tap one, say it, or write it.'],
+        ideas: ['Find 2 new customers', 'Take better photos', 'Post every week', 'Save some of my money'],
+        voice: 'My goal, in my voice',
+        skip: 'Skip the goal',
+      },
+      time: { title: 'How long is my next round?', sub: 'You choose the time.' },
+      view: {
+        title: 'How do I want to plan?',
+        sub: 'Pick one. You will write the steps.',
+        day: ['sun', 'Day by day', 'A small step for each day'],
+        week: ['calendar', 'Week by week', 'A few steps for each week'],
+        both: ['list', 'Both', 'Steps for the week and for the day'],
+        good: 'Good for your time',
+      },
+      plan: {
+        title: 'My plan',
+        sub: 'You make the plan. Empty boxes are OK.',
+        weeks: 'My weeks',
+        days: 'My days',
+        repeats: 'Plan one week. It comes back every week.',
+        weekN: (n: number) => `Week ${n}`,
+        onDay: (day: string) => `On ${day}, I will…`,
+        inWeek: (n: number) => `In week ${n}, I will…`,
+        add: 'Add a step',
+        voice: 'My voice note',
+        remove: 'Remove this step',
+        next: 'My plan is ready',
+      },
+      step: {
+        write: 'Write it',
+        save: 'Add it',
+        say: 'Say it',
+        ideas: 'Need an idea?',
+        tries: 'My “try” ideas',
+        // Short ideas for a round that is not her first. Never first-round steps such as "Make your first batch".
+        list: {
+          any: ['Post a photo', 'Message 2 customers', 'Ask what they liked', 'Get my orders ready', 'Hand over orders', 'Count my money', 'Rest'],
+          food: ['Post a photo', 'Message 2 customers', 'Ask what they liked', 'Buy what I need', 'Cook my orders', 'Count my money', 'Rest'],
+          service: ['Post a photo of my work', 'Message 2 customers', 'Ask what they liked', 'Do my jobs', 'Look after my tools', 'Count my money', 'Rest'],
+        },
+      },
+      ready: {
+        title: 'Here is my plan',
+        sub: 'You made this. You can change it any time.',
+        goal: 'Goal',
+        noGoal: 'No goal. That is OK.',
+        time: 'Time',
+        plan: 'Plan',
+        steps: 'Steps',
+        noSteps: 'No steps yet. That is OK. You can add them any time.',
+        start: 'Start my next round',
+        save: 'Save my plan',
+        onHome: 'It will be on Home, with your steps.',
+      },
+      running: { title: 'Your round is going on', text: 'It is on Home. You can change your plan there.', home: 'Go to Home' },
+      // The card on Home.
+      card: {
+        eyebrow: (round: number, day: number, of: number) => `Round ${round} · Day ${day} of ${of}`,
+        paused: (round: number) => `Round ${round} · Paused`,
+        goal: (t: string) => `My goal: ${t}`,
+        steps: (n: number, of: number) => `${n} of ${of} steps done`,
+        noSteps: 'Add your steps any time.',
+        today: (day: string) => `Today · ${day}`,
+        week: (n: number) => `This week · Week ${n}`,
+        earlier: 'From before, if you want',
+        nothing: 'Nothing for today. Rest is OK.',
+        next: 'Coming up:',
+        allDone: 'All done for now. Well done!',
+        said: 'What a customer said',
+        saidSub: 'Ask: “What did you like? What one thing would you change?” Record their answer.',
+        change: 'Change my plan',
+        timeUp: 'Your time is up. Well done for trying!',
+      },
+      // 4.3, after a round with her own goal.
+      reached: {
+        title: 'Did you reach your goal?',
+        choices: { yes: ['star', 'Yes'], almost: ['trend', 'Almost'], notYet: ['leaf', 'Not yet'] },
+        replies: {
+          yes: ['Well done!', 'You made a plan and you did it.'],
+          almost: ['So close!', 'That is real progress. Keep what works.'],
+          notYet: ['That is OK.', 'You tried, and now you know more. Let’s find out what to change.'],
+        },
+        steps: 'Steps done',
+      },
+    },
+
     // 4.3 Look back and improve. Source: curriculum.md 4.3.
     results: {
       did: 'You did it!',
       started: 'You started selling.',
       // Nothing sold yet: praise the trying, never say she sold.
       tried: 'You tried. That takes courage.',
-      practiced: 'You practised selling.',
       sold: { any: 'Sold', service: 'Jobs done' },
       soldOf: (n: number, of: number) => `${n} of ${of}`,
       moneyIn: 'Money in',
@@ -3254,7 +3500,6 @@ export const en = {
         any: (sold: number, unit: string, profit?: string) => (profit ? `You sold ${sold} ${unit} and made ${profit} profit.` : sold ? `You sold ${sold} ${unit}.` : 'You tried. That is the hardest step.'),
         service: (sold: number, unit: string, profit?: string) => (profit ? `You did ${sold} ${unit} and made ${profit} profit.` : sold ? `You did ${sold} ${unit}.` : 'You tried. That is the hardest step.'),
       },
-      wellPractice: 'You practised a whole launch.',
       tryPick: (t: string) => `${t}.`,
       tryOwn: 'Your own idea. Listen to your voice note.',
       tryNone: 'Tap one thing to try next time.',
@@ -3322,17 +3567,15 @@ export const en = {
       title: 'What’s next for me?',
       sub: 'Pick one. You can change it later.',
       choices: {
-        again: ['refresh', 'Do another round', 'A new goal and a new launch. Your “try” ideas are ready.'],
+        again: ['refresh', 'Do another round', 'Pick a new goal. Make your own plan.'],
         // TODO: check with CSB — what learners may legally do as they grow (permits, registration). No legal advice is given in the app.
         grow: ['trend', 'Grow a little', 'More customers, something new to offer, or a bundle.'],
         break: ['moon', 'Take a break', 'Rest is OK. Everything is saved.'],
       },
-      againHead: 'Your next round',
       againTries: 'Your “try” ideas',
       plan: 'Plan my next round',
-      planSub: 'A new goal and a new launch length.',
-      startNext: 'Start my next launch',
-      startedNext: 'Your next launch is on Home.',
+      planGoOn: 'Go on with my plan',
+      startedNext: 'Your next round is on Home.',
       growHead: 'One first step',
       growSteps: { any: ['Ask 3 new people', 'Make a second product', 'Offer a bundle'], service: ['Ask 3 new people', 'Offer a second service', 'Offer a bundle'] },
       breakHead: 'Rest is OK.',
@@ -3340,7 +3583,12 @@ export const en = {
     },
     thenNow: {
       title: 'My confidence, then and now',
-      ask: 'How confident do you feel today?',
+      sub: 'The same 8 questions, in Module 1 and today.',
+      each: 'Each answer',
+      wentUp: (n: number) => (n === 1 ? '1 answer went up.' : `${n} answers went up.`),
+      skipped: 'Skipped',
+      noNow: 'You skipped the questions today. That is OK. You can answer them now if you want.',
+      answer: 'Answer the questions',
       then: 'Module 1',
       now: 'Today',
       noThen: 'You skipped this in Module 1. That is OK.',
@@ -3390,12 +3638,16 @@ export const en = {
     modulePage: {
       launch: 'My launch',
       launchLabel: 'Real selling',
-      launchPractice: 'Practice selling',
       launchChoose: (text: string) => `You choose: ${text}`,
       launchGoing: (day: number, of: number) => `Day ${day} of ${of}`,
       launchDone: 'Done',
       launchLocked: 'Starts at the end of lesson 4.2.',
-      launchOpen: 'Open',
+      launchOpen: 'Tap to start.',
+      launchNext: 'Done. Plan my next round?',
+      launchRound: (n: number) => `Real selling · Round ${n}`,
+      // "I'm learning for now": the launch is something to read.
+      stepsLabel: 'To read · Optional',
+      stepsLine: 'See the steps, for one day.',
       redoHint: 'Tap a done lesson to do it again. Your work is saved.',
     },
   },

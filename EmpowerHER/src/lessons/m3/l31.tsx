@@ -392,16 +392,14 @@ export function MineScreen({ id, beat, next, back, jump }: LessonCtx) {
     });
     setFresh((n) => n + 1);
   };
-  const guess = FAMILY.costs.find((c) => c.id === line.id)?.amount;
+  const last = i === LINES.length - 1;
 
   return (
     <Screen
       bottom={
         <BottomBar>
-          <View style={{ flexDirection: 'row', gap: 10 }}>
-            <SecondaryButton label={s.m3.mine.skip} icon="skip" onPress={() => jump('show')} />
-            <PrimaryButton label={s.common.next} icon="arrow" onPress={() => (i < LINES.length - 1 ? setI(i + 1) : next())} />
-          </View>
+          <PrimaryButton label={last ? s.m3.mine.lastPart : s.m3.mine.nextPart} icon="arrow" onPress={() => (last ? next() : setI(i + 1))} />
+          <TextButton label={s.m3.mine.skip} icon="skip" onPress={() => jump('show')} />
         </BottomBar>
       }>
       <TopBar label={label(id)} beat={beat} onBack={i > 0 ? () => setI(i - 1) : back} />
@@ -417,24 +415,15 @@ export function MineScreen({ id, beat, next, back, jump }: LessonCtx) {
           <ListenButton flat size={40} label={`${s.common.listen}: ${line.q}`} />
         </View>
         <MoneyField key={`${line.id}${fresh}`} value={value} onChange={set} label={line.q} />
+        <Text style={{ fontFamily: fonts[800], fontSize: 15, color: colors.muted }}>{s.m3.mine.leaveOut}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           <Pill label={s.m3.mine.dontKnow} icon="help" grow={false} on={mark === 'unknown'} onPress={() => leaveOut('unknown')} />
           <Pill label={s.m3.mine.other} icon="users" grow={false} on={mark === 'other'} onPress={() => leaveOut('other')} />
         </View>
-        {mark && <Note icon="heart" tone="lilac" text={mark === 'other' ? s.m3.mine.otherSaid : guess !== undefined ? `${s.m3.mine.dontKnowSaid} ${s.m3.mine.guess(rm(guess))}` : s.m3.mine.dontKnowSaid} />}
-        {mark === 'unknown' && guess !== undefined && (
-          <SecondaryButton
-            label={s.m3.mine.useGuess(rm(guess))}
-            icon="check"
-            onPress={() => {
-              set(guess);
-              setFresh((n) => n + 1);
-            }}
-          />
-        )}
+        {mark && <Note icon="heart" tone="lilac" text={s.m3.mine.said[line.id][mark]} />}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 10 }}>
           <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.muted }}>{s.m3.mine.of(i + 1, LINES.length)}</Text>
-          <Text style={{ flex: 1, textAlign: 'right', fontFamily: fonts[800], fontSize: 14, lineHeight: 19, color: colors.muted }}>{s.m3.mine.lowMonth}</Text>
+          {line.id === 'in' && <Text style={{ flex: 1, textAlign: 'right', fontFamily: fonts[800], fontSize: 14, lineHeight: 19, color: colors.muted }}>{s.m3.mine.lowMonth}</Text>}
         </View>
       </WhiteCard>
       {i > 0 || Object.keys(plan).length > 0 ? <PlanTotals plan={plan} /> : null}
@@ -473,9 +462,13 @@ const familyParts = () => {
   return { moneyIn: t.in, fixed: by('fixed'), flex: by('flex'), saving: by('save'), left: t.left };
 };
 
+/** She made her own plan, even if she left every part out. If she skipped the activity, the card is the practice family's. */
+const hasOwnPlan = (a: Answers) => Object.keys(a.myPlan).length > 0 || LINES.every((l) => a.myPlanLeftOut?.[l.id]);
+
 /** The budget card (3.1 Show, and My Kit): her own plan if she made one, or the practice family's. */
 export function BudgetCard({ a }: { a: Answers }) {
-  const mine = Object.keys(a.myPlan).length > 0;
+  const mine = hasOwnPlan(a);
+  const rows = !mine || Object.keys(a.myPlan).length > 0;
   const p = mine ? planParts(a) : familyParts();
   // Without her money in, there is no "left", and nothing is "too much".
   const hasIn = !mine || a.myPlan.in !== undefined;
@@ -488,9 +481,13 @@ export function BudgetCard({ a }: { a: Answers }) {
         <Words style={{ flex: 1, fontFamily: fonts[900], fontSize: 19, color: colors.plum }}>{mine ? s.m3.budgetCard.mine : s.m3.budgetCard.family}</Words>
       </View>
       {hasIn && <MoneyRow left={s.m3.budgetCard.moneyIn} right={rm(p.moneyIn)} bold color={GREEN_TXT} />}
-      <MoneyRow left={s.m3.budgetCard.fixed} right={rm(p.fixed)} />
-      <MoneyRow left={s.m3.budgetCard.flex} right={rm(p.flex)} />
-      <MoneyRow left={s.m3.budgetCard.saving} right={rm(p.saving)} line={hasIn} />
+      {rows && (
+        <>
+          <MoneyRow left={s.m3.budgetCard.fixed} right={rm(p.fixed)} />
+          <MoneyRow left={s.m3.budgetCard.flex} right={rm(p.flex)} />
+          <MoneyRow left={s.m3.budgetCard.saving} right={rm(p.saving)} line={hasIn} />
+        </>
+      )}
       {hasIn && (
         <MoneyRow left={over ? s.m3.budgetCard.over : missing.length ? s.m3.budgetCard.leftSoFar : s.m3.budgetCard.left} right={rm(Math.abs(p.left))} bold color={over ? colors.coralText : colors.plum} line={false} />
       )}
@@ -516,7 +513,7 @@ export function BudgetCardScreen({ id, beat, next, back }: LessonCtx) {
       }>
       <TopBar label={label(id)} beat={beat} onBack={back} />
       <Title size={24} sub={s.m3.savedPrivate}>
-        {Object.keys(a.myPlan).length > 0 ? s.m3.budgetCard.mine : s.m3.budgetCard.family}
+        {hasOwnPlan(a) ? s.m3.budgetCard.mine : s.m3.budgetCard.family}
       </Title>
       <BudgetCard a={a} />
       <Note icon="help" tone="lilac" text={FAMILY.tip} />

@@ -12,13 +12,15 @@ export default function LessonRoute() {
   const id = params.id as LessonId;
   const step = Number(params.step ?? 0) || 0;
   const valid = (LESSONS as readonly string[]).includes(id);
-  const list = valid ? lessonScreens(id) : [];
+  const launch = useStore((st) => st.answers.launch);
+  const path = useStore((st) => st.answers.path);
+  const list = valid ? lessonScreens(id, { launch, path }) : [];
   const index = list.findIndex((d) => d.beat === params.beat && d.step === step);
 
   const reach = useStore((st) => st.reach);
   const setLastScreen = useStore((st) => st.setLastScreen);
-  // The same rule as the padlocks on the module page: 4.3 also waits for the launch to end.
-  const open = useStore((st) => valid && isUnlocked(st.lessons, id, st.answers.launch));
+  // The same rule as the padlocks on the module page: 4.3 also waits for the launch to end (not when she is learning for now).
+  const open = useStore((st) => valid && isUnlocked(st.lessons, id, st.answers));
 
   // Save where she is after every step, so a half-finished lesson resumes here.
   useEffect(() => {

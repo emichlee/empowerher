@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Text, View } from 'react-native';
 
 import { BottomBar, Confetti, Icon, ListenButton, PrimaryButton, Screen, SecondaryButton } from '@/components';
+import { useStartForReal } from '@/lessons/m4/learn';
 import { didText } from '@/lessons/praise';
 import { useStore } from '@/store';
 import { s } from '@/strings';
@@ -10,6 +11,8 @@ import { colors, fonts } from '@/theme';
 // Course complete: after the Module 4 badge (curriculum.md 4.4 step 6).
 export default function Complete() {
   const answers = useStore((st) => st.answers);
+  const real = answers.path === 'learn' && answers.learnNext === 'real' ? answers.realPath : undefined;
+  const startForReal = useStartForReal();
   const goHome = () => {
     if (router.canDismiss()) router.dismissAll();
     router.replace('/home');
@@ -21,7 +24,15 @@ export default function Complete() {
       contentStyle={{ justifyContent: 'center' }}
       bottom={
         <BottomBar>
-          <PrimaryButton label={s.m4.complete.cert} icon="award" onPress={() => router.push('/kit/certificate')} />
+          {/* She chose "Try it for real" in 4.4: now the course is done, she can start. */}
+          {real ? (
+            <>
+              <PrimaryButton label={s.m4.learn.start} icon="rocket" onPress={() => startForReal(real)} />
+              <SecondaryButton label={s.m4.complete.cert} icon="award" onPress={() => router.push('/kit/certificate')} />
+            </>
+          ) : (
+            <PrimaryButton label={s.m4.complete.cert} icon="award" onPress={() => router.push('/kit/certificate')} />
+          )}
           <SecondaryButton label={s.m4.complete.home} icon="home" onPress={goHome} />
         </BottomBar>
       }>

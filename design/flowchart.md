@@ -30,12 +30,13 @@ Learner-facing module numbers are 1 to 4. Curriculum Module 6 shows as **Module 
   - **Examples library:** Mariam's Sambal (plan, price sheet, budget, pitch and messages).
   - **About CSB:** who CSB is, how to reach them, and the group chat.
   - **Settings and privacy** *(my suggestion)*: delete my data (with a confirmation). Language comes later.
-- Tapping a module opens its Activity page, which shows its lessons as bubbles.
+- The **Modules** tab at the bottom shows all 4 modules (22 December 2026). Tapping a module, there or on Home, opens its Activity page, which shows its lessons as bubbles.
+- Every lesson and inside page has a **Home** button at the top, next to Back (22 December 2026).
 - Each module ends with a badge and comes back to Home.
 
 **End of the course**
 1. All modules done, with badges for Modules 1 to 4.
-2. **Confidence meter again**, using the same 8 statements as lesson 1.1.
+2. **Confidence meter again**, using the same 8 statements as lesson 1.1, for every learner (in lesson 4.4).
 3. **Course complete:** a before-and-after chart, the finished Business Kit, a certificate and confetti.
 4. Back to Home. The Business Kit and libraries stay open to use any time.
 
@@ -77,7 +78,10 @@ Each task in another app has "Practise here" (inside the app, for everyone) and 
 
 **Module 4: My first sales (curriculum section 6, lessons 4.1 to 4.4; redesigned 22 December 2026)**
 - 4.1 Plan a small test: start-small teaching cards; product card; first customers (nicknames only); plan card filled in from earlier lessons; launch length slider (1 to 6 weeks or her own, 2 by default); advert as a video or a voice note (or skip).
+- At the start of 4.1 she chooses: start selling, offer a service, or learning for now.
 - 4.2 Take orders without stress: order board (New, Ready, Done, Paid); message templates; deposits for big orders; saying no kindly; "Start my launch".
 - Launch: a Home card with one small task a day, spread over her chosen time, and goal progress.
 - 4.3 Look back and improve: celebrate; results added up from the order board; what customers said; keep, stop, try; make it better; proud wall.
-- 4.4 What's next for me? Next step (another round, grow a little, take a break); confidence then and now; Business Kit page; course certificate; badge and course complete.
+- 4.4 What's next for me? Next step (another round, grow a little, take a break); the 8 confidence questions from 1.1 again, then and now; Business Kit page; course certificate; badge and course complete.
+- **Another round:** pick a goal (a number or her own words), pick a time, choose day by day, week by week or both, then write her own steps in an empty template. Home shows her steps. Then 4.3 again.
+- **Learning for now** (22 December 2026): no launch, and nothing waits for one. "How a launch works" is optional reading. 4.3 looks back at what she learned in the course and makes a "What I learned" card. 4.4: try it for real, keep learning, or keep it for later; then the same 8 questions, kit, certificate and badge.

@@ -12,6 +12,7 @@ import {
   Icon,
   ListenButton,
   LogoMark,
+  RoundButton,
   PrimaryButton,
   Screen,
   SecondaryButton,
@@ -162,7 +163,7 @@ export function DoneScreen({ id }: { id: LessonId }) {
   const answers = useStore((st) => st.answers);
   const challenge = challengeFor(id, answers);
   // 4.3 waits for the launch to end, so after 4.2 she goes to the launch card on Home (curriculum.md section 6).
-  const open = !!nextId && isUnlocked(lessons, nextId, answers.launch);
+  const open = !!nextId && isUnlocked(lessons, nextId, answers);
   const toHome = () => {
     if (router.canDismiss()) router.dismissAll();
     router.replace('/home');
@@ -179,6 +180,9 @@ export function DoneScreen({ id }: { id: LessonId }) {
           <SecondaryButton label={s.lesson.backToLessons} onPress={() => toModule(id)} />
         </BottomBar>
       }>
+      <View style={{ position: 'absolute', top: insets.top + space.screenTop, left: space.screenX, zIndex: 10 }}>
+        <RoundButton icon="home" label={s.common.home} onPress={toHome} />
+      </View>
       <View style={{ position: 'absolute', top: insets.top + space.screenTop, right: space.screenX, zIndex: 10 }}>
         <ListenButton />
       </View>
