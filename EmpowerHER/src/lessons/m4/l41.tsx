@@ -5,11 +5,13 @@ import { Platform, Pressable, Text, TextInput, View } from 'react-native';
 
 import {
   BottomBar,
+  DashedButton,
   Eyebrow,
   Field,
   Icon,
   IconName,
   ListenButton,
+  PlayBar,
   PrimaryButton,
   RecordPanel,
   Screen,
@@ -22,18 +24,20 @@ import {
   TopBar,
   useSoon,
   useVoice,
+  VoiceSheet,
   plain,
   wordJustTapped,
   WatchedStrip,
   Words,
   WordTip,
 } from '@/components';
-import { keepMedia, removeMedia } from '@/files';
+import { hasRoom, keepMedia, removeMedia } from '@/files';
 import { s } from '@/strings';
 import { Answers, Customer, CustomerTag, SalesPath, useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
 import { label, LessonCtx } from '../engine';
+import { byWork } from '../work';
 import { CopyButton, Dot, Pill } from '../m2/ui';
 import { AmountSheet, Feedback, TeachCard } from '../m3/ui';
 import { plural, rm } from '../m3/money';
@@ -45,12 +49,10 @@ import {
   DeleteSheet,
   endText,
   Label,
-  LengthSlider,
-  lengthText,
+  LengthPicker,
   M4Note,
   newId,
   NumberBox,
-  OwnLengthSheet,
   PlanLine,
   ProductCardView,
   RemoveButton,
@@ -58,6 +60,7 @@ import {
   salesInfo,
   shareImage,
   TextSheet,
+  useSales,
   Tip,
 } from './ui';
 
@@ -111,14 +114,14 @@ export function KitRecap({ id, beat, next, back }: LessonCtx) {
 // TODO: check with CSB — what learners may legally do (selling, services); the app gives no legal advice until CSB confirms.
 export function PathScreen({ id, beat, next, back }: LessonCtx) {
   const path = useStore((st) => st.answers.path);
-  const set = useSet();
+  const choose = useStore((st) => st.choosePath);
   return (
     <Screen bottom={<Next onPress={next} disabled={!path} />}>
       <TopBar label={label(id)} beat={beat} onBack={back} />
       <Title size={24} sub={M.path.sub}>
         {M.path.title}
       </Title>
-      <PathChoices path={path} onPick={(p) => set({ path: p })} />
+      <PathChoices path={path} onPick={choose} />
       <PathFeedback path={path} />
     </Screen>
   );
@@ -170,7 +173,7 @@ export function ChoiceCard({ icon, title, sub, on, onPress }: { icon: IconName; 
 
 // S3: Start small. Teaching cards (curriculum.md 4.1 step 3).
 export function SmallScreen({ id, beat, next, back }: LessonCtx) {
-  const service = useStore((st) => st.answers.path === 'service');
+  const { service } = useSales();
   const cards = service ? M.small.serviceCards : M.small.cards;
   return (
     <Screen bottom={<Next onPress={next} />}>
@@ -200,7 +203,9 @@ export function ProductScreen({ id, beat, next, back }: LessonCtx) {
   const card = a.productCard;
   const words = card.words;
   const setCard = (patch: Partial<typeof card>) => set((x) => ({ productCard: { ...x.productCard, ...patch } }));
-  const ready = info.practice || words.length >= 2;
+  const [saying, setSaying] = useState(false);
+  // Typing is never the only way: 2 words, or her voice. Or skip for now.
+  const ready = info.practice || words.length >= 2 || !!card.voice;
 
   const addWord = () => {
     const w = draft.trim();
@@ -215,13 +220,13 @@ export function ProductScreen({ id, beat, next, back }: LessonCtx) {
   };
   const save = async () => {
     const image = await capture(ref);
-    setCard({ image: image ?? card.image, saved: true });
+    setCard({ image: image && hasRoom(image) ? image : card.image, saved: true });
     next();
   };
   const share = async () => {
     setMsg(null);
     const image = await capture(ref);
-    if (image) setCard({ image, saved: true });
+    if (image) setCard({ image: hasRoom(image) ? image : card.image, saved: true });
     if (!image || !(await shareImage(image, 'product-card.png'))) setMsg(M.card.cantShare);
   };
 
@@ -233,6 +238,7 @@ export function ProductScreen({ id, beat, next, back }: LessonCtx) {
             <SecondaryButton label={M.card.share} icon="share" onPress={share} disabled={!ready} />
             <PrimaryButton label={M.card.save} icon="check" onPress={save} disabled={!ready} />
           </View>
+          {!ready && <TextButton label={s.common.skip} onPress={next} />}
         </BottomBar>
       }>
       <TopBar label={label(id)} beat={beat} onBack={back} />
@@ -271,7 +277,7 @@ export function ProductScreen({ id, beat, next, back }: LessonCtx) {
                 returnKeyType="done"
                 onSubmitEditing={addWord}
                 accessibilityLabel={M.card.addLabel}
-                placeholder={M.card.addHint}
+                placeholder={byWork(M.card.addHint, info.work)}
                 placeholderTextColor="#9A84A3"
                 style={{ flex: 1, minWidth: 0, height: 50, fontFamily: fonts[800], fontSize: 16, color: colors.ink }}
               />
@@ -288,18 +294,40 @@ export function ProductScreen({ id, beat, next, back }: LessonCtx) {
               </Pressable>
             </View>
           )}
+          {card.voice ? (
+            <View style={{ gap: 6 }}>
+              <PlayBar uri={card.voice} label={M.card.sayTitle} />
+              <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.success }}>{M.card.said}</Text>
+            </View>
+          ) : null}
+          <View style={{ flexDirection: 'row' }}>
+            <DashedButton label={card.voice ? M.card.sayAgain : M.card.say} icon="mic" onPress={() => setSaying(true)} />
+          </View>
           <Tip icon="mic" text={M.card.mic} />
           {words.length >= 5 ? (
             <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.muted }}>{M.card.max}</Text>
-          ) : M.card.need(words.length) ? (
+          ) : !card.voice && M.card.need(words.length) ? (
             <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts[800], fontSize: 14, color: colors.coralText }}>
               {M.card.need(words.length)}
             </Text>
           ) : null}
         </>
       )}
-      <Text style={{ fontFamily: fonts[700], fontSize: 14, lineHeight: 19, color: colors.muted }}>{M.card.onlyProduct}</Text>
+      <Text style={{ fontFamily: fonts[700], fontSize: 14, lineHeight: 19, color: colors.muted }}>{byWork(M.card.only, info.work)}</Text>
       {msg && <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.coralText }}>{msg}</Text>}
+      {saying && (
+        <VoiceSheet
+          title={M.card.sayTitle}
+          sub={M.card.saySub}
+          saved={card.voice}
+          onClose={() => setSaying(false)}
+          onKeep={(uri) => {
+            setCard({ voice: uri });
+            setSaying(false);
+          }}
+          onDelete={() => setCard({ voice: undefined })}
+        />
+      )}
       <NameSheet visible={editName} info={info} onClose={() => setEditName(false)} onSave={(name, product) => setCard({ name, product, saved: false })} />
     </Screen>
   );
@@ -331,7 +359,7 @@ function NameSheet({ visible, info, onClose, onSave }: { visible: boolean; info:
     setShown(visible);
     if (visible) {
       setName(info.name);
-      setProduct(info.product === s.m3.calc.myProduct ? '' : info.product);
+      setProduct(info.hasProduct ? info.product : '');
     }
   }
   return (
@@ -482,42 +510,25 @@ export function PlanCard({ a, info, onEdit }: { a: Answers; info: SalesInfo; onE
 }
 
 // S7 and S8: How long is my launch? A week slider, 2 weeks by default, or her own time.
+// Not shown to "I'm learning for now": there is no launch (lessons/index.ts).
 export function LengthScreen({ id, beat, next, back }: LessonCtx) {
   const days = useStore((st) => st.answers.launchDays);
-  const practice = useStore((st) => st.answers.path === 'learn');
-  const service = useStore((st) => st.answers.path === 'service');
+  const { service } = useSales();
   const set = useSet();
-  const [own, setOwn] = useState(false);
-  const weeks = days % 7 === 0;
   return (
     <Screen bottom={<Next onPress={next} />}>
       <TopBar label={label(id)} beat={beat} onBack={back} />
-      <Title size={24} sub={practice ? undefined : service ? M.length.subService : M.length.sub}>
+      <Title size={24} sub={service ? M.length.subService : M.length.sub}>
         {M.length.title}
       </Title>
-      {practice ? (
-        <M4Note icon="calendar" tone="rose" text={`${M.length.practiceTitle}: ${M.length.practiceText}`} />
-      ) : (
-        <>
-          <View style={[{ alignItems: 'center', gap: 4, paddingTop: 22, paddingHorizontal: 16, paddingBottom: 14, borderRadius: 28, backgroundColor: colors.white }, shadow.card]}>
-            <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts[900], fontSize: 52, lineHeight: 58, color: colors.coral }}>
-              {weeks ? days / 7 : days}
-            </Text>
-            <Text style={{ fontFamily: fonts[900], fontSize: 18, color: colors.plum }}>{lengthText(days).replace(/^\d+ /, '')}</Text>
-            <View style={{ alignSelf: 'stretch', marginTop: 10 }}>
-              <LengthSlider days={days} onChange={(d) => set({ launchDays: d })} onOwn={() => setOwn(true)} />
-            </View>
-          </View>
-          <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <Dot icon="calendar" bg="#DDF0E5" color="#2F7A55" />
-            <Text style={{ flex: 1, fontFamily: fonts[800], fontSize: 15, lineHeight: 21, color: colors.ink }}>
-              {M.length.tasks} {M.length.ends(endText(days))}
-            </Text>
-          </Box>
-          <Text style={{ fontFamily: fonts[700], fontSize: 14, color: colors.muted, textAlign: 'center' }}>{M.length.later}</Text>
-        </>
-      )}
-      <OwnLengthSheet visible={own} days={days} onClose={() => setOwn(false)} onSave={(d) => set({ launchDays: d })} />
+      <LengthPicker days={days} onChange={(d) => set({ launchDays: d })} />
+      <Box style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+        <Dot icon="calendar" bg="#DDF0E5" color="#2F7A55" />
+        <Text style={{ flex: 1, fontFamily: fonts[800], fontSize: 15, lineHeight: 21, color: colors.ink }}>
+          {M.length.tasks} {M.length.ends(endText(days))}
+        </Text>
+      </Box>
+      <Text style={{ fontFamily: fonts[700], fontSize: 14, color: colors.muted, textAlign: 'center' }}>{M.length.later}</Text>
     </Screen>
   );
 }
@@ -530,11 +541,11 @@ export function advertBlocks(a: Answers, info = salesInfo(a)): string[] {
   const auto = info.practice
     ? [...A.mariam]
     : [
-        A.hello(info.short),
-        info.service ? A.sellService(info.short) : A.sell(info.short),
+        info.hasProduct ? A.hello(info.short) : A.helloAny,
+        info.hasProduct ? byWork(A.sell, info.work)(info.short) : '',
         A.special(info.words),
         info.price !== undefined ? A.price(info.unit, rm(info.price), info.bundle ? A.bundle(info.bundle.n, rm(info.bundle.price)) : undefined) : '',
-        A.order(info.pickup),
+        byWork(A.order, info.work)(info.pickup),
       ];
   return auto.map((t, i) => a.advert.blocks[i] ?? t);
 }
@@ -619,7 +630,7 @@ async function keepVideo(uri: string) {
   // On the web a video is too big to keep in the browser's storage, so it is kept only until the page closes.
   if (Platform.OS === 'web') return uri;
   const kept = await keepMedia(uri, 'video');
-  removeMedia(uri);
+  if (kept) removeMedia(uri);
   return kept;
 }
 
@@ -648,7 +659,8 @@ export function RecordScreen({ id, beat, next, back }: LessonCtx) {
 
   const save = async () => {
     if (mode === 'voice' && v.uri && v.uri !== advert.recording) {
-      const kept = await keepMedia(v.uri, 'audio');
+      const kept = await v.keep();
+      if (!kept) return;
       removeMedia(advert.recording);
       set((x) => ({ advert: { ...x.advert, mode: 'voice', recording: kept } }));
     } else if (mode === 'voice' && v.uri) {

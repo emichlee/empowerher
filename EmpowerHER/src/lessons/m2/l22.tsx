@@ -4,10 +4,11 @@ import { Pressable, Text, View } from 'react-native';
 
 import { BottomBar, Eyebrow, Icon, IconCircle, IconName, PrimaryButton, PrivateNote, Screen, SecondaryButton, tap, TextButton, Title, TopBar } from '@/components';
 import { s } from '@/strings';
-import { Answers, Shop, useStore } from '@/store';
+import { Answers, Shop, useStore, WorkKind } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
 import { label, LessonCtx } from '../engine';
+import { byWork, useWork, workKind } from '../work';
 import { LINKS } from './links';
 import {
   CopyButton,
@@ -36,6 +37,7 @@ export const CATEGORIES: { id: CategoryId; icon: IconName }[] = [
   { id: 'food', icon: 'pot' },
   { id: 'sewing', icon: 'scissors' },
   { id: 'crafts', icon: 'flower' },
+  { id: 'service', icon: 'hand' },
   { id: 'beauty', icon: 'sparkle' },
   { id: 'other', icon: 'star' },
 ];
@@ -175,20 +177,24 @@ export function OneNumberScreen({ id, beat, next, back }: LessonCtx) {
 }
 
 type ShopField = 'name' | 'product' | 'hours' | 'pickup' | 'price' | 'unit';
-const FIELD_INFO: Record<ShopField, { title: string; sub?: string; suggestions: readonly string[]; numeric?: boolean }> = {
+/** What to tap instead of typing: examples for her shop's category only, so nobody is offered food unless she sells food. */
+export const productSuggestions = (a: Answers) => s.m2.shop.productSuggestions[a.shop.category ?? workKind(a) ?? ''] ?? [];
+
+const fieldInfo = (a: Answers, work?: WorkKind): Record<ShopField, { title: string; sub?: string; suggestions: readonly string[]; numeric?: boolean }> => ({
   name: { title: s.m2.shop.name, sub: s.m2.shop.nameHint, suggestions: [] },
-  product: { title: s.m2.shop.product, suggestions: s.m2.shop.productSuggestions },
+  product: { title: byWork(s.m2.shop.product, work), suggestions: productSuggestions(a) },
   hours: { title: s.m2.shop.hours, suggestions: s.m2.shop.hoursOptions },
-  pickup: { title: s.m2.shop.pickup, sub: s.m2.shop.pickupHint, suggestions: s.m2.shop.pickupSuggestions },
+  pickup: { title: byWork(s.m2.shop.pickup, work), sub: s.m2.shop.pickupHint, suggestions: s.m2.shop.pickupSuggestions },
   price: { title: s.m2.messages.price, suggestions: s.m2.messages.priceSuggestions, numeric: true },
-  unit: { title: s.m2.messages.unit, suggestions: s.m2.messages.unitSuggestions },
-};
+  unit: { title: s.m2.messages.unit, suggestions: byWork(s.m2.messages.unitSuggestions, work) },
+});
 
 function useShopEditor() {
-  const shop = useStore((st) => st.answers.shop);
+  const a = useStore((st) => st.answers);
+  const shop = a.shop;
   const setShop = useSetShop();
   const [field, setField] = useState<ShopField | null>(null);
-  const info = field ? FIELD_INFO[field] : undefined;
+  const info = field ? fieldInfo(a, workKind(a))[field] : undefined;
   const sheet = (
     <FillSheet
       visible={!!field}
@@ -208,6 +214,7 @@ function useShopEditor() {
 export function ShopPracticeScreen({ id, beat, next, back }: LessonCtx) {
   const { shop, setShop, open, sheet } = useShopEditor();
   const name = useShopName();
+  const work = useWork();
   return (
     <Screen
       bottom={
@@ -229,7 +236,7 @@ export function ShopPracticeScreen({ id, beat, next, back }: LessonCtx) {
       <FieldButton label={s.m2.shop.name} value={name} icon="shop" onPress={() => open('name')} />
       <View style={{ gap: 6 }}>
         <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.ink }}>{s.m2.shop.sell}</Text>
-        <View style={{ flexDirection: 'row', gap: 6 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {CATEGORIES.map((c) => {
             const on = shop.category === c.id;
             const t = s.m2.shop.categories[c.id];
@@ -244,12 +251,12 @@ export function ShopPracticeScreen({ id, beat, next, back }: LessonCtx) {
                   setShop({ category: c.id });
                 }}
                 style={[
-                  { flex: 1, height: 64, borderRadius: 18, alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: on ? colors.accentBg : colors.white },
+                  { width: '31%', flexGrow: 1, height: 64, borderRadius: 18, alignItems: 'center', justifyContent: 'center', gap: 2, backgroundColor: on ? colors.accentBg : colors.white },
                   shadow.card,
                   on && { outlineWidth: 3, outlineStyle: 'solid', outlineColor: colors.accent },
                 ]}>
                 <Icon name={c.icon} size={22} color={colors.plum} />
-                <Text style={{ fontFamily: fonts[800], fontSize: 12, color: colors.ink }}>{t}</Text>
+                <Text style={{ fontFamily: fonts[800], fontSize: 13, color: colors.ink }}>{t}</Text>
               </Pressable>
             );
           })}
@@ -258,20 +265,23 @@ export function ShopPracticeScreen({ id, beat, next, back }: LessonCtx) {
       <View style={{ gap: 4 }}>
         <Text style={{ fontFamily: fonts[800], fontSize: 14, color: colors.ink }}>{s.m2.shop.about}</Text>
         <View style={{ paddingVertical: 8, paddingHorizontal: 14, borderRadius: 16, borderWidth: 2, borderColor: colors.inputBorder, backgroundColor: colors.white }}>
-          <FillText parts={s.m2.shop.aboutParts} values={{ product: shop.product }} labels={{ product: s.m2.shop.product }} onBlank={() => open('product')} size={16} />
+          <FillText parts={byWork(s.m2.shop.aboutParts, work)} values={{ product: shop.product }} labels={{ product: byWork(s.m2.shop.product, work) }} onBlank={() => open('product')} size={16} />
         </View>
       </View>
       <FieldButton label={s.m2.shop.hours} value={shop.hours} icon="clock" onPress={() => open('hours')} />
-      <FieldButton label={s.m2.shop.pickup} value={shop.pickup} icon="pin" onPress={() => open('pickup')} />
+      <FieldButton label={byWork(s.m2.shop.pickup, work)} value={shop.pickup} icon="pin" onPress={() => open('pickup')} />
       {sheet}
     </Screen>
   );
 }
 
 type MsgId = keyof typeof s.m2.messages.templates;
+const messageParts = (id: MsgId, work?: WorkKind): readonly string[] => byWork<{ any: readonly string[] }>(s.m2.messages.templates[id], work);
+const aboutText = (shop: Shop, work?: WorkKind) => fillPlain(byWork(s.m2.shop.aboutParts, work), { product: shop.product });
 
 function MessageCard({ id, title, shop, onBlank }: { id: MsgId; title: string; shop: Shop; onBlank?: (key: string) => void }) {
   const setShop = useSetShop();
+  const work = useWork();
   const on = shop.messages.includes(id);
   const toggle = () => setShop({ messages: on ? shop.messages.filter((m) => m !== id) : [...shop.messages, id] });
   return (
@@ -282,9 +292,9 @@ function MessageCard({ id, title, shop, onBlank }: { id: MsgId; title: string; s
         {on && <Text style={{ fontFamily: fonts[800], fontSize: 13, color: colors.success }}>{s.m2.messages.using}</Text>}
       </View>
       <FillText
-        parts={s.m2.messages.templates[id]}
+        parts={messageParts(id, work)}
         values={shopValues(shop)}
-        labels={{ product: s.m2.shop.product, price: s.m2.messages.price, unit: s.m2.messages.unit, pickup: s.m2.shop.pickup, shop: s.m2.shop.name }}
+        labels={{ product: byWork(s.m2.shop.product, work), price: s.m2.messages.price, unit: s.m2.messages.unit, pickup: byWork(s.m2.shop.pickup, work), shop: s.m2.shop.name }}
         onBlank={onBlank}
         size={16}
       />
@@ -322,6 +332,7 @@ export function MessagesScreen({ id, beat, next, back }: LessonCtx) {
 /** What customers would see: her practice shop profile (M10). Also used in My Kit and the 2.3 recap. */
 export function ShopPreview({ a }: { a: Answers }) {
   const shop = a.shop;
+  const work = workKind(a);
   const name = shop.name ?? a.ideas.find((i) => i.id === a.favouriteIdea)?.name ?? s.m2.preview.noName;
   const photo = a.photos.whole ?? a.photos.close;
   const cat = CATEGORIES.find((c) => c.id === shop.category);
@@ -337,14 +348,14 @@ export function ShopPreview({ a }: { a: Answers }) {
         </View>
       )}
       {shop.product ? (
-        <Text style={{ fontFamily: fonts[700], fontSize: 15, lineHeight: 21, color: colors.ink, textAlign: 'center' }}>{fillPlain(s.m2.shop.aboutParts, { product: shop.product })}</Text>
+        <Text style={{ fontFamily: fonts[700], fontSize: 15, lineHeight: 21, color: colors.ink, textAlign: 'center' }}>{aboutText(shop, work)}</Text>
       ) : null}
       {(shop.pickup || shop.hours) && (
         <View style={{ alignSelf: 'stretch', gap: 8, marginTop: 4, paddingTop: 12, borderTopWidth: 2, borderTopColor: colors.chipDim }}>
           {shop.pickup ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
               <Icon name="pin" size={18} color={colors.ink} />
-              <Text style={{ flex: 1, fontFamily: fonts[800], fontSize: 14, color: colors.ink }}>{s.m2.preview.pickup(shop.pickup)}</Text>
+              <Text style={{ flex: 1, fontFamily: fonts[800], fontSize: 14, color: colors.ink }}>{byWork(s.m2.preview.pickup, work)(shop.pickup)}</Text>
             </View>
           ) : null}
           {shop.hours ? (
@@ -364,7 +375,7 @@ function GreetingBubble({ shop }: { shop: Shop }) {
     <View style={{ gap: 8 }}>
       <Text style={{ fontFamily: fonts[900], fontSize: 15, color: colors.plum }}>{s.m2.preview.greeting}</Text>
       <View style={{ alignSelf: 'flex-end', maxWidth: 300, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 20, borderBottomRightRadius: 6, backgroundColor: colors.plum }}>
-        <Text style={{ fontFamily: fonts[700], fontSize: 15, lineHeight: 21, color: colors.white }}>{fillPlain(s.m2.messages.templates.greeting, shopValues(shop))}</Text>
+        <Text style={{ fontFamily: fonts[700], fontSize: 15, lineHeight: 21, color: colors.white }}>{fillPlain(messageParts('greeting'), shopValues(shop))}</Text>
       </View>
     </View>
   );
@@ -409,6 +420,7 @@ export function RealShopScreen({ id, beat, next, back }: LessonCtx) {
   const [open, setOpen] = useState<number | null>(null);
   const days = shop.realDays ?? [];
   const values = shopValues(shop);
+  const work = useWork();
   const toggleDay = (d: number) => {
     const on = days.includes(d);
     const realDays = on ? days.filter((x) => x !== d) : [...days, d];
@@ -417,9 +429,9 @@ export function RealShopScreen({ id, beat, next, back }: LessonCtx) {
 
   // What to copy into the real app on each day.
   const copies: string[][] = [
-    [shop.name, shop.product ? fillPlain(s.m2.shop.aboutParts, { product: shop.product }) : undefined, shop.hours, shop.pickup].filter((x): x is string => !!x),
-    [fillPlain(s.m2.messages.templates.greeting, values), fillPlain(s.m2.messages.templates.away, values)],
-    (['price', 'pickup', 'payment'] as const).map((q) => fillPlain(s.m2.messages.templates[q], values)),
+    [shop.name, shop.product ? aboutText(shop, work) : undefined, shop.hours, shop.pickup].filter((x): x is string => !!x),
+    (['greeting', 'away'] as const).map((q) => fillPlain(messageParts(q, work), values)),
+    (['price', 'pickup', 'payment'] as const).map((q) => fillPlain(messageParts(q, work), values)),
   ];
 
   return (

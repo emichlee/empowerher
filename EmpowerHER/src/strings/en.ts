@@ -5,10 +5,16 @@ import { Platform } from 'react-native';
 
 type SortPileId = 'need' | 'want' | 'depends';
 
+type PracticeScript = { extra: string; turns: { them: readonly string[]; replies: { q: 0 | 1 | 2; text: string; well?: string; tip?: string }[] }[] };
+
+/** "a jar", "an hour". */
+const aUnit = (unit: string) => `${/^([aeio]|hour)/i.test(unit) ? 'an' : 'a'} ${unit}`;
+
 export const en = {
   common: {
     logo: 'EmpowerHER logo',
     back: 'Back',
+    home: 'Go to Home',
     listen: 'Listen',
     listenSoon: 'Listen is coming soon.',
     next: 'Next',
@@ -22,7 +28,8 @@ export const en = {
     delete: 'Delete',
     deleteYes: 'Yes, delete',
     deleteNo: 'No, keep it',
-    private: 'Private. Only you can see this.',
+    // Honest on a shared phone: the app has no lock, so it never says "only you can see this".
+    private: 'Private. It stays on this phone.',
   },
   beats: ['Watch', 'Do', 'Show', 'Feel'],
   faces: ['Not yet', 'A little', 'Okay', 'Good', 'Very good'],
@@ -77,6 +84,8 @@ export const en = {
       // Source: approved screen S1.
       4: 'Plan a small test. Sell. Learn. Try again.',
     },
+    // Module 4 for "I'm learning for now".
+    subLearn: '4 lessons. Learn how a small business works. No real selling.',
     progress: (n: number) => `${n} of 4`,
     start: 'Start',
     continue: 'Go on',
@@ -110,7 +119,9 @@ export const en = {
       '4.3': 'Look back and improve',
       '4.4': 'What’s next for me?',
     },
-    minutes: { '1.1': 13, '1.2': 12, '1.3': 13, '1.4': 14, '2.1': 14, '2.2': 15, '2.3': 15, '2.4': 15, '3.1': 14, '3.2': 15, '3.3': 13, '3.4': 15, '4.1': 15, '4.2': 14, '4.3': 14, '4.4': 12 },
+    // "I'm learning for now": 4.3 looks back at the course.
+    namesLearn: { '4.3': 'Look back at what I learned' } as Record<string, string>,
+    minutes: { '1.1': 13, '1.2': 12, '1.3': 13, '1.4': 14, '2.1': 14, '2.2': 15, '2.3': 15, '2.4': 15, '3.1': 14, '3.2': 15, '3.3': 13, '3.4': 15, '4.1': 15, '4.2': 14, '4.3': 14, '4.4': 14 },
     // Placeholder video cards. CSB will record the videos later.
     watch: {
       '1.1': ['A welcome from your mentor', '“You don’t need to be perfect. Today you do one small thing.”'],
@@ -135,26 +146,59 @@ export const en = {
     feelTitle: 'How confident do you feel today?',
     feelSub: 'Tap one face. There is no wrong answer.',
     doneTitle: (id: string) => `Lesson ${id} done!`,
+    // Always true, also when she skipped the making. What she did make is added from lessons/praise.ts.
     doneText: {
-      '1.1': 'Your map and your voice note are saved. Only you can see them.',
-      '1.2': 'Your ideas are saved. Your favourite is ready.',
-      '1.3': 'Your goal card is in your Business Kit.',
+      '1.1': 'Well done for thinking about your strengths.',
+      '1.2': 'Well done for thinking about ideas.',
+      '1.3': 'Well done for thinking about your goals.',
       '1.4': 'Well done for speaking up.',
-      '2.1': 'Your skill check, checklist and score are saved.',
-      '2.2': 'Your practice shop is in your Business Kit.',
-      '2.3': 'Your photos and poster are in your Business Kit. Only you can see them.',
-      '2.4': 'Your caption card is saved.',
-      '3.1': 'Your money plan is saved. Only you can see it.',
-      '3.2': 'Your price sheet is in your Business Kit.',
-      '3.3': 'Your small jar is on Home. Tick it each day you save.',
-      '3.4': 'Well done. You can pay and get paid safely.',
-      '4.1': 'Your product card, plan card and advert are in your Business Kit.',
+      '2.1': 'Well done. You know more about staying safe.',
+      '2.2': 'Well done. You saw how a WhatsApp shop works.',
+      '2.3': 'Well done. You know what makes a good photo.',
+      '2.4': 'Well done. You know how to sell safely.',
+      '3.1': 'Well done. You practised making a money plan.',
+      '3.2': 'Well done. You know how to find a fair price.',
+      '3.3': 'Well done. You know how to save in a good week.',
+      '3.4': 'Well done. You practised paying and getting paid safely.',
+      '4.1': 'Well done. You planned a small start.',
       '4.2': 'Your launch is on Home. One small task a day.',
-      '4.3': 'Your results and your proud wall are in your Business Kit.',
+      '4.3': 'Well done for looking back.',
       '4.4': 'Well done. You finished the course.',
     },
+    // Module 4 while she is "learning for now".
+    doneLearn: {
+      '4.1': 'Well done. You practised making a plan.',
+      '4.2': 'Well done. You practised taking orders.',
+    } as Record<string, string>,
+    /** "Your photos and poster are in your Business Kit." */
+    inKit: (things: string, many: boolean) => `Your ${things} ${many ? 'are' : 'is'} in your Business Kit.`,
+    jarOnHome: 'Your small jar is on Home. Tick it each day you save.',
+    addLater: 'You can add more any time.',
+    // The things she can make, for the line above. true: more than one ("photos are").
+    things: {
+      map: ['skills map', false],
+      voice: ['voice note', false],
+      ideas: ['ideas', true],
+      board: ['vision board', false],
+      goals: ['goal card', false],
+      safety: ['phone safety card', false],
+      shop: ['practice shop', false],
+      photos: ['photos', true],
+      poster: ['poster', false],
+      caption: ['caption', false],
+      budget: ['money plan', false],
+      priceSheet: ['price sheet', false],
+      productCard: ['product card', false],
+      planCard: ['plan card', false],
+      advert: ['advert', false],
+      results: ['results', true],
+      learned: ['“What I learned” card', false],
+      proudWall: ['proud wall', false],
+    } as Record<string, [string, boolean]>,
     lessonsDone: (n: number) => `${n} of 4 lessons`,
     nextLesson: 'Next lesson',
+    // After 4.2: lesson 4.3 opens when the launch is over.
+    toLaunch: 'Go to my launch',
     finishModule: (m: number) => `Finish Module ${m}`,
     backToLessons: 'Back to lessons',
   },
@@ -205,7 +249,7 @@ export const en = {
     tapToRecord: 'Tap to record',
     tapToStop: 'Tap to stop',
     tapToRecordAgain: 'Tap to record again',
-    privateHear: 'Private. Only you can hear this.',
+    privateHear: 'Private. It stays on this phone.',
     privateKeep: 'Private. Keep it or delete it.',
     needMic: 'To record, allow the microphone in your phone settings.',
     cantRecord: 'Recording does not work here. You can skip.',
@@ -249,10 +293,10 @@ export const en = {
     writeOwn: 'Write my own',
     sayOwn: 'Say my own',
     addOwnTitle: 'Add my own',
-    addOwnPlaceholder: 'For example: baking',
+    addOwnPlaceholder: 'For example: henna',
     add: 'Add',
     sayOwnTitle: 'Say your own',
-    sayOwnSub: 'Say one thing you are good at. Only you can hear it.',
+    sayOwnSub: 'Say one thing you are good at. It stays on this phone.',
     voiceCard: 'In my voice',
     voiceCardN: (n: number) => `In my voice ${n}`,
   },
@@ -264,7 +308,7 @@ export const en = {
     newIdea: 'New idea',
     rename: 'Give it a name',
     have: 'What do I already have?',
-    haves: ['A kitchen', 'A machine', 'A phone', 'Free hours', 'People who help'],
+    haves: ['A kitchen', 'A machine', 'Tools', 'A phone', 'Free hours', 'People who help'],
     round: (n: number) => `Idea ${n}`,
     aim: 'Try to make 3 ideas.',
     dragHint: 'Drag a card into the circle',
@@ -303,7 +347,7 @@ export const en = {
     namesFor: (nick: string) => (nick ? [`${nick}'s Home Shop`, `Made by ${nick}`] : ['My Home Shop']),
     sayName: 'Say the name',
     sayNameTitle: 'Say your business name',
-    sayNameSub: 'Only you can hear it.',
+    sayNameSub: 'It stays on this phone.',
     recorded: 'Recorded',
     yesCount: (n: number) => `${n} of 3 yes`,
   },
@@ -353,7 +397,7 @@ export const en = {
       star: 'My dream',
     } as Record<string, string>,
     wordsTitle: 'Write a few words',
-    wordsPlaceholder: 'For example: My own small food business',
+    wordsPlaceholder: 'For example: My own small business',
     drawTitle: 'Draw with your finger',
     drawHint: 'Draw here',
     colours: { plum: 'Purple', coral: 'Red', gold: 'Yellow', green: 'Green', blue: 'Blue', ink: 'Black' } as Record<string, string>,
@@ -397,14 +441,20 @@ export const en = {
     // Examples from the prototype and curriculum.
     suggestions: {
       p1: ['talk to customers with confidence', 'sell my first product', 'set up WhatsApp Business'],
-      p2: ['practise my pitch 3 times', 'ask 2 friends what they would buy', 'take 3 photos of my product'],
+      p2: ['practise my pitch 3 times', 'ask 2 friends what they would buy', 'take 3 photos of my work'],
       i1: ['100', '300', '500'],
-      i2: ['home meals', 'kuih', 'sewing repairs'],
       i3: ['busy neighbours', 'families nearby', 'my community group'],
     } as Record<string, string[]>,
+    // "by selling ...", for her kind of work (lessons/work.ts).
+    sellSuggestions: {
+      any: ['home meals', 'greeting cards', 'sewing repairs'],
+      food: ['home meals', 'kuih', 'cakes'],
+      things: ['greeting cards', 'bags', 'clothes'],
+      service: ['sewing repairs', 'henna', 'phone help'],
+    },
     sayIt: 'Say it',
     sayTitle: 'Say your goal',
-    saySub: 'Say it in your own words. Only you can hear it.',
+    saySub: 'Say it in your own words. It stays on this phone.',
     recorded: 'Recorded',
     ownWay: 'Write it my own way',
     ownTitle: 'Write your goals your own way',
@@ -420,7 +470,7 @@ export const en = {
     parts: ['My first step is to ', '{step}', '.'],
     blankTitle: 'My first step is to …',
     // Source: curriculum.md 1.3 and the goal sentence starters.
-    suggestions: ['take 3 photos of my product', 'ask a neighbour what they need', 'make a price list'],
+    suggestions: ['take 3 photos of my work', 'ask a neighbour what they need', 'make a price list'],
     sayTitle: 'Say your first step',
     when: 'When?',
     days: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
@@ -478,10 +528,13 @@ export const en = {
     // Source: curriculum.md 1.4 "Learn from an example".
     mariamLine: '“Hello, my name is Mariam. I make fresh sambal. The price is RM12 a jar.”',
     more: 'More ways to say it',
-    lines: [
-      '“Hello, I sell homemade traditional cakes. They are freshly made every morning.”',
-      '“All the ingredients are halal, and I prepare everything myself at home.”',
-    ],
+    // The food lines are from the curriculum. TODO: check with CSB — the other lines (added 22 December 2026, because not every learner cooks).
+    lines: {
+      any: ['“Hello, I sell homemade traditional cakes. They are freshly made every morning.”', '“Hello, I repair clothes. They are ready in two days.”', '“Hello, I make greeting cards by hand. You choose the colours.”'],
+      food: ['“Hello, I sell homemade traditional cakes. They are freshly made every morning.”', '“All the ingredients are halal, and I prepare everything myself at home.”'],
+      things: ['“Hello, I make greeting cards by hand. You choose the colours.”', '“I make each one myself, with care.”'],
+      service: ['“Hello, I repair clothes. They are ready in two days.”', '“I work with care, and I finish on time.”'],
+    },
     bodyTitle: 'Get ready to speak',
     bodySub: 'Try each one now.',
     // Source: curriculum.md 1.4 "Body language".
@@ -498,15 +551,36 @@ export const en = {
     nothingRecorded: 'Just practise. Nothing is recorded.',
     // Phrasebank. Source: curriculum.md "Phrasebank". [English, Malay].
     // TODO: check with CSB — have a Malay speaker check the Malay, and the example prices and day.
-    phrases: [
-      ['Hello, welcome.', 'Selamat datang.'],
-      ['This is made fresh.', 'Ini dibuat segar.'],
-      ['The price is RM12.', 'Harganya RM12.'],
-      ['If you buy three, it is RM33.', 'Kalau beli tiga, harganya RM33.'],
-      ['Thank you for your order.', 'Terima kasih atas pesanan anda.'],
-      ['It will be ready on Friday.', 'Ia akan siap pada hari Jumaat.'],
-      ['I’m sorry about that. I can replace it.', 'Saya minta maaf. Saya boleh gantikan.'],
-    ],
+    // The food list is the curriculum's. The others change only what would not be true for her work.
+    phrases: {
+      any: [
+        ['Hello, welcome.', 'Selamat datang.'],
+        ['I made this myself.', 'Saya buat ini sendiri.'],
+        ['The price is RM12.', 'Harganya RM12.'],
+        ['If you buy three, it is RM33.', 'Kalau beli tiga, harganya RM33.'],
+        ['Thank you for your order.', 'Terima kasih atas pesanan anda.'],
+        ['It will be ready on Friday.', 'Ia akan siap pada hari Jumaat.'],
+        ['I’m sorry about that. I can replace it.', 'Saya minta maaf. Saya boleh gantikan.'],
+      ],
+      food: [
+        ['Hello, welcome.', 'Selamat datang.'],
+        ['This is made fresh.', 'Ini dibuat segar.'],
+        ['The price is RM12.', 'Harganya RM12.'],
+        ['If you buy three, it is RM33.', 'Kalau beli tiga, harganya RM33.'],
+        ['Thank you for your order.', 'Terima kasih atas pesanan anda.'],
+        ['It will be ready on Friday.', 'Ia akan siap pada hari Jumaat.'],
+        ['I’m sorry about that. I can replace it.', 'Saya minta maaf. Saya boleh gantikan.'],
+      ],
+      service: [
+        ['Hello, welcome.', 'Selamat datang.'],
+        ['I do this work myself.', 'Saya buat kerja ini sendiri.'],
+        ['The price is RM12.', 'Harganya RM12.'],
+        ['If you book three, it is RM33.', 'Kalau tempah tiga, harganya RM33.'],
+        ['Thank you for your booking.', 'Terima kasih atas tempahan anda.'],
+        ['It will be ready on Friday.', 'Ia akan siap pada hari Jumaat.'],
+        ['I’m sorry about that. I can fix it.', 'Saya minta maaf. Saya boleh betulkan.'],
+      ],
+    },
   },
   meter: {
     eyebrow: 'Confidence meter',
@@ -527,12 +601,17 @@ export const en = {
     high: 'Yes!',
     slider: 'How true it is',
     skip: 'Skip this one',
+    // 4.4: the same questions again (user decision, 22 December 2026).
+    again: 'You answered these in Module 1. How true are they today?',
   },
   say: {
     title: 'Say it out loud',
     sub: 'Read this aloud for 30 seconds. Then listen back.',
     // Source: curriculum.md 1.7 ("Hello, my name is ___. I make ___. The price is ___.")
-    script: ['Hello, my name is ', '{name}', '. I make ', '{product}', '. The price is ', '{price}', '.'],
+    script: {
+      any: ['Hello, my name is ', '{name}', '. I make ', '{product}', '. The price is ', '{price}', '.'],
+      service: ['Hello, my name is ', '{name}', '. I offer ', '{product}', '. The price is ', '{price}', '.'],
+    },
     blank: '___',
     priceBlank: 'RM ___',
     gapHint: 'Say your own words in the gaps.',
@@ -568,126 +647,362 @@ export const en = {
     // Practice scripts. Built from the curriculum scenarios and phrasebank (section 3).
     // TODO: check with CSB — wording, prices and the "best" replies.
     // Each turn: the other person's line for [Friendly, Unsure, Tough], then 3 replies (q 2 = best).
-    scripts: [
-      {
-        extra: 'Tell her the price, and offer a deal for two.',
-        turns: [
-          {
-            them: ['Hello! What are you selling?', 'Hmm. What is this?', 'What is this? I am in a hurry.'],
-            replies: [
-              { q: 2, text: 'Hello, welcome! These are home-cooked meals, made fresh today.', well: 'You said hello and told her what you sell.' },
-              { q: 1, text: 'Meals. You want?', well: 'You answered her question.', tip: 'Say hello first, and say what you make.' },
-              { q: 0, text: 'I don’t know.', tip: 'Tell her what you make. Short and clear is fine.' },
-            ],
-          },
-          {
-            them: ['Hmm, I’m not sure. Is it good?', 'I’m not sure. Is it spicy?', 'Why should I buy from you?'],
-            replies: [
-              { q: 2, text: 'Yes! It’s halal and not too spicy. Would you like to try a small one?', well: 'You said your food is halal and not too spicy. Customers like to know that.' },
-              { q: 1, text: 'It is good. RM12.', well: 'You told her the price.', tip: 'Offer a small taste. It helps her decide.' },
-              { q: 0, text: 'Just buy it.', tip: 'Be friendly. Tell her one good thing about your food.' },
-            ],
-          },
-        ],
-      },
-      {
-        extra: 'Offer a small bundle, like three for a little less.',
-        turns: [
-          {
-            them: ['This looks nice. Can I pay RM7?', 'RM10 is a lot. Can you do RM7?', 'RM10? Too much. I pay RM7 only.'],
-            replies: [
-              { q: 2, text: 'I’m sorry, the price is RM10. If you buy three, it is RM27.', well: 'You kept your price and offered a deal for three.' },
-              { q: 1, text: 'Okay, RM7 is fine.', well: 'You were kind to the customer.', tip: 'Keep your price kindly. Your time has value.' },
-              { q: 0, text: 'No. Go away.', tip: 'Say sorry first, then say the price. Stay kind.' },
-            ],
-          },
-          {
-            them: ['Hmm, okay. Why is it RM10?', 'Why is it RM10?', 'Other people sell it cheaper.'],
-            replies: [
-              { q: 2, text: 'It is made fresh today, with good ingredients.', well: 'You said why your price is fair.' },
-              { q: 1, text: 'That is my price.', well: 'You kept your price.', tip: 'Say one good thing about your product.' },
-              { q: 0, text: 'Fine, RM5 then.', tip: 'Don’t go lower in a rush. A bundle is better than a big discount.' },
-            ],
-          },
-        ],
-      },
-      {
-        extra: 'Write down what went wrong, so it does not happen again.',
-        turns: [
-          {
-            them: ['Hi. The food was a little too spicy for my kids.', 'The delivery was late yesterday.', 'Your food was too spicy, and it came late!'],
-            replies: [
-              { q: 2, text: 'I’m sorry about that. Thank you for telling me.', well: 'You said sorry and thanked her for telling you.' },
-              { q: 1, text: 'It is not my fault.', well: 'You answered her.', tip: 'Start with sorry. It calms the customer.' },
-              { q: 0, text: 'Okay.', tip: 'Show you care. Say sorry, then offer a fix.' },
-            ],
-          },
-          {
-            them: ['It’s okay. What about next time?', 'Will it happen again?', 'So what will you do about it?'],
-            replies: [
-              { q: 2, text: 'I can replace it. Next time I will make it less spicy.', well: 'You offered to replace it. That keeps a customer.' },
-              { q: 1, text: 'Next time, order earlier.', well: 'You gave her an idea for next time.', tip: 'Offer a fix, like a new one or a small discount.' },
-              { q: 0, text: 'Find another seller.', tip: 'Keep the door open. Happy customers come back.' },
-            ],
-          },
-        ],
-      },
-      {
-        extra: 'Write each order down, with the name and the time.',
-        turns: [
-          {
-            them: ['Hi! Can I order 5 meals for Friday?', 'Can I order too? Many people are ordering.', 'I need 10 meals in one hour.'],
-            replies: [
-              { q: 2, text: 'Thank you for your order! Let me check how many I can make.', well: 'You thanked her and checked before saying yes.' },
-              { q: 1, text: 'Yes, yes, no problem!', well: 'You were happy to help.', tip: 'Check first. Don’t promise too much.' },
-              { q: 0, text: 'Too busy. No.', tip: 'Be kind. Offer another time instead of no.' },
-            ],
-          },
-          {
-            them: ['When will it be ready?', 'When can I get it?', 'I need it now. Can you do it?'],
-            replies: [
-              { q: 2, text: 'It will be ready on Friday at 12. Is that okay?', well: 'You gave a clear time she can trust.' },
-              { q: 1, text: 'Soon.', well: 'You answered her.', tip: 'Give a clear day and time.' },
-              { q: 0, text: 'Maybe tonight, maybe tomorrow.', tip: 'Pick one time you can keep.' },
-            ],
-          },
-        ],
-      },
-      {
-        extra: 'Ask two or three sellers, then compare.',
-        turns: [
-          {
-            them: ['Hello! What do you need?', 'Yes? What are you looking for?', 'What do you want? I am busy.'],
-            replies: [
-              { q: 2, text: 'Hello! How much is a 5 kg bag of rice?', well: 'You said hello and asked a clear question.' },
-              { q: 1, text: 'Rice. How much?', well: 'You asked the price.', tip: 'Say hello first. Say the size you need.' },
-              { q: 0, text: 'Give me rice.', tip: 'Ask the price before you buy.' },
-            ],
-          },
-          {
-            them: ['It is RM20.', 'RM22 for 5 kg.', 'RM25. Take it or leave it.'],
-            replies: [
-              { q: 2, text: 'Thank you. If I buy every week, is there a better price?', well: 'You asked for a better price for buying often. Sellers like regular customers.' },
-              { q: 1, text: 'Okay, I take it.', well: 'You made a clear choice.', tip: 'Ask one more shop before you buy.' },
-              { q: 0, text: 'Too expensive! You cheat.', tip: 'Stay polite. A good relationship helps you later.' },
-            ],
-          },
-        ],
-      },
-    ] as { extra: string; turns: { them: readonly string[]; replies: { q: 0 | 1 | 2; text: string; well?: string; tip?: string }[] }[] }[],
+    // One full set for each kind of work, because not every learner cooks (user decision, 22 December 2026).
+    // The scenarios are the curriculum's. TODO: check with CSB — the "things" and "service" wording.
+    kindTitle: 'What do you want to talk about?',
+    kinds: { food: ['pot', 'Food'], things: ['bag', 'Things I make'], service: ['hand', 'A service'] },
+    scripts: {
+      food: [
+        {
+          extra: 'Tell her the price, and offer a deal for two.',
+          turns: [
+            {
+              them: ['Hello! What are you selling?', 'Hmm. What is this?', 'What is this? I am in a hurry.'],
+              replies: [
+                { q: 2, text: 'Hello, welcome! These are home-cooked meals, made fresh today.', well: 'You said hello and told her what you sell.' },
+                { q: 1, text: 'Meals. You want?', well: 'You answered her question.', tip: 'Say hello first, and say what you make.' },
+                { q: 0, text: 'I don’t know.', tip: 'Tell her what you make. Short and clear is fine.' },
+              ],
+            },
+            {
+              them: ['Hmm, I’m not sure. Is it good?', 'I’m not sure. Is it spicy?', 'Why should I buy from you?'],
+              replies: [
+                { q: 2, text: 'Yes! It’s halal and not too spicy. Would you like to try a small one?', well: 'You said your food is halal and not too spicy. Customers like to know that.' },
+                { q: 1, text: 'It is good. RM12.', well: 'You told her the price.', tip: 'Offer a small taste. It helps her decide.' },
+                { q: 0, text: 'Just buy it.', tip: 'Be friendly. Tell her one good thing about your food.' },
+              ],
+            },
+          ],
+        },
+        {
+          extra: 'Offer a small bundle, like three for a little less.',
+          turns: [
+            {
+              them: ['This looks nice. Can I pay RM7?', 'RM10 is a lot. Can you do RM7?', 'RM10? Too much. I pay RM7 only.'],
+              replies: [
+                { q: 2, text: 'I’m sorry, the price is RM10. If you buy three, it is RM27.', well: 'You kept your price and offered a deal for three.' },
+                { q: 1, text: 'Okay, RM7 is fine.', well: 'You were kind to the customer.', tip: 'Keep your price kindly. Your time has value.' },
+                { q: 0, text: 'No. Go away.', tip: 'Say sorry first, then say the price. Stay kind.' },
+              ],
+            },
+            {
+              them: ['Hmm, okay. Why is it RM10?', 'Why is it RM10?', 'Other people sell it cheaper.'],
+              replies: [
+                { q: 2, text: 'It is made fresh today, with good ingredients.', well: 'You said why your price is fair.' },
+                { q: 1, text: 'That is my price.', well: 'You kept your price.', tip: 'Say one good thing about your product.' },
+                { q: 0, text: 'Fine, RM5 then.', tip: 'Don’t go lower in a rush. A bundle is better than a big discount.' },
+              ],
+            },
+          ],
+        },
+        {
+          extra: 'Write down what went wrong, so it does not happen again.',
+          turns: [
+            {
+              them: ['Hi. The food was a little too spicy for my kids.', 'The delivery was late yesterday.', 'Your food was too spicy, and it came late!'],
+              replies: [
+                { q: 2, text: 'I’m sorry about that. Thank you for telling me.', well: 'You said sorry and thanked her for telling you.' },
+                { q: 1, text: 'It is not my fault.', well: 'You answered her.', tip: 'Start with sorry. It calms the customer.' },
+                { q: 0, text: 'Okay.', tip: 'Show you care. Say sorry, then offer a fix.' },
+              ],
+            },
+            {
+              them: ['It’s okay. What about next time?', 'Will it happen again?', 'So what will you do about it?'],
+              replies: [
+                { q: 2, text: 'I can replace it. Next time I will make it less spicy.', well: 'You offered to replace it. That keeps a customer.' },
+                { q: 1, text: 'Next time, order earlier.', well: 'You gave her an idea for next time.', tip: 'Offer a fix, like a new one or a small discount.' },
+                { q: 0, text: 'Find another seller.', tip: 'Keep the door open. Happy customers come back.' },
+              ],
+            },
+          ],
+        },
+        {
+          extra: 'Write each order down, with the name and the time.',
+          turns: [
+            {
+              them: ['Hi! Can I order 5 meals for Friday?', 'Can I order too? Many people are ordering.', 'I need 10 meals in one hour.'],
+              replies: [
+                { q: 2, text: 'Thank you for your order! Let me check how many I can make.', well: 'You thanked her and checked before saying yes.' },
+                { q: 1, text: 'Yes, yes, no problem!', well: 'You were happy to help.', tip: 'Check first. Don’t promise too much.' },
+                { q: 0, text: 'Too busy. No.', tip: 'Be kind. Offer another time instead of no.' },
+              ],
+            },
+            {
+              them: ['When will it be ready?', 'When can I get it?', 'I need it now. Can you do it?'],
+              replies: [
+                { q: 2, text: 'It will be ready on Friday at 12. Is that okay?', well: 'You gave a clear time she can trust.' },
+                { q: 1, text: 'Soon.', well: 'You answered her.', tip: 'Give a clear day and time.' },
+                { q: 0, text: 'Maybe tonight, maybe tomorrow.', tip: 'Pick one time you can keep.' },
+              ],
+            },
+          ],
+        },
+        {
+          extra: 'Ask two or three sellers, then compare.',
+          turns: [
+            {
+              them: ['Hello! What do you need?', 'Yes? What are you looking for?', 'What do you want? I am busy.'],
+              replies: [
+                { q: 2, text: 'Hello! How much is a 5 kg bag of rice?', well: 'You said hello and asked a clear question.' },
+                { q: 1, text: 'Rice. How much?', well: 'You asked the price.', tip: 'Say hello first. Say the size you need.' },
+                { q: 0, text: 'Give me rice.', tip: 'Ask the price before you buy.' },
+              ],
+            },
+            {
+              them: ['It is RM20.', 'RM22 for 5 kg.', 'RM25. Take it or leave it.'],
+              replies: [
+                { q: 2, text: 'Thank you. If I buy every week, is there a better price?', well: 'You asked for a better price for buying often. Sellers like regular customers.' },
+                { q: 1, text: 'Okay, I take it.', well: 'You made a clear choice.', tip: 'Ask one more shop before you buy.' },
+                { q: 0, text: 'Too expensive! You cheat.', tip: 'Stay polite. A good relationship helps you later.' },
+              ],
+            },
+          ],
+        },
+      ],
+      things: [
+        {
+          extra: 'Tell her the price, and offer a deal for two.',
+          turns: [
+            {
+              them: ['Hello! What are you selling?', 'Hmm. What is this?', 'What is this? I am in a hurry.'],
+              replies: [
+                { q: 2, text: 'Hello, welcome! I make these myself, by hand.', well: 'You said hello and told her what you sell.' },
+                { q: 1, text: 'These. You want?', well: 'You answered her question.', tip: 'Say hello first, and say what you make.' },
+                { q: 0, text: 'I don’t know.', tip: 'Tell her what you make. Short and clear is fine.' },
+              ],
+            },
+            {
+              them: ['Hmm, I’m not sure. Is it good?', 'I’m not sure. Will it last?', 'Why should I buy from you?'],
+              replies: [
+                { q: 2, text: 'Yes! I make each one with care. Would you like to hold it and see?', well: 'You let her see your work up close. That helps her trust it.' },
+                { q: 1, text: 'It is good. RM12.', well: 'You told her the price.', tip: 'Let her hold it. It helps her decide.' },
+                { q: 0, text: 'Just buy it.', tip: 'Be friendly. Tell her one good thing about your work.' },
+              ],
+            },
+          ],
+        },
+        {
+          extra: 'Offer a small bundle, like three for a little less.',
+          turns: [
+            {
+              them: ['This looks nice. Can I pay RM7?', 'RM10 is a lot. Can you do RM7?', 'RM10? Too much. I pay RM7 only.'],
+              replies: [
+                { q: 2, text: 'I’m sorry, the price is RM10. If you buy three, it is RM27.', well: 'You kept your price and offered a deal for three.' },
+                { q: 1, text: 'Okay, RM7 is fine.', well: 'You were kind to the customer.', tip: 'Keep your price kindly. Your time has value.' },
+                { q: 0, text: 'No. Go away.', tip: 'Say sorry first, then say the price. Stay kind.' },
+              ],
+            },
+            {
+              them: ['Hmm, okay. Why is it RM10?', 'Why is it RM10?', 'Other people sell it cheaper.'],
+              replies: [
+                { q: 2, text: 'I make each one by hand, with good materials.', well: 'You said why your price is fair.' },
+                { q: 1, text: 'That is my price.', well: 'You kept your price.', tip: 'Say one good thing about your product.' },
+                { q: 0, text: 'Fine, RM5 then.', tip: 'Don’t go lower in a rush. A bundle is better than a big discount.' },
+              ],
+            },
+          ],
+        },
+        {
+          extra: 'Write down what went wrong, so it does not happen again.',
+          turns: [
+            {
+              them: ['Hi. It broke after one day.', 'The delivery was late yesterday.', 'It broke, and it came late!'],
+              replies: [
+                { q: 2, text: 'I’m sorry about that. Thank you for telling me.', well: 'You said sorry and thanked her for telling you.' },
+                { q: 1, text: 'It is not my fault.', well: 'You answered her.', tip: 'Start with sorry. It calms the customer.' },
+                { q: 0, text: 'Okay.', tip: 'Show you care. Say sorry, then offer a fix.' },
+              ],
+            },
+            {
+              them: ['It’s okay. What about next time?', 'Will it happen again?', 'So what will you do about it?'],
+              replies: [
+                { q: 2, text: 'I can replace it. Next time I will check it twice.', well: 'You offered to replace it. That keeps a customer.' },
+                { q: 1, text: 'Next time, order earlier.', well: 'You gave her an idea for next time.', tip: 'Offer a fix, like a new one or a small discount.' },
+                { q: 0, text: 'Find another seller.', tip: 'Keep the door open. Happy customers come back.' },
+              ],
+            },
+          ],
+        },
+        {
+          extra: 'Write each order down, with the name and the time.',
+          turns: [
+            {
+              them: ['Hi! Can I order 5 for Friday?', 'Can I order too? Many people are ordering.', 'I need 10 in one hour.'],
+              replies: [
+                { q: 2, text: 'Thank you for your order! Let me check how many I can make.', well: 'You thanked her and checked before saying yes.' },
+                { q: 1, text: 'Yes, yes, no problem!', well: 'You were happy to help.', tip: 'Check first. Don’t promise too much.' },
+                { q: 0, text: 'Too busy. No.', tip: 'Be kind. Offer another time instead of no.' },
+              ],
+            },
+            {
+              them: ['When will it be ready?', 'When can I get it?', 'I need it now. Can you do it?'],
+              replies: [
+                { q: 2, text: 'It will be ready on Friday at 12. Is that okay?', well: 'You gave a clear time she can trust.' },
+                { q: 1, text: 'Soon.', well: 'You answered her.', tip: 'Give a clear day and time.' },
+                { q: 0, text: 'Maybe tonight, maybe tomorrow.', tip: 'Pick one time you can keep.' },
+              ],
+            },
+          ],
+        },
+        {
+          extra: 'Ask two or three sellers, then compare.',
+          turns: [
+            {
+              them: ['Hello! What do you need?', 'Yes? What are you looking for?', 'What do you want? I am busy.'],
+              replies: [
+                { q: 2, text: 'Hello! How much is one metre of this cloth?', well: 'You said hello and asked a clear question.' },
+                { q: 1, text: 'Cloth. How much?', well: 'You asked the price.', tip: 'Say hello first. Say the size you need.' },
+                { q: 0, text: 'Give me cloth.', tip: 'Ask the price before you buy.' },
+              ],
+            },
+            {
+              them: ['It is RM10.', 'RM12 for one metre.', 'RM15. Take it or leave it.'],
+              replies: [
+                { q: 2, text: 'Thank you. If I buy every week, is there a better price?', well: 'You asked for a better price for buying often. Sellers like regular customers.' },
+                { q: 1, text: 'Okay, I take it.', well: 'You made a clear choice.', tip: 'Ask one more shop before you buy.' },
+                { q: 0, text: 'Too expensive! You cheat.', tip: 'Stay polite. A good relationship helps you later.' },
+              ],
+            },
+          ],
+        },
+      ],
+      service: [
+        {
+          extra: 'Tell her the price, and offer a deal for two.',
+          turns: [
+            {
+              them: ['Hello! What do you do?', 'Hmm. What do you offer?', 'What do you do? I am in a hurry.'],
+              replies: [
+                { q: 2, text: 'Hello, welcome! I can help you. Let me show you my work.', well: 'You said hello and showed her your work.' },
+                { q: 1, text: 'I work. You want?', well: 'You answered her question.', tip: 'Say hello first, and say what you do.' },
+                { q: 0, text: 'I don’t know.', tip: 'Tell her what you do. Short and clear is fine.' },
+              ],
+            },
+            {
+              them: ['Hmm, I’m not sure. Are you good at it?', 'I’m not sure. How long does it take?', 'Why should I choose you?'],
+              replies: [
+                { q: 2, text: 'I work with care, and I finish on time. Would you like to see some photos?', well: 'You said you work with care and finish on time. Customers like to know that.' },
+                { q: 1, text: 'I am good. RM12.', well: 'You told her the price.', tip: 'Show a photo of your work. It helps her decide.' },
+                { q: 0, text: 'Just say yes.', tip: 'Be friendly. Tell her one good thing about your work.' },
+              ],
+            },
+          ],
+        },
+        {
+          extra: 'Offer a small bundle, like three for a little less.',
+          turns: [
+            {
+              them: ['Your work looks nice. Can I pay RM7?', 'RM10 is a lot. Can you do RM7?', 'RM10? Too much. I pay RM7 only.'],
+              replies: [
+                { q: 2, text: 'I’m sorry, the price is RM10. If you book three, it is RM27.', well: 'You kept your price and offered a deal for three.' },
+                { q: 1, text: 'Okay, RM7 is fine.', well: 'You were kind to the customer.', tip: 'Keep your price kindly. Your time has value.' },
+                { q: 0, text: 'No. Go away.', tip: 'Say sorry first, then say the price. Stay kind.' },
+              ],
+            },
+            {
+              them: ['Hmm, okay. Why is it RM10?', 'Why is it RM10?', 'Other people do it cheaper.'],
+              replies: [
+                { q: 2, text: 'I work with care, and I use good materials.', well: 'You said why your price is fair.' },
+                { q: 1, text: 'That is my price.', well: 'You kept your price.', tip: 'Say one good thing about your work.' },
+                { q: 0, text: 'Fine, RM5 then.', tip: 'Don’t go lower in a rush. A bundle is better than a big discount.' },
+              ],
+            },
+          ],
+        },
+        {
+          extra: 'Write down what went wrong, so it does not happen again.',
+          turns: [
+            {
+              them: ['Hi. It is not quite what I wanted.', 'You were late yesterday.', 'It is not what I wanted, and you were late!'],
+              replies: [
+                { q: 2, text: 'I’m sorry about that. Thank you for telling me.', well: 'You said sorry and thanked her for telling you.' },
+                { q: 1, text: 'It is not my fault.', well: 'You answered her.', tip: 'Start with sorry. It calms the customer.' },
+                { q: 0, text: 'Okay.', tip: 'Show you care. Say sorry, then offer a fix.' },
+              ],
+            },
+            {
+              them: ['It’s okay. What about next time?', 'Will it happen again?', 'So what will you do about it?'],
+              replies: [
+                { q: 2, text: 'I can fix it for you. Next time I will ask you more questions first.', well: 'You offered to fix it. That keeps a customer.' },
+                { q: 1, text: 'Next time, book earlier.', well: 'You gave her an idea for next time.', tip: 'Offer a fix, like doing it again or a small discount.' },
+                { q: 0, text: 'Find another person.', tip: 'Keep the door open. Happy customers come back.' },
+              ],
+            },
+          ],
+        },
+        {
+          extra: 'Write each booking down, with the name and the time.',
+          turns: [
+            {
+              them: ['Hi! Can you help me on Friday?', 'Can I book too? Many people are asking.', 'I need it done in one hour.'],
+              replies: [
+                { q: 2, text: 'Thank you for asking! Let me check my time first.', well: 'You thanked her and checked before saying yes.' },
+                { q: 1, text: 'Yes, yes, no problem!', well: 'You were happy to help.', tip: 'Check first. Don’t promise too much.' },
+                { q: 0, text: 'Too busy. No.', tip: 'Be kind. Offer another time instead of no.' },
+              ],
+            },
+            {
+              them: ['When can you do it?', 'When will it be ready?', 'I need it now. Can you do it?'],
+              replies: [
+                { q: 2, text: 'I can do it on Friday at 12. Is that okay?', well: 'You gave a clear time she can trust.' },
+                { q: 1, text: 'Soon.', well: 'You answered her.', tip: 'Give a clear day and time.' },
+                { q: 0, text: 'Maybe tonight, maybe tomorrow.', tip: 'Pick one time you can keep.' },
+              ],
+            },
+          ],
+        },
+        {
+          extra: 'Ask two or three sellers, then compare.',
+          turns: [
+            {
+              them: ['Hello! What do you need?', 'Yes? What are you looking for?', 'What do you want? I am busy.'],
+              replies: [
+                { q: 2, text: 'Hello! How much is one box of this thread?', well: 'You said hello and asked a clear question.' },
+                { q: 1, text: 'Thread. How much?', well: 'You asked the price.', tip: 'Say hello first. Say the size you need.' },
+                { q: 0, text: 'Give me thread.', tip: 'Ask the price before you buy.' },
+              ],
+            },
+            {
+              them: ['It is RM20.', 'RM22 for one box.', 'RM25. Take it or leave it.'],
+              replies: [
+                { q: 2, text: 'Thank you. If I buy every week, is there a better price?', well: 'You asked for a better price for buying often. Sellers like regular customers.' },
+                { q: 1, text: 'Okay, I take it.', well: 'You made a clear choice.', tip: 'Ask one more shop before you buy.' },
+                { q: 0, text: 'Too expensive! You cheat.', tip: 'Stay polite. A good relationship helps you later.' },
+              ],
+            },
+          ],
+        },
+      ],
+    } as Record<'food' | 'things' | 'service', PracticeScript[]>,
   },
   badge: {
     label: (m: number) => `Module ${m} badge`,
     title: (m: number) => `Module ${m} done!`,
-    text: {
-      // Source: the approved prototype (screen 20).
-      1: 'You know your strengths. You have a business idea. You know your first step.',
-      // From the Module 2 goal in curriculum.md section 4.
-      2: 'You can use your phone safely. You can spot a scam. You have a shop, photos and a poster.',
-      // From the Module 3 goal in curriculum.md section 5.
-      3: 'You know where your money goes. You can set a fair price. You have a small jar. You can pay and get paid safely.',
-      // From the Module 4 goal in curriculum.md section 6.
-      4: 'You planned a small test. You sold to real customers. You know what worked, and your next step.',
+    // One sentence for each thing she really did (lessons/praise.ts), so the badge is never untrue.
+    // Source: the approved prototype (screen 20) and the module goals in curriculum.md sections 4 to 6.
+    says: {
+      strengths: 'You know your strengths.',
+      idea: 'You have a business idea.',
+      firstStep: 'You know your first step.',
+      talked: 'You practised talking to people.',
+      phone: 'You can use your phone safely.',
+      scam: 'You can spot a scam.',
+      have: (things: string) => `You have ${things}.`,
+      shop: 'a shop',
+      photos: 'photos',
+      poster: 'a poster',
+      moneyMine: 'You know where your money goes.',
+      money: 'You can make a money plan.',
+      price: 'You can set a fair price.',
+      jar: 'You have a small jar.',
+      pay: 'You can pay and get paid safely.',
+      planned: 'You planned a small test.',
+      plannedLearn: 'You know how a small business starts.',
+      sold: 'You sold to real customers.',
+      practised: 'You practised taking orders.',
+      tried: 'You were brave and tried.',
+      learned: 'You looked back and learned.',
+      nextStep: 'You know your next step.',
     },
     kit: 'Added to your Business Kit',
     chips: {
@@ -707,6 +1022,7 @@ export const en = {
       safeMoney: 'Safe money card',
       productCard: 'Product card',
       planCard: 'Plan card',
+      learned: 'What I learned',
       advert: 'Advert',
       results: 'Results',
       proudWall: 'Proud wall',
@@ -731,6 +1047,8 @@ export const en = {
     moduleSoon: 'This module is coming soon.',
     moduleLocked: (m: number) => `Finish Module ${m} first.`,
     myModules: 'My modules',
+    modulesSub: 'Tap a module to see its lessons.',
+    lessonsDone: (n: number, of: number) => `${n} of ${of} lessons done`,
     moduleN: (n: number) => `Module ${n}`,
     status: { done: 'Done', start: 'Start here', soon: 'Coming soon', locked: (m: number) => `After Module ${m}` },
     inProgress: (n: number, of: number) => `Lesson ${n} of ${of}`,
@@ -740,7 +1058,7 @@ export const en = {
   },
   kit: {
     title: 'My Business Kit',
-    sub: 'Everything you made. Only you can see it.',
+    sub: 'Everything you made. It stays on this phone. If you share your phone, others may see it.',
     empty: 'Nothing here yet. What you make in the lessons is kept here.',
     from: (id: string) => `From lesson ${id}`,
     items: {
@@ -765,10 +1083,13 @@ export const en = {
       planCard: 'My plan card',
       advert: 'My advert',
       results: 'My results',
+      learned: 'What I learned',
       proudWall: 'My proud wall',
       certificate: 'My certificate',
     },
     sections: ['My strengths', 'My shop', 'My money', 'My first sales'],
+    // Module 4 for "I'm learning for now".
+    sectionLearn: 'My business',
     photosCount: (n: number) => (n === 1 ? '1 photo' : `${n} photos`),
     cards: (n: number) => (n === 1 ? '1 card' : `${n} cards`),
     ideasCount: (n: number) => (n === 1 ? '1 idea' : `${n} ideas`),
@@ -802,6 +1123,14 @@ export const en = {
     confirmYes: 'Yes, delete everything',
     confirmNo: 'No, keep my data',
   },
+  // Kind notes when something could not be saved. Never lose her work without telling her.
+  saving: {
+    title: 'Your last step was not saved',
+    text: 'There may be no more space on this phone. What you saved before is safe. Delete an old recording or photo, then go on.',
+    ok: 'OK',
+    noRoom: 'There is no more space, so this is not saved yet. Your other work is safe. Delete an old recording or photo, then tap “Keep it” again.',
+    noRoomPhoto: 'There is no more space, so this photo is not saved. Your other work is safe. Delete an old recording or photo, then try again.',
+  },
   sheet: {
     close: 'Close',
     cancel: 'Cancel',
@@ -834,7 +1163,7 @@ export const en = {
     wellDone: 'One thing you did well',
     toTry: 'One thing to try',
     whatToDo: 'What to do',
-    privateNote: 'Only you can see this.',
+    privateNote: 'It stays on this phone.',
     getApp: 'Get the app',
     opensStore: Platform.OS === 'ios' ? 'Opens the App Store' : 'Opens Google Play',
     officialHelp: 'Official help',
@@ -946,18 +1275,18 @@ export const en = {
           text: 'I am from the police. Your money is not safe. Move it to a safe account now.',
           answer: 'scam',
           why: 'Police and banks never tell you to move money to a “safe account”.',
-          todo: 'Hang up. Don’t move any money. You can call 997 for help.',
+          todo: 'Hang up. Don’t move any money. Then tell CSB or someone you trust.',
           sign: 'Warning sign: they rush you to move money.',
         },
         {
           title: 'A buyer sends this',
           from: 'New buyer',
           icon: 'users',
-          text: 'I paid RM36 for 3 jars. Here is my receipt. Please send today!',
+          text: 'I paid RM36 for my order. Here is my receipt. Please send today!',
           answer: 'scam',
           receipt: 'RM36.00',
           why: 'A screenshot is easy to change. Some buyers send a fake one.',
-          todo: 'Open your bank or e-wallet app. Send the jars only when the money is really there.',
+          todo: 'Open your bank or e-wallet app. Send the order only when the money is really there.',
           sign: 'Warning sign: they rush you. “Please send today!”',
         },
         {
@@ -995,7 +1324,7 @@ export const en = {
           title: 'A customer asks',
           from: 'Customer',
           icon: 'users',
-          text: 'Hi! How much is one jar?',
+          text: 'Hi! How much is it?',
           answer: 'real',
           why: 'A customer asking the price is normal.',
           todo: 'Reply kindly with your price.',
@@ -1015,17 +1344,22 @@ export const en = {
       title: 'Is it a scam?',
       sub: 'Look for these 3 signs.',
       items: ['They ask for your TAC, OTP or PIN.', 'They rush you to pay or send.', 'They ask you to pay a personal account.'],
-      then: 'Then',
-      dont: 'Don’t reply. Don’t pay.',
-      semak: 'Check the number on Semak Mule',
-      semakSub: 'Police website',
-      call: 'Call 997',
-      // Source: the government NSRC page (curriculum.md 2.1): open 24 hours, every day.
-      callSub: 'Scam help line · open 24 hours',
+      then: 'What to do',
+      // User decision, 22 December 2026: no police websites or hotlines (999, 997, Semak Mule) anywhere in the app.
+      // Contact with the police can be risky for refugees, and the police now run 997.
+      // TODO: check with CSB — who learners should contact first about a scam (a name, number and hours).
+      steps: [
+        ['x', 'Don’t reply. Don’t pay.', ''],
+        ['lock', 'Block the number', 'Then they can’t reach you.'],
+        ['users', 'Tell CSB or someone you trust', 'It is not your fault. Many people get scams.'],
+        ['wallet', 'Already paid?', 'Tell your bank or e-wallet quickly, in their own app. CSB can help you.'],
+      ],
+      unhcr: 'Read about scams',
+      unhcrSub: 'UNHCR Malaysia website',
     },
     safetyCard: {
       title: 'Your phone safety card',
-      sub: 'Saved. Only you can see this.',
+      sub: 'Saved on this phone.',
       skills: (n: number, total: number) => `Things I can do: ${n} of ${total}`,
       privacy: (n: number, total: number) => `Privacy steps done: ${n} of ${total}`,
       scam: (n: number, total: number) => `Real or scam: ${n} of ${total} spotted`,
@@ -1061,18 +1395,31 @@ export const en = {
     },
     shop: {
       title: 'Make your shop',
-      seeNote: 'Customers see your number, shop name and picture. Use a shop name, not your full name. Use a product photo, not your face.',
+      seeNote: 'Customers see your number, shop name and picture. Use a shop name, not your full name. Use a photo of your work, not your face.',
       name: 'Shop name',
       nameHint: 'A shop name, not your full name.',
-      sell: 'What do you sell?',
-      categories: { food: 'Food', sewing: 'Sewing', crafts: 'Crafts', beauty: 'Beauty', other: 'Other' },
+      sell: 'What do you sell or do?',
+      categories: { food: 'Food', sewing: 'Sewing', crafts: 'Crafts', service: 'A service', beauty: 'Beauty', other: 'Other' },
       about: 'About my shop',
-      aboutParts: ['Fresh ', '{product}', ' made at home. Order on WhatsApp.'],
-      product: 'What you make',
-      productSuggestions: ['sambal', 'cakes', 'kuih', 'meals'],
+      // Words that change with her work: "any" when the app does not know (lessons/work.ts).
+      aboutParts: {
+        any: ['I sell ', '{product}', '. Order on WhatsApp.'],
+        food: ['Fresh ', '{product}', ' made at home. Order on WhatsApp.'],
+        things: ['Handmade ', '{product}', '. Order on WhatsApp.'],
+        service: ['I offer ', '{product}', '. Message me on WhatsApp to book.'],
+      },
+      product: { any: 'What you sell', service: 'What you offer' },
+      // By shop category. TODO: check with CSB — the examples that are not food.
+      productSuggestions: {
+        food: ['sambal', 'cakes', 'kuih', 'meals'],
+        sewing: ['clothes', 'bags', 'sewing repairs'],
+        crafts: ['greeting cards', 'name labels', 'earrings'],
+        service: ['sewing repairs', 'henna', 'phone help'],
+        beauty: ['henna', 'soap', 'hair clips'],
+      } as Record<string, readonly string[]>,
       hours: 'Opening hours',
       hoursOptions: ['Mon to Sat, 9am to 6pm', 'Every day, 9am to 6pm', 'Weekends only', 'Evenings, 6pm to 9pm'],
-      pickup: 'Pickup area (not your home)',
+      pickup: { any: 'Pickup area (not your home)', service: 'Meeting place (not your home)' },
       pickupSuggestions: ['the market', 'the bus stop', 'the shop lot'],
       pickupHint: 'A public place near you. Never your home address.',
       see: 'Next: my messages',
@@ -1089,14 +1436,29 @@ export const en = {
       price: 'Price',
       unit: 'For each',
       priceSuggestions: ['5', '10', '12', '15'],
-      unitSuggestions: ['jar', 'box', 'packet', 'piece'],
+      unitSuggestions: {
+        any: ['piece', 'set', 'box', 'job'],
+        food: ['jar', 'box', 'packet', 'piece'],
+        things: ['piece', 'pair', 'set', 'box'],
+        service: ['job', 'hour', 'person', 'piece'],
+      },
       // Greeting: approved screen M10. Price and pickup replies follow Example E. TODO: check the away and payment wording with CSB.
       templates: {
-        greeting: ['Hi! Thank you for messaging ', '{shop}', '. How can I help you?'],
-        away: ['Thank you for your message. I will reply soon.'],
-        price: ['Fresh ', '{product}', ', RM', '{price}', ' per ', '{unit}', '. Message me to order.'],
-        pickup: ['You can collect at ', '{pickup}', '. I will message you when it is ready.'],
-        payment: ['Please pay before I send your order. I will check the money is in my account first.'],
+        greeting: { any: ['Hi! Thank you for messaging ', '{shop}', '. How can I help you?'] },
+        away: { any: ['Thank you for your message. I will reply soon.'] },
+        price: {
+          any: ['My price for ', '{product}', ' is RM', '{price}', ' per ', '{unit}', '. Message me to order.'],
+          food: ['Fresh ', '{product}', ', RM', '{price}', ' per ', '{unit}', '. Message me to order.'],
+          service: ['My price for ', '{product}', ' is RM', '{price}', ' per ', '{unit}', '. Message me to book.'],
+        },
+        pickup: {
+          any: ['You can collect at ', '{pickup}', '. I will message you when it is ready.'],
+          service: ['We can meet at ', '{pickup}', '. I will message you the time.'],
+        },
+        payment: {
+          any: ['Please pay before I send your order. I will check the money is in my account first.'],
+          service: ['Please pay before I start. I will check the money is in my account first.'],
+        },
       },
       quickNames: { price: 'Price', pickup: 'Pickup', payment: 'Payment' },
       see: 'See my shop',
@@ -1104,10 +1466,10 @@ export const en = {
     preview: {
       title: 'This is what customers see',
       greeting: 'Your greeting message',
-      privateNote: 'Only you can see this practice shop.',
+      privateNote: 'This is a practice shop. Customers can’t see it.',
       forReal: 'Do it for real',
       save: 'Save',
-      pickup: (p: string) => `Pickup at ${p}`,
+      pickup: { any: (p: string) => `Pickup at ${p}`, service: (p: string) => `Meet at ${p}` },
       noName: 'My shop',
       realShot: 'Your real shop',
     },
@@ -1124,9 +1486,9 @@ export const en = {
       ],
       dayLabel: (d: string, t: string) => `${d}: ${t}`,
       daySteps: [
-        ['Open WhatsApp Business. Follow its steps to start.', 'Find your business profile.', 'Add your shop name, what you sell, your hours and your pickup area. Copy them from your practice shop.', 'Add a photo of your product, not your face.'],
+        ['Open WhatsApp Business. Follow its steps to start.', 'Find your business profile.', 'Add your shop name, what you sell, your hours and your pickup area. Copy them from your practice shop.', 'Add a photo of your product or your work, not your face.'],
         ['Find Greeting message in the business tools. Turn it on.', 'Paste your greeting message.', 'Find Away message. Turn it on and paste it.'],
-        ['Find Quick replies in the business tools.', 'Add your price, pickup and payment replies.', 'Add two more for common questions, like delivery or what is inside.'],
+        ['Find Quick replies in the business tools.', 'Add your price, pickup and payment replies.', 'Add two more for common questions, like delivery or how long it takes.'],
       ],
       copyThese: 'Copy from your practice shop',
       note: 'When you finish, take a screenshot of your shop.',
@@ -1158,7 +1520,7 @@ export const en = {
       title: 'Keep your photos safe',
       sub: 'Before you share a photo, check these.',
       items: [
-        ['child', 'No children’s faces', 'Show your hands and your product.'],
+        ['child', 'No children’s faces', 'Show your hands and your work.'],
         ['pin', 'Nothing that shows where you live', 'No house number, street sign or window view.'],
         ['globe', 'Turn off location for your camera', 'Then photos don’t save where you are.'],
       ],
@@ -1174,7 +1536,7 @@ export const en = {
       take: (t: string) => `Take ${t} photo`,
       check: 'Check your photo',
       checks: { window: 'Window light', plain: 'Plain background', noFlash: 'No flash', safe: 'Safe to share' },
-      noProduct: 'No product yet? Take a photo of anything you made.',
+      noProduct: { any: 'No product yet? Take a photo of anything you made.', service: 'You offer a service? Take a photo of your work, your hands or your tools.' },
       next: 'Next: my poster',
       sheetTitle: (t: string) => `${t} photo`,
     },
@@ -1186,10 +1548,13 @@ export const en = {
       product: 'Product',
       price: 'Price',
       order: 'How to order',
-      defaults: { order: 'Order on WhatsApp' },
-      productDefault: (p?: string) => (p ? `Fresh ${p}` : ''),
-      priceDefault: (p?: string, u?: string) => (p ? `RM${p}${u ? ` a ${u}` : ''}` : ''),
-      orderSuggestions: ['Order on WhatsApp', 'Message me to order'],
+      defaults: { order: { any: 'Order on WhatsApp', service: 'Book on WhatsApp' } },
+      productDefault: {
+        any: (p?: string) => (p ? p.charAt(0).toUpperCase() + p.slice(1) : ''),
+        food: (p?: string) => (p ? `Fresh ${p}` : ''),
+      },
+      priceDefault: (p?: string, u?: string) => (p ? `RM${p}${u ? ` ${aUnit(u)}` : ''}` : ''),
+      orderSuggestions: { any: ['Order on WhatsApp', 'Message me to order'], service: ['Book on WhatsApp', 'Message me to book'] },
       checkRead: 'Check: can you read it on a small screen?',
       tryAI: 'Try with AI',
       tryAISub: 'Another way to make a poster. Optional.',
@@ -1219,17 +1584,30 @@ export const en = {
         noThanks: 'No thanks',
       },
       // The prompt from curriculum.md 2.3 step 7.
-      parts: [
-        'Make a simple, bright poster for a small home business. Business name: ',
-        '{shop}',
-        '. I sell: ',
-        '{product}',
-        '. Price: ',
-        '{price}',
-        '. Add the words “Order on WhatsApp”. Use clean, big letters that are easy to read on a phone. Colours: ',
-        '{colours}',
-        '. Square shape.',
-      ],
+      parts: {
+        any: [
+          'Make a simple, bright poster for a small home business. Business name: ',
+          '{shop}',
+          '. I sell: ',
+          '{product}',
+          '. Price: ',
+          '{price}',
+          '. Add the words “Order on WhatsApp”. Use clean, big letters that are easy to read on a phone. Colours: ',
+          '{colours}',
+          '. Square shape.',
+        ],
+        service: [
+          'Make a simple, bright poster for a small home business. Business name: ',
+          '{shop}',
+          '. My service: ',
+          '{product}',
+          '. Price: ',
+          '{price}',
+          '. Add the words “Book on WhatsApp”. Use clean, big letters that are easy to read on a phone. Colours: ',
+          '{colours}',
+          '. Square shape.',
+        ],
+      },
       blanks: { shop: 'Shop name', product: 'What you sell', price: 'Price', colours: 'Colours' },
       colourSuggestions: ['red and cream', 'purple and white', 'green and white', 'yellow and orange'],
       // Shown before she leaves the app (CLAUDE.md "AI image apps").
@@ -1256,21 +1634,31 @@ export const en = {
     where: {
       title: 'Where can you sell?',
       sub: 'Tap to hear about each one.',
-      best: 'Best for food',
+      best: { any: 'Good to start', food: 'Best for food' },
       places: [
         ['chat', 'WhatsApp Status', 'Your contacts see it for 1 day.', true],
         ['users', 'WhatsApp groups', 'Community and neighbour groups.', true],
         ['book', 'A Facebook page', 'A page just for your shop.', false],
         ['users', 'Local Facebook groups', 'Groups for your area.', false],
-        ['shop', 'Facebook Marketplace', 'For things. Check the rules for food.', false],
+        ['shop', 'Facebook Marketplace', '', false],
       ],
+      // Source: curriculum.md section 4 safety notes (Marketplace is meant for physical items).
+      marketplace: { any: 'For things. Check the rules for food.', things: 'For things you can hold.', service: 'Mostly for things, not services.' },
     },
     caption: {
       title: 'Write a caption',
       sub: 'Fill in the gaps. Tap a gap to type.',
       // Template from curriculum.md 2.4 step 4 (Example E).
-      parts: ['Fresh ', '{product}', '! RM', '{price}', ' each. Order by ', '{day}', '. Collect at ', '{pickup}', '.'],
-      blanks: { product: 'What you sell', price: 'Price', day: 'Order by which day?', pickup: 'Pickup area (not your home)' },
+      parts: {
+        any: ['For sale: ', '{product}', '. RM', '{price}', ' each. Order by ', '{day}', '. Collect at ', '{pickup}', '.'],
+        food: ['Fresh ', '{product}', '! RM', '{price}', ' each. Order by ', '{day}', '. Collect at ', '{pickup}', '.'],
+        things: ['Handmade ', '{product}', '! RM', '{price}', ' each. Order by ', '{day}', '. Collect at ', '{pickup}', '.'],
+        service: ['I offer ', '{product}', '. RM', '{price}', '. Book by ', '{day}', '. Meet at ', '{pickup}', '.'],
+      },
+      blanks: {
+        any: { product: 'What you sell', price: 'Price', day: 'Order by which day?', pickup: 'Pickup area (not your home)' },
+        service: { product: 'What you offer', price: 'Price', day: 'Book by which day?', pickup: 'Meeting place (not your home)' },
+      },
       daySuggestions: ['Thursday', 'Friday', 'Monday'],
       check: 'Check it',
       checks: { price: 'Price shown', order: 'How to order', noAddress: 'No home address' },
@@ -1285,34 +1673,90 @@ export const en = {
       pick: 'Pick your reply',
       next: 'Next comment',
       done: 'Next: safe selling',
-      items: [
-        {
-          q: 'How much?',
-          replies: [
-            { text: 'RM12 a jar. Message me to order.', well: 'You gave the price and how to order.', try: 'Say thank you, so you sound warm.' },
-            { text: 'Thank you for asking! It is RM12 a jar. Message me to order.', well: 'You said thank you and gave the price.', try: 'Say when they can collect it.' },
-            { text: 'Message me.', well: 'You answered quickly.', try: 'Give the price too. People like to know first.' },
-          ],
-        },
-        {
-          // TODO: check with CSB — what home sellers may say about halal (a legal word in Malaysia).
-          q: 'Is it halal?',
-          replies: [
-            { text: 'Yes, of course!', well: 'You answered quickly.', try: 'Only say halal if you are sure it is true. Tell them what is inside.' },
-            { text: 'Thank you for asking! I can tell you everything that is inside.', well: 'You were kind and honest.', try: 'List the main things inside, so they can decide.' },
-            { text: 'I don’t know.', well: 'You were honest.', try: 'Tell them what is inside, so they can decide.' },
-          ],
-        },
-        {
-          // Source: approved screen M19.
-          q: 'Can you deliver to my house?',
-          replies: [
-            { text: 'Yes! Send me your address.', well: 'You wanted to help.', try: 'Going to a stranger’s home is not safe. Offer a pickup place.' },
-            { text: 'Thank you! You can collect at the market.', well: 'You said thank you and gave a safe pickup place.', try: 'Say the time too, so they know when to come.' },
-            { text: 'No.', well: 'You were clear.', try: 'Say thank you, and offer a pickup place instead.' },
-          ],
-        },
-      ],
+      // 3 comments for each kind of work. TODO: check with CSB — the comments that are not about food.
+      items: {
+        any: [
+          {
+            q: 'How much?',
+            replies: [
+              { text: 'RM12. Message me to order.', well: 'You gave the price and how to order.', try: 'Say thank you, so you sound warm.' },
+              { text: 'Thank you for asking! It is RM12. Message me to order.', well: 'You said thank you and gave the price.', try: 'Say when it will be ready.' },
+              { text: 'Message me.', well: 'You answered quickly.', try: 'Give the price too. People like to know first.' },
+            ],
+          },
+          {
+            q: 'How long does it take?',
+            replies: [
+              { text: 'Not long.', well: 'You answered quickly.', try: 'Give a clear day, so they can plan.' },
+              { text: 'Thank you for asking! It takes 2 days.', well: 'You said thank you and gave a clear time.', try: 'Say how to order, too.' },
+              { text: 'I don’t know.', well: 'You were honest.', try: 'Say when you can tell them: “I will check and message you today.”' },
+            ],
+          },
+          {
+            // Source: approved screen M19.
+            q: 'Can you deliver to my house?',
+            replies: [
+              { text: 'Yes! Send me your address.', well: 'You wanted to help.', try: 'Going to a stranger’s home is not safe. Offer a pickup place.' },
+              { text: 'Thank you! You can collect at the market.', well: 'You said thank you and gave a safe pickup place.', try: 'Say the time too, so they know when to come.' },
+              { text: 'No.', well: 'You were clear.', try: 'Say thank you, and offer a pickup place instead.' },
+            ],
+          },
+        ],
+        food: [
+          {
+            q: 'How much?',
+            replies: [
+              { text: 'RM12. Message me to order.', well: 'You gave the price and how to order.', try: 'Say thank you, so you sound warm.' },
+              { text: 'Thank you for asking! It is RM12. Message me to order.', well: 'You said thank you and gave the price.', try: 'Say when it will be ready.' },
+              { text: 'Message me.', well: 'You answered quickly.', try: 'Give the price too. People like to know first.' },
+            ],
+          },
+          {
+            // TODO: check with CSB — what home sellers may say about halal (a legal word in Malaysia).
+            q: 'Is it halal?',
+            replies: [
+              { text: 'Yes, of course!', well: 'You answered quickly.', try: 'Only say halal if you are sure it is true. Tell them what is inside.' },
+              { text: 'Thank you for asking! I can tell you everything that is inside.', well: 'You were kind and honest.', try: 'List the main things inside, so they can decide.' },
+              { text: 'I don’t know.', well: 'You were honest.', try: 'Tell them what is inside, so they can decide.' },
+            ],
+          },
+          {
+            // Source: approved screen M19.
+            q: 'Can you deliver to my house?',
+            replies: [
+              { text: 'Yes! Send me your address.', well: 'You wanted to help.', try: 'Going to a stranger’s home is not safe. Offer a pickup place.' },
+              { text: 'Thank you! You can collect at the market.', well: 'You said thank you and gave a safe pickup place.', try: 'Say the time too, so they know when to come.' },
+              { text: 'No.', well: 'You were clear.', try: 'Say thank you, and offer a pickup place instead.' },
+            ],
+          },
+        ],
+        service: [
+          {
+            q: 'How much?',
+            replies: [
+              { text: 'RM12. Message me to order.', well: 'You gave the price and how to order.', try: 'Say thank you, so you sound warm.' },
+              { text: 'Thank you for asking! It is RM12. Message me to order.', well: 'You said thank you and gave the price.', try: 'Say when it will be ready.' },
+              { text: 'Message me.', well: 'You answered quickly.', try: 'Give the price too. People like to know first.' },
+            ],
+          },
+          {
+            q: 'How long does it take?',
+            replies: [
+              { text: 'Not long.', well: 'You answered quickly.', try: 'Give a clear day, so they can plan.' },
+              { text: 'Thank you for asking! It takes 2 days.', well: 'You said thank you and gave a clear time.', try: 'Say how to order, too.' },
+              { text: 'I don’t know.', well: 'You were honest.', try: 'Say when you can tell them: “I will check and message you today.”' },
+            ],
+          },
+          {
+            q: 'Can you come to my house?',
+            replies: [
+              { text: 'Yes! Send me your address.', well: 'You wanted to help.', try: 'Going to a stranger’s home is not safe. Offer a public place.' },
+              { text: 'Thank you! We can meet at the market.', well: 'You said thank you and gave a safe place.', try: 'Say the time too, so they know when to come.' },
+              { text: 'No.', well: 'You were clear.', try: 'Say thank you, and offer a public place instead.' },
+            ],
+          },
+        ],
+      },
     },
     quiz: {
       eyebrow: 'SAFE SELLING',
@@ -1344,10 +1788,10 @@ export const en = {
         },
         {
           q: 'A stranger asks you to send money to their account. What first?',
-          options: [['arrow', 'Send it quickly'], ['shield', 'Check the account on Semak Mule'], ['users', 'Ask a friend to send it']],
+          options: [['arrow', 'Send it quickly'], ['shield', 'Wait, and ask someone I trust'], ['users', 'Ask a friend to send it']],
           right: 1,
-          yes: 'Yes! Check first, on Semak Mule.',
-          more: 'Not sure? Call 997.',
+          yes: 'Yes! Stop and ask first.',
+          more: 'Don’t pay a stranger first. Pay when you have what you are buying.',
         },
       ],
     },
@@ -1405,7 +1849,6 @@ export const en = {
       example: '“Loan in 5 minutes, no documents!”',
       icon: 'warn',
     },
-    licensed: { word: 'licensed', meaning: 'Allowed by the government.', example: 'A licensed moneylender.', icon: 'shield' },
     scam: { word: 'scam', meaning: 'A trick to take your money or your secret numbers.', example: '“Send me your TAC.”', icon: 'warn' },
     // Module 4 (curriculum.md section 6, Module 4 reference content). batch and profit are above.
     test: { word: 'test', meaning: 'A small try, to learn before you do more.', example: 'Make 10 jars first.', icon: 'flag' },
@@ -1413,11 +1856,11 @@ export const en = {
     order: { word: 'order', meaning: 'When a customer asks to buy something.', example: '2 jars for Saturday.', icon: 'list' },
     deposit: { word: 'deposit', meaning: 'Part of the money, paid before you start.', example: 'Half first for a big order.', icon: 'coins' },
     followUp: { word: 'follow-up', meaning: 'A message later, to ask how it was or if they want more.', example: '“Would you like more next week?”', icon: 'chat' },
-    feedback: { word: 'feedback', meaning: 'What people tell you they liked, or would change.', example: '“Tasty, but a bit spicy.”', icon: 'chat' },
+    feedback: { word: 'feedback', meaning: 'What people tell you they liked, or would change.', example: '“I like it, but it was late.”', icon: 'chat' },
     advert: { word: 'advert', meaning: 'A short message that tells people what you sell.', example: 'A 1-minute voice note.', icon: 'mic' },
     results: { word: 'results', meaning: 'What happened: what you sold and earned.', example: '8 jars, RM36 profit.', icon: 'trend' },
     label: { word: 'label', meaning: 'A small sticker on the product with its name and details.', example: '“Mariam’s Sambal, made 20 Dec.”', icon: 'tag' },
-    quality: { word: 'quality', meaning: 'How good it is, every time.', example: 'The same taste in every jar.', icon: 'star' },
+    quality: { word: 'quality', meaning: 'How good it is, every time.', example: 'The same good work every time.', icon: 'star' },
     invest: { word: 'invest', meaning: 'Putting money into something to get more back later. Be careful: “double your money fast” is a scam.', example: '', icon: 'coins' },
   },
 
@@ -1426,14 +1869,14 @@ export const en = {
   m3: {
     pretend: 'Pretend numbers',
     optional: 'Optional',
-    privateNote: 'Private. Only you can see this. It stays on your phone.',
+    privateNote: 'Private. It stays on this phone. If you share your phone, others may see it.',
     rm: 'RM',
     more: 'More',
     typeAmount: 'Type an amount',
     roughOk: 'A rough number is fine.',
     skipThis: 'Not sure. Skip this one.',
     tapToHear: 'Tap a card to hear it.',
-    savedPrivate: 'Saved. Only you can see this.',
+    savedPrivate: 'Saved on this phone.',
 
     // 3.1 Needs, wants and my money plan
     meanings: {
@@ -1534,9 +1977,25 @@ export const en = {
     mine: {
       eyebrow: 'MY OWN PLAN',
       title: 'Make your own plan?',
-      sub: 'Rough numbers are fine.',
-      start: 'Make my plan',
-      skip: 'Skip',
+      // Another person in the family may look after some or all of the money, so she plans only her part (user decision, 22 December 2026).
+      sub: 'Plan only the money you look after. Rough numbers are fine.',
+      dontKnow: 'I don’t know',
+      other: 'Another person looks after this',
+      // Two different skips (user request, 22 December 2026): leave out one part, or skip the whole activity.
+      leaveOut: 'Or leave this part out:',
+      nextPart: 'Next part',
+      lastPart: 'See my plan',
+      skip: 'Skip this activity',
+      // Each part has its own answer, so it is clear what is left out. No numbers from the practice family here. TODO: check with CSB — the 7 notes.
+      said: {
+        in: { other: 'That is OK. Plan with the money you look after. Even RM5 is enough.', unknown: 'That is OK. We leave it out. Your plan still works.' },
+        rent: { other: 'That is OK. Rent is not in your plan.', unknown: 'That is OK. Many people don’t know the rent. It is not in your plan.' },
+        bills: { other: 'That is OK. Electricity and water are not in your plan.', unknown: 'That is OK. This is hard to know. It changes every month. It is not in your plan.' },
+        phone: { other: 'OK. Phone and data are not in your plan. Do you buy your own top-up? Then write only that.', unknown: 'OK. Think of your last top-up. Or leave it out.' },
+        food: { other: 'OK. Food is not in your plan. Do you buy some of it? Then write only your part.', unknown: 'OK. Think of one shopping trip. How many in a month? Or leave it out.' },
+        transport: { other: 'OK. Transport is not in your plan. Do you pay for your own bus? Then write only that.', unknown: 'OK. Think of one bus trip. How many in a month? Or leave it out.' },
+        saving: { other: 'OK. Saving is not in your plan. You can start your own small jar in lesson 3.3.', unknown: 'OK. Any small amount is good. Or leave it out.' },
+      },
       lines: [
         { id: 'in', icon: 'coins', q: 'Money in, about how much?', kind: 'in' },
         { id: 'rent', icon: 'home', q: 'Rent, about how much?', kind: 'fixed' },
@@ -1558,8 +2017,13 @@ export const en = {
       flex: 'Flexible costs',
       saving: 'Saving',
       left: 'Left',
+      leftSoFar: 'Left, so far',
       over: 'More out than in',
       overNote: 'That is OK. Look at the wants and the flexible costs first.',
+      notCounted: (names: string) => `Not in this plan: ${names}.`,
+      notCountedOk: 'That is OK. You can add them later, or never.',
+      // Short names of the lines, for "Not in this plan".
+      lineNames: { in: 'Money in', rent: 'Rent', bills: 'Electricity and water', phone: 'Phone and data', food: 'Food', transport: 'Transport', saving: 'Saving' } as Record<string, string>,
       save: 'Save my card',
     },
 
@@ -1568,13 +2032,28 @@ export const en = {
     costs: {
       title: 'What does it [[cost|cost]]?',
       sub: 'To find a fair price, first count your costs.',
-      cards: [
-        { icon: 'pot', name: 'Inside each item', text: 'Ingredients, the jar, the label, the bag. The more you make, the more you spend.' },
-        { icon: 'flame', name: 'For the whole [[batch|batch]]', text: 'Gas or electricity, transport, phone data. Share these across all the items.' },
-        // TODO: check with CSB what hourly amount to suggest (curriculum.md 3.2 step 3).
-        { icon: 'clock', name: 'Your time', text: 'Your time has value. If you don’t count it, you work for free. Mariam counts RM5 an hour.' },
-        { icon: 'box', name: 'Costs people forget', text: 'Free samples, items that break or don’t sell, packaging, the bus to the market.' },
-      ],
+      // The food cards are the curriculum's. TODO: check with CSB — the examples in the others.
+      cards: {
+        any: [
+          { icon: 'tag', name: 'Inside each item', text: 'What it is made of, the box, the label, the bag. The more you make, the more you spend.' },
+          { icon: 'flash', name: 'For the whole [[batch|batch]]', text: 'Electricity, transport, phone data. Share these across all the items.' },
+          { icon: 'clock', name: 'Your time', text: 'Your time has value. If you don’t count it, you work for free. Mariam counts RM5 an hour.' },
+          { icon: 'box', name: 'Costs people forget', text: 'Free samples, items that break or don’t sell, packaging, the bus to the market.' },
+        ],
+        food: [
+          { icon: 'pot', name: 'Inside each item', text: 'Ingredients, the jar, the label, the bag. The more you make, the more you spend.' },
+          { icon: 'flame', name: 'For the whole [[batch|batch]]', text: 'Gas or electricity, transport, phone data. Share these across all the items.' },
+          // TODO: check with CSB what hourly amount to suggest (curriculum.md 3.2 step 3).
+          { icon: 'clock', name: 'Your time', text: 'Your time has value. If you don’t count it, you work for free. Mariam counts RM5 an hour.' },
+          { icon: 'box', name: 'Costs people forget', text: 'Free samples, items that break or don’t sell, packaging, the bus to the market.' },
+        ],
+        service: [
+          { icon: 'tag', name: 'For each job', text: 'Things you use up, like thread or henna. The more jobs you do, the more you spend.' },
+          { icon: 'flash', name: 'For all your jobs', text: 'Tools, electricity, transport, phone data. Share these across all the jobs.' },
+          { icon: 'clock', name: 'Your time', text: 'Your time has value. If you don’t count it, you work for free. Mariam counts RM5 an hour.' },
+          { icon: 'box', name: 'Costs people forget', text: 'Tools that break, customers who don’t come, the bus to meet a customer.' },
+        ],
+      },
       next: 'See Mariam’s costs',
     },
     example: {
@@ -1602,32 +2081,65 @@ export const en = {
     calc: {
       title: 'My costs',
       sub: 'Tap a box. A rough number is fine.',
-      product: 'Product',
-      makes: 'Makes',
+      product: { any: 'Product', service: 'Service' },
+      makes: { any: 'Makes', service: 'For' },
       makesN: (n: number, unit: string) => `${n} ${unit}`,
       useMariam: 'Use Mariam’s sambal',
       mariam: 'Mariam’s sambal',
       mariamUnit: 'jar',
-      lines: [
-        { id: 'ingredients', icon: 'pot', name: 'Ingredients' },
-        { id: 'packaging', icon: 'box', name: 'Jars, boxes and bags' },
-        { id: 'energy', icon: 'flame', name: 'Gas or electricity' },
-        { id: 'transport', icon: 'bus', name: 'Transport' },
-        { id: 'time', icon: 'clock', name: 'My time' },
-      ],
+      // The ids are saved with her costs, so they stay the same for every kind of work.
+      lines: {
+        any: [
+          { id: 'ingredients', icon: 'tag', name: 'Materials' },
+          { id: 'packaging', icon: 'box', name: 'Boxes, bags and labels' },
+          { id: 'energy', icon: 'flash', name: 'Electricity' },
+          { id: 'transport', icon: 'bus', name: 'Transport' },
+          { id: 'time', icon: 'clock', name: 'My time' },
+        ],
+        food: [
+          { id: 'ingredients', icon: 'pot', name: 'Ingredients' },
+          { id: 'packaging', icon: 'box', name: 'Jars, boxes and bags' },
+          { id: 'energy', icon: 'flame', name: 'Gas or electricity' },
+          { id: 'transport', icon: 'bus', name: 'Transport' },
+          { id: 'time', icon: 'clock', name: 'My time' },
+        ],
+        service: [
+          { id: 'ingredients', icon: 'tag', name: 'Things I use up' },
+          { id: 'energy', icon: 'flash', name: 'Electricity' },
+          { id: 'transport', icon: 'bus', name: 'Transport' },
+          { id: 'time', icon: 'clock', name: 'My time' },
+        ],
+      },
+      // "I don't know" on a cost: how to find out, and a small number to start with.
+      // Gas RM3 and RM5 an hour are Mariam's numbers (Example B). TODO: check with CSB — RM1 as a first guess for electricity.
+      unsure: {
+        button: 'I don’t know',
+        help: {
+          ingredients: 'Look at your last receipt. Or ask the price at the shop. Then type it here.',
+          packaging: 'Look at your last receipt. Or ask the price at the shop. Then type it here.',
+          transport: 'Count the bus or ride money. If you walk, it is RM0.',
+          time: 'Count your hours. Mariam counts RM5 for 1 hour. 3 hours is RM15.',
+        } as Record<string, string>,
+        energy: { any: 'This is hard to know. Many people don’t know it. Start with a small guess.', food: 'This is hard to know. Mariam counts RM3 of gas for 10 jars. You can start with that.' },
+        custom: 'Make a small guess. You can change it later.',
+        quick: { transport: [0, 2, 5], time: [5, 10, 15] } as Record<string, readonly number[]>,
+        energyQuick: { any: [1, 2], food: [3] },
+        later: 'Leave it for now',
+        notCounted: (names: string) => `Not counted yet: ${names}. Your real cost may be a little more.`,
+      },
       // Her own costs: she can remove any line, and add her own with a name, an amount and an icon (optional).
       remove: (name: string) => `Remove ${name}`,
       addCost: 'Add a cost',
       addTitle: 'Add a cost',
       costName: 'What is it?',
       costNameHint: 'For example: Stickers',
-      costAmount: 'About how much for one batch?',
+      costAmount: { any: 'About how much, for all of them?', food: 'About how much for one batch?', service: 'About how much, for all these jobs?' },
       costIcon: 'Pick a picture (optional)',
       addSave: 'Add it',
       removedTitle: 'Removed',
       bringBack: (name: string) => `Add ${name} back`,
-      myProduct: 'My product',
-      unitDefault: 'piece',
+      myProduct: { any: 'My product', service: 'My service' },
+      unitDefault: { any: 'piece', service: 'job' },
       timeHint: 'Mariam counts RM5 an hour.',
       // Example B grouped into the calculator's lines: 23 + 9, 20 + 5, 3, 15 = RM75 for 10 jars.
       mariamCosts: { ingredients: 32, packaging: 25, energy: 3, time: 15 } as Record<string, number>,
@@ -1635,16 +2147,25 @@ export const en = {
       mariamNote: 'These are Mariam’s numbers. Have your own product? Tap below.',
       mine: 'Use my product',
       change: 'Change',
-      productTitle: 'What do you make?',
+      productTitle: { any: 'What do you make or sell?', food: 'What do you make?', service: 'What do you do for customers?' },
       productField: 'My product',
       unitTitle: 'One what?',
-      unitSuggestions: ['jar', 'box', 'packet', 'piece'],
-      batchSuggestions: [10, 20, 30],
-      batchTitle: 'How many does one batch make?',
-      costTitle: (name: string) => `${name}: about how much for one batch?`,
+      unitSuggestions: {
+        any: ['piece', 'set', 'box', 'job'],
+        food: ['jar', 'box', 'packet', 'piece'],
+        things: ['piece', 'pair', 'set', 'box'],
+        service: ['job', 'hour', 'person', 'piece'],
+      },
+      batchSuggestions: { any: [10, 20, 30], service: [1, 5, 10] },
+      batchTitle: { any: 'How many do you make in one go?', food: 'How many does one batch make?', service: 'How many jobs are you counting?' },
+      costTitle: {
+        any: (name: string) => `${name}: about how much, for all of them?`,
+        food: (name: string) => `${name}: about how much for one batch?`,
+        service: (name: string) => `${name}: about how much, for all these jobs?`,
+      },
       divide: (total: string, n: number, unit: string) => `${total} ÷ ${n} ${unit}`,
-      result: (unit: string, rm: string) => `One ${unit} costs you about ${rm} to make.`,
-      needMore: 'Add your costs and how many one batch makes.',
+      result: { any: (unit: string, rm: string) => `One ${unit} costs you about ${rm} to make.`, service: (unit: string, rm: string) => `One ${unit} costs you about ${rm}.` },
+      needMore: { any: 'Add your costs, and how many you make.', food: 'Add your costs and how many one batch makes.', service: 'Add your costs, and how many jobs.' },
       kind: 'Not sure of a cost? Make your best guess. You can change it after you buy things next time.',
     },
     ways: {
@@ -1668,7 +2189,7 @@ export const en = {
           name: 'Look at the [[market|marketPrice]]',
           short: 'Look at the market',
           text: 'What do others charge for something like this?',
-          note: 'RM12 is in the middle, so it’s fair. If your price is much higher, say why on your poster. If your cost is higher than other sellers’ prices, try a smaller size, buy ingredients in bulk, or choose a different product.',
+          note: 'RM12 is in the middle, so it’s fair. If your price is much higher, say why on your poster. If your cost is higher than other sellers’ prices, try a smaller size, buy what you need in bulk, or choose a different product.',
         },
         {
           id: 'bundle',
@@ -1691,11 +2212,17 @@ export const en = {
           icon: 'star',
           name: 'Special or [[premium|premium]] price',
           short: 'Special',
-          text: 'Something special can cost more: handmade, a family recipe, extra fresh, halal ingredients, a gift box.',
+          text: 'Something special can cost more.',
           note: 'Say what makes it special.',
         },
         { id: 'easy', icon: 'check', name: 'Easy numbers', short: 'Easy numbers', text: 'Round to a simple price.', note: 'It’s easier to say, and easier to give change.' },
       ],
+      // The premium card's examples, for her kind of work. The food line is the curriculum's.
+      premiumText: {
+        any: 'Something special can cost more: handmade, your own design, extra care, a gift box.',
+        food: 'Something special can cost more: handmade, a family recipe, extra fresh, halal ingredients, a gift box.',
+        service: 'Something special can cost more: extra care, faster work, better materials.',
+      },
       // Rows on each card. Amounts in RM come from money.ts, using Mariam's numbers (curriculum.md 3.2 step 5).
       rows: {
         cost1: 'Cost of 1 jar',
@@ -1719,7 +2246,7 @@ export const en = {
     profitGame: {
       eyebrow: 'PROFIT GAME',
       mariam: 'Mariam’s sambal',
-      mine: 'My product',
+      mine: { any: 'My product', service: 'My service' },
       title: 'Move the price',
       cost: (unit: string, rm: string) => `Cost of one ${unit}: ${rm}`,
       price: 'Price',
@@ -1734,16 +2261,19 @@ export const en = {
       zeroTitle: 'Almost no profit',
       zero: 'You’re working for free. Count your time.',
       fairTitle: 'A fair price!',
-      fair: (profit: string, unit: string, n: number, units: string, week: string) => `${profit} a ${unit}. ${n} ${units} a week = ${week} profit.`,
+      fair: (profit: string, unit: string, n: number, units: string, week: string) => `${profit} ${aUnit(unit)}. ${n} ${units} a week = ${week} profit.`,
       highTitle: 'Very high',
       high: 'Check the market. Will people pay this? Tell them why it’s special.',
-      next: 'Set my [[price|price]]',
+      next: 'Set my price',
+      // On Mariam's tab: go to her own slider first, so the price she sets is her own.
+      nowMine: 'Now my price',
       noCost: 'Add your costs first, on “My costs”.',
     },
     myPrice: {
       title: 'My price',
       sub: 'Set your price. Pick your way to price.',
       priceFor: (unit: string) => `My price for one ${unit}`,
+      changeHint: 'Tap the price to change it.',
       cost: (rm: string) => `It costs you about ${rm}.`,
       profit: (rm: string) => `Your [[profit|profit]] on one: ${rm}`,
       below: 'This is below your cost. You would lose money. Try a higher price.',
@@ -1765,7 +2295,7 @@ export const en = {
       eyebrow: 'HOLD YOUR PRICE',
       customer: 'A customer',
       // The numbers follow her price (money.ts holdOffer). Mariam's example: RM10, RM7, 3 for RM27.
-      q: (unit: string, price: string, ask: string) => `Your ${unit} is ${price}. Can I pay ${ask}?`,
+      q: { any: (_unit: string, price: string, ask: string) => `Your price is ${price}. Can I pay ${ask}?`, food: (unit: string, price: string, ask: string) => `Your ${unit} is ${price}. Can I pay ${ask}?` },
       pick: 'What do you say?',
       // Source: curriculum.md 3.2 step 8 (the manual's pricing role play).
       replies: [
@@ -1773,11 +2303,17 @@ export const en = {
         { icon: 'x', text: () => 'No.', well: 'You kept your price, well done.', try: () => 'Try saying it kindly, and give another choice.' },
         {
           icon: 'box',
-          text: (_ask: string, n: string, bundle: string) => `Sorry, the price already includes the cost of ingredients and preparation. However, if you buy ${n}, I can offer them for ${bundle}.`,
+          text: (_ask: string, n: string, bundle: string) => `Sorry, the price already includes my materials and my time. However, if you buy ${n}, I can offer them for ${bundle}.`,
           well: 'Kind, clear, and you kept your value.',
           try: () => 'Say it out loud now, with a smile.',
         },
       ],
+      // The good reply in her kind of work. The food line is the curriculum's.
+      good: {
+        any: (n: string, bundle: string) => `Sorry, the price already includes my materials and my time. However, if you buy ${n}, I can offer them for ${bundle}.`,
+        food: (n: string, bundle: string) => `Sorry, the price already includes the cost of ingredients and preparation. However, if you buy ${n}, I can offer them for ${bundle}.`,
+        service: (n: string, bundle: string) => `Sorry, the price already includes my materials and my time. However, if you book ${n}, I can do them for ${bundle}.`,
+      },
       numberWords: ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'],
       sayIt: 'Say it',
       sayTitle: 'Say the good reply',
@@ -1788,13 +2324,13 @@ export const en = {
       sub: 'Kind and firm.',
       tips: [
         ['smile', 'Be polite, and stay firm.'],
-        ['coins', 'Say why: the price covers ingredients and your work.'],
+        ['coins', 'Say why: the price covers your costs and your work.'],
         ['box', 'Offer something else instead of a lower price: a bundle, a smaller size, or a small gift for regulars.'],
         ['users', 'Friends and family pay too. “Family price” can be a small thank-you, not free.'],
       ],
       upTitle: 'When costs go up',
-      up: 'When chillies get more expensive, it’s OK to raise your price. Tell customers early and kindly:',
-      upSay: '“From next week, sambal is RM13, because chillies cost more. Thank you for supporting me!”',
+      up: { any: 'When you pay more for things, it’s OK to raise your price. Tell customers early and kindly:', food: 'When chillies get more expensive, it’s OK to raise your price. Tell customers early and kindly:' },
+      upSay: { any: '“From next week, my price is RM13, because my costs went up. Thank you for supporting me!”', food: '“From next week, sambal is RM13, because chillies cost more. Thank you for supporting me!”' },
     },
     sheet: {
       title: 'My price sheet',
@@ -1812,14 +2348,16 @@ export const en = {
       changeHint: 'Want to change it? Go back to “My price”.',
       filled: 'Your price is now on your poster and shop. You can change it there.',
       mariamNote: 'This is Mariam’s example. Make your own when you have a product.',
-      none: 'No price yet.',
+      // She skipped "My price".
+      notYet: 'No price yet. That is OK.',
+      notYetHow: 'You can come back to lesson 3.2 any time to add your price.',
     },
 
     // 3.3 Saving for good and bad weeks
     priceRecap: {
       title: 'Your price',
       sub: 'Today: saving for good and bad weeks.',
-      line: (price: string, unit: string, profit: string) => `${price} a ${unit}. Your profit: ${profit} on each one.`,
+      line: (price: string, unit: string, profit: string) => `${price} ${aUnit(unit)}. Your profit: ${profit} on each one.`,
       none: 'No price yet. That is fine.',
     },
     story: {
@@ -1850,9 +2388,11 @@ export const en = {
       pay: 'Her pay each week: her time plus a fixed amount.',
       same: 'The same amount every week.',
       ruleTitle: 'Pay yourself the same amount',
-      rule: 'Don’t take more in a good week. Leave it for the next batch.',
-      why: 'Why? If the money is mixed, sales money gets spent at home. Then there is no money for ingredients, and you can’t see if your business makes money.',
+      rule: 'Don’t take more in a good week. Leave it in the business purse.',
+      why: 'Why? If the money is mixed, sales money gets spent at home. Then there is no money for your business, and you can’t see if it makes money.',
       how: 'It can be 2 purses, 2 envelopes, or 2 jars. Many people keep the business purse in an e-wallet (lesson 3.4).',
+      // Another person may look after the home money. Never tell her to ask for it or argue about it.
+      start: 'Does another person look after the home money? Then start with one small business purse of your own.',
       quizTitle: 'Which purse?',
       quiz: [
         { q: 'A customer pays RM12. Which purse?', answer: 'business', yes: 'Yes! Sales money goes in the business purse.', try: 'Good try. Sales money goes in the business purse first.' },
@@ -1860,7 +2400,7 @@ export const en = {
           q: 'You need RM5 for your child’s school trip. Which purse?',
           answer: 'home',
           yes: 'Yes! Family money comes from the home purse.',
-          try: 'Good try. Family money comes from the home purse. Leave the business purse for the next batch.',
+          try: 'Good try. Family money comes from the home purse. Leave the business purse for your business.',
         },
       ],
     },
@@ -1871,7 +2411,7 @@ export const en = {
       bad: 'Bad week',
       goodItems: [
         ['save', 'Save a little first, before spending'],
-        ['bulk', 'Buy jars or ingredients in bulk if it’s cheaper'],
+        ['bulk', 'Buy what I need in bulk, if it’s cheaper'],
         ['extra', 'Keep extra in the business purse'],
       ],
       badItems: [
@@ -1879,6 +2419,14 @@ export const en = {
         ['smaller', 'Make a smaller batch'],
         ['bundle', 'Sell what’s left at a bundle price'],
         ['preorder', 'Ask regular customers to pre-order'],
+        ['talk', 'Talk to CSB or someone I trust'],
+      ],
+      // The same ids, for a service.
+      badItemsService: [
+        ['jar', 'Use my small jar'],
+        ['smaller', 'Buy less this week'],
+        ['bundle', 'Offer a bundle price'],
+        ['preorder', 'Ask regular customers to book early'],
         ['talk', 'Talk to CSB or someone I trust'],
       ],
       notLoan: 'Not a [[loan shark|loanShark]]. We learn why in lesson 3.4.',
@@ -1906,11 +2454,13 @@ export const en = {
       ownGoalTitle: 'My own goal',
       ownGoalField: 'For example: RM2 a day',
       anyAmount: 'Any amount counts. Even 50 sen.',
+      // TODO: check with CSB — advice for learners who cannot decide about money at home.
+      safe: 'Use only money you can decide about. Keep it in a place that feels safe for you.',
       start: 'Start my jar',
     },
     savingPlan: {
       title: 'My saving plan',
-      sub: 'Saved. Only you can see this.',
+      sub: 'Saved on this phone.',
       purses: 'Two purses',
       pursesText: 'Business money and home money apart. Pay myself the same amount each week.',
       good: 'In a good week',
@@ -1931,13 +2481,16 @@ export const en = {
       addAmount: 'Add amount',
       changeAmount: 'Change amount',
       savedToday: 'Saved today. Well done!',
-      optional: 'Amount is optional and private.',
-      total: (rm: string) => `${rm} saved so far. Only you can see this.`,
+      optional: 'You don’t have to write the amount.',
+      // The total is hidden until she taps, because Home may be seen by others on a shared phone.
+      total: (rm: string) => `${rm} saved so far.`,
+      showTotal: 'Show my total',
+      hideTotal: 'Hide my total',
       finished: (n: number) => `Four weeks done! ${n} days saved.`,
       again: 'Start 4 more weeks',
       againAnyDay: 'Every tick counts. Start again any day.',
       amountTitle: 'How much did you save?',
-      amountSub: 'Optional. Only you can see this.',
+      amountSub: 'Optional. The total stays hidden until you tap it.',
       day: (d: string) => `Tick ${d}`,
       dayDone: (d: string) => `${d}: saved`,
     },
@@ -2011,6 +2564,8 @@ export const en = {
       historyEmpty: 'Nothing yet.',
       historyTap: 'Tap one to see the receipt.',
       startLine: 'Practice money',
+      low: 'Your practice money is nearly finished.',
+      topUp: 'Get more practice money',
     },
     scam: {
       // Source: curriculum.md 3.4 step 5. "why" and "todo" follow the curriculum where it gives them.
@@ -2041,7 +2596,7 @@ export const en = {
           text: 'Invest RM100, get RM300 in one week!',
           answer: 'scam',
           why: '“Double your money fast” is a scam.',
-          todo: 'Don’t send money. Not sure? Call 997.',
+          todo: 'Don’t send money. Not sure? Ask CSB or someone you trust.',
         },
         {
           title: 'A caller says',
@@ -2144,12 +2699,13 @@ export const en = {
       ],
       whatToDo: 'What to do',
       dont: 'Don’t borrow from them. Don’t send your card or photos.',
-      // TODO: check with CSB what learners should do and who they can contact first, and add the official KPKT i-Kredit link after checking.
-      licensed: 'A [[licensed|licensed]] moneylender can be checked with KPKT, the government ministry.',
-      danger: 'If you are in danger',
-      scams: 'For scams',
-      call999: 'Call 999. If you are in danger.',
-      call997: 'Call 997. For scams.',
+      // User decision, 22 December 2026: no police or government contacts (see m2.signs).
+      // TODO: check with CSB — who a learner can contact when someone threatens her, day and night. Until then there is no emergency number.
+      ask: 'Need money? Talk to CSB or someone you trust first.',
+      danger: 'If someone threatens you',
+      dangerDo: 'Go to a safe place, with people you trust. Tell CSB as soon as you can.',
+      unhcr: 'Contact UNHCR Malaysia',
+      unhcrSub: 'Their website shows how to reach them.',
     },
     real: {
       eyebrow: 'DO IT FOR REAL',
@@ -2173,7 +2729,7 @@ export const en = {
     },
     safeCard: {
       title: 'My safe money card',
-      sub: 'Saved. Only you can see this.',
+      sub: 'Saved. It stays on this phone.',
       wallet: (n: number) => `Practice wallet: ${n} of 4 tasks`,
       scam: (n: number, total: number) => `Money real or scam: ${n} of ${total} spotted`,
       redFlags: 'Red flags',
@@ -2197,7 +2753,8 @@ export const en = {
     mariamProduct: 'Fresh sambal in small jars',
     mariamUnit: 'jar',
     mariamPickup: 'the market',
-    serviceUnit: 'job',
+    // Module 4 words that change with her work: "any" when the app does not know, or she sells things (lessons/work.ts).
+    // Food wording follows the curriculum. TODO: check with CSB — the service wording.
     from: (lesson: string) => `from ${lesson}`,
 
     // 4.1 Where are you now? (start choice)
@@ -2207,7 +2764,7 @@ export const en = {
       choices: {
         sell: ['rocket', 'I want to start selling', 'Plan, then sell for real.'],
         learn: ['book', 'I’m learning for now', 'Practise with Mariam’s Sambal. No real selling.'],
-        service: ['scissors', 'I want to offer a service', 'Sewing repairs, henna, cooking for events.'],
+        service: ['hand', 'I want to offer a service', 'Sewing repairs, henna, phone help.'],
       },
       // Source: curriculum.md section 6, "If she is not ready to sell yet".
       learnHead: 'That’s OK!',
@@ -2220,6 +2777,7 @@ export const en = {
       change: 'Change my choice',
       changeTitle: 'Change my choice',
       changeSub: 'Your plan and your kit stay saved.',
+      changeSubLearn: 'If you choose to sell, the lessons open again for your own work. What you made is saved.',
       now: (name: string) => `My choice: ${name}`,
     },
 
@@ -2239,9 +2797,9 @@ export const en = {
     small: {
       title: 'Start small',
       cards: [
-        ['flag', '[[Test|test]] first', 'Make 10 jars, not 50. Sell them first. Then you know what people like, and you don’t waste money.'],
+        ['flag', '[[Test|test]] first', 'Make 10, not 50. Sell them first. Then you know what people like, and you don’t waste money.'],
         ['users', 'Sell to people you trust', 'Neighbours, friends, your CSB group. They pay, and they tell you the truth.'],
-        ['star', 'A small [[goal|goal]]', '“Sell 10 jars in 2 weeks” is better than “sell 100”. When you reach it, set the next one.'],
+        ['star', 'A small [[goal|goal]]', '“Sell 10 in 2 weeks” is better than “sell 100”. When you reach it, set the next one.'],
         ['grid', 'Every business has 5 parts', 'What I sell, who buys, the price, what it costs me, and how people hear about it.'],
       ],
       serviceCards: [
@@ -2256,18 +2814,23 @@ export const en = {
     card: {
       title: 'My product card',
       subMariam: 'What makes it special? Pick up to 3.',
-      subOwn: 'What makes yours special? Add at least 2.',
+      subOwn: 'What makes yours special? Add 2 things, or say it.',
       // Mariam's example words (practice path only).
       mariamWords: ['Fresh', 'Homemade', 'Halal ingredients', 'Not too spicy', 'Made to order', 'Easy gift', 'Good price'],
       mariamDefault: ['Fresh', 'Homemade', 'Halal ingredients'],
       add: 'Add',
       addLabel: 'What makes it special?',
-      addHint: 'For example: strong stitching',
+      addHint: { any: 'For example: strong stitching', service: 'For example: always on time' },
       mic: 'You can use the microphone on your phone’s keyboard to speak instead of typing.',
-      need: (n: number) => (n >= 2 ? '' : n === 1 ? '1 of 2 added. Add 1 more to go on.' : 'Add 2 things to go on.'),
+      need: (n: number) => (n >= 2 ? '' : n === 1 ? '1 of 2 added. Add 1 more, or say it.' : 'Add 2 things, or say it. You can also skip for now.'),
+      say: 'Say it',
+      sayAgain: 'Say it again',
+      sayTitle: 'What makes yours special?',
+      saySub: 'Say 1 or 2 things. It stays on your phone.',
+      said: 'You said it. Well done.',
       max: 'That’s 5. Remove one to add another.',
-      onlyProduct: 'Only about your product. Your price comes from lesson 3.2.',
-      line: (product: string, a?: string, b?: string) => (a && b ? `${product}: ${a.toLowerCase()} and ${b.toLowerCase()}.` : a ? `${product}: ${a.toLowerCase()} and ...` : `${product}: ...`),
+      only: { any: 'Only about your product. Your price comes from lesson 3.2.', service: 'Only about your work. Your price comes from lesson 3.2.' },
+      line: (product: string, a?: string, b?: string) => (a && b ? `${product}: ${a.toLowerCase()} and ${b.toLowerCase()}.` : a ? `${product}: ${a.toLowerCase()}.` : `${product}.`),
       // Source: approved screen S4. Other picks use the same template as her own card.
       mariamLine: (words: string[]) =>
         words.join('|') === 'Fresh|Homemade|Halal ingredients'
@@ -2280,7 +2843,7 @@ export const en = {
       noPrice: 'Price?',
       save: 'Save card',
       share: 'Share card',
-      saved: 'Saved. Only you can see it.',
+      saved: 'Saved on this phone.',
       cantShare: 'Sharing does not work here. Your card is saved.',
     },
 
@@ -2355,8 +2918,6 @@ export const en = {
       more: 'More',
       range: 'From 3 days to 12 weeks.',
       use: (text: string) => `Use ${text}`,
-      practiceTitle: 'Your practice launch',
-      practiceText: '1 week, with pretend orders. No real selling. You can do it all today if you want.',
     },
 
     // 4.1 My advert. Source: curriculum.md 4.1 step 8 and Example D.
@@ -2376,13 +2937,21 @@ export const en = {
       ],
       // Her blocks, filled in from her product card and price sheet. She changes them.
       hello: (product: string) => `Hello! Are you looking for ${product.toLowerCase()}?`,
-      sell: (product: string) => `I make ${product.toLowerCase()} at home.`,
-      sellService: (product: string) => `I offer ${product.toLowerCase()}.`,
+      helloAny: 'Hello! Can I show you my work?',
+      sell: {
+        any: (product: string) => `I sell ${product.toLowerCase()}.`,
+        food: (product: string) => `I make ${product.toLowerCase()} at home.`,
+        things: (product: string) => `I make ${product.toLowerCase()} by hand.`,
+        service: (product: string) => `I offer ${product.toLowerCase()}.`,
+      },
       special: (words: string[]) =>
         words.length ? `${words.map((w, i) => (i ? w.charAt(0).toLowerCase() + w.slice(1) : w.charAt(0).toUpperCase() + w.slice(1))).join(', ').replace(/, ([^,]*)$/, ' and $1')}.` : '',
       price: (unit: string, price: string, bundle?: string) => `One ${unit} is ${price}${bundle ? `, or ${bundle}` : ''}.`,
       bundle: (n: number, price: string) => `${n} for ${price}`,
-      order: (pickup?: string) => (pickup ? `Message me on WhatsApp. Collect at ${pickup}.` : 'Message me on WhatsApp to order.'),
+      order: {
+        any: (pickup?: string) => (pickup ? `Message me on WhatsApp. Collect at ${pickup}.` : 'Message me on WhatsApp to order.'),
+        service: (pickup?: string) => (pickup ? `Message me on WhatsApp. We can meet at ${pickup}.` : 'Message me on WhatsApp to book.'),
+      },
       empty: 'Tap to write this part.',
       editTitle: (part: string) => part,
       record: 'Record it',
@@ -2394,7 +2963,7 @@ export const en = {
       videoSub: 'If you’re happy to film',
       voice: 'Voice note',
       voiceSub: 'Just your voice',
-      videoTip: 'Video tip: you don’t have to show your face. Film your hands and your product.',
+      videoTip: 'Video tip: you don’t have to show your face. Film your hands and your work.',
       voiceGood: 'A voice note is just as good. Many people listen to voice notes on WhatsApp.',
       film: 'Film my advert',
       filmAgain: 'Film again',
@@ -2442,21 +3011,13 @@ export const en = {
         ['Lina', 1, 'Sat 11am'],
         ['Amina', 3, 'Fri 5pm'],
       ],
-      // Extra pretend orders for the practice launch ("I'm learning for now").
-      pretendOrders: [
-        ['Neighbour 3B', 1, 'Wed'],
-        ['Kak Siti', 2, 'Sat'],
-        ['Amina', 3, 'Fri'],
-        ['Mama Yusuf', 2, 'Sun'],
-        ['Lina', 1, 'Sun'],
-      ],
       orderTitle: 'Order',
       newTitle: 'New order',
       nick: 'Customer nickname',
       nickHint: 'Nickname only',
       qty: 'How many?',
       qtyService: 'How many jobs?',
-      day: 'Pickup day',
+      day: { any: 'Pickup day', service: 'Which day?' },
       dayHint: 'For example: Sat 10am',
       total: 'Total',
       moveTo: (col: string) => `Move to ${col}`,
@@ -2475,12 +3036,20 @@ export const en = {
       title: 'Messages ready to send',
       sub: 'Copy one, then change the details in WhatsApp.',
       noPrice: 'RM ___',
-      items: [
-        ['check', 'Order confirmed', (what: string, place: string) => `Thank you! Your ${what} will be ready on Saturday. Pickup at ${place} at 10am.`],
-        ['box', 'Ready', (_what: string, place: string) => `Your order is ready! See you at ${place} at 10am.`],
-        ['wallet', 'Payment', (_what: string, _place: string, total: string) => `The total is ${total}. You can pay by Touch ’n Go or cash at pickup.`],
-        ['chat', '[[Follow-up|followUp]]', (_what: string, _place: string, _total: string, product: string) => `Did you like the ${product}? Would you like more next week?`],
-      ],
+      items: {
+        any: [
+          ['check', 'Order confirmed', (what: string, place: string) => `Thank you! Your ${what} will be ready on Saturday. Pickup at ${place} at 10am.`],
+          ['box', 'Ready', (_what: string, place: string) => `Your order is ready! See you at ${place} at 10am.`],
+          ['wallet', 'Payment', (_what: string, _place: string, total: string) => `The total is ${total}. You can pay by Touch ’n Go or cash at pickup.`],
+          ['chat', '[[Follow-up|followUp]]', (_what: string, _place: string, _total: string, product: string) => `Did you like the ${product}? Would you like more next week?`],
+        ],
+        service: [
+          ['check', 'Booking confirmed', (_what: string, place: string) => `Thank you! You are booked for Saturday at 10am. We meet at ${place}.`],
+          ['box', 'Finished', (_what: string, place: string) => `Your work is ready! See you at ${place} at 10am.`],
+          ['wallet', 'Payment', (_what: string, _place: string, total: string) => `The total is ${total}. You can pay by Touch ’n Go or cash.`],
+          ['chat', '[[Follow-up|followUp]]', () => 'Are you happy with my work? Would you like to book again?'],
+        ],
+      },
     },
 
     // 4.2 Big orders and deposits. Source: curriculum.md 4.2 step 5.
@@ -2488,23 +3057,25 @@ export const en = {
       eyebrow: 'Big orders',
       cards: [
         ['coins', 'Ask for a [[deposit|deposit]]', 'For a big order (an event, a party, 10 or more), ask for half the money before you start.'],
-        ['shield', 'Why?', 'If they don’t come, you haven’t lost your ingredients.'],
+        ['shield', 'Why?', 'If they don’t come, you haven’t lost the money you spent.'],
         ['chat', 'Say it kindly', (half: string) => `“For big orders, I need half first, ${half}. The rest when you collect. Thank you!”`],
         ['calendar', 'Agree in writing', 'Agree on the day, time and place. WhatsApp is fine.'],
       ],
+      sayService: (half: string) => `“For big jobs, I need half first, ${half}. The rest when I finish. Thank you!”`,
       who: 'New customer',
       ask: (n: number, unit: string) => `Can you make ${n} ${unit} for my wedding next week?`,
-      askService: (n: number, unit: string) => `Can you do ${n} ${unit} for my wedding next week?`,
+      yourService: 'your service',
+      askService: (n: number, product: string) => `I need ${product} for ${n} people, for a wedding next week. Can you do it?`,
       q: 'What do you do?',
       options: [
-        ['pot', 'Start now'],
-        ['coins', (half: string) => `Ask for a [[deposit|deposit]]: half first, ${half}. Agree the day and place.`],
+        ['check', 'Start now'],
+        ['coins', (half: string) => `Ask for a deposit: half first, ${half}. Agree the day and place.`],
         ['x', 'Say no'],
       ],
       best: 1,
       feedback: [
-        ['try', 'Good that you want to help!', 'One thing to try: ask for half first. Then if they don’t come, you haven’t lost your ingredients.'],
-        ['good', 'Smart and safe!', 'If they don’t come, you haven’t lost your ingredients. Agree everything on WhatsApp.'],
+        ['try', 'Good that you want to help!', 'One thing to try: ask for half first. Then if they don’t come, you haven’t lost the money you spent.'],
+        ['good', 'Smart and safe!', 'If they don’t come, you haven’t lost the money you spent. Agree everything on WhatsApp.'],
         ['try', 'It’s OK to say no.', 'One thing to try: if you want the order, ask for half first. Then it is safe to say yes.'],
       ],
     },
@@ -2512,14 +3083,23 @@ export const en = {
     // 4.2 It's OK to say no. Source: curriculum.md 4.2 step 6.
     sayNo: {
       title: 'It’s OK to say no',
-      sub: 'You choose how much you make. Your family time and your rest matter too.',
-      phrases: (place: string) => [
-        'Sorry, I’m full this week. Can I make it for you next week?',
-        'I need payment before I make it.',
-        `I only meet at ${place}, in the daytime.`,
-        `Sorry, I can’t deliver. Pickup is at ${place}.`,
-        'Let’s talk only about the order, thank you.',
-      ],
+      sub: 'You choose how much work you take. Your family time and your rest matter too.',
+      phrases: {
+        any: (place: string) => [
+          'Sorry, I’m full this week. Can I make it for you next week?',
+          'I need payment before I make it.',
+          `I only meet at ${place}, in the daytime.`,
+          `Sorry, I can’t deliver. Pickup is at ${place}.`,
+          'Let’s talk only about the order, thank you.',
+        ],
+        service: (place: string) => [
+          'Sorry, I’m full this week. Can I do it for you next week?',
+          'I need payment before I start.',
+          `I only meet at ${place}, in the daytime.`,
+          `Sorry, I can’t come to your home. We can meet at ${place}.`,
+          'Let’s talk only about the work, thank you.',
+        ],
+      },
       personal: 'If a buyer asks personal questions, use the last one.',
     },
 
@@ -2535,16 +3115,17 @@ export const en = {
       advertModes: { video: 'Video', voice: 'Voice note', text: 'Words to copy' },
       none: 'Not yet',
       start: 'Start my launch',
-      startPractice: 'Start my practice launch',
       started: 'Your launch is on Home.',
       onHome: 'Your launch card will be on Home, with one small task a day.',
-      practiceNote: 'Practice: pretend orders, no real selling.',
+      // "I'm learning for now": no launch (user decision, 22 December 2026). TODO: check with CSB.
+      titleLearn: 'A practice plan',
+      subLearn: 'This is what a plan looks like. No real selling.',
+      noteLearn: 'You don’t have to launch. You can read how it works, if you want.',
     },
 
     // The launch (Home card and tasks). Source: curriculum.md section 6, "Launch".
     launch: {
       eyebrow: (day: number, of: number) => `My launch · Day ${day} of ${of}`,
-      eyebrowPractice: (day: number, of: number) => `Practice launch · Day ${day} of ${of}`,
       paused: 'My launch · Paused',
       goal: (n: number, unit: string) => `My goal: sell ${n} ${unit}`,
       goalService: (n: number) => `My goal: ${n} customers`,
@@ -2601,16 +3182,242 @@ export const en = {
         batch: ['wrench', 'Get your tools ready', 'Everything you need for your first jobs.'],
         handOver: ['box', 'Finish your first job', 'Check the money is really there.'],
         count: ['flag', 'Count your jobs', 'Then get ready to look back.'],
+        orders: ['list', 'Write down every booking', 'Put every booking on your order board.'],
+        postAgain: ['camera', 'Post again, with a photo of your work', 'No faces unless they agree. No children.'],
+        proud: ['image', 'Add a photo to your proud wall', 'Something you did well.'],
+        addProud: ['image', 'Add to your proud wall', 'A photo of your work.'],
       },
       startedNote: (date: string) => `Started ${date}`,
+    },
+
+    // How a launch works: the launch steps as something to read, for "I'm learning for now" (user decision, 22 December 2026).
+    // The steps themselves are launch.tasks above. TODO: check with CSB — the wording around them.
+    launchSteps: {
+      title: 'How a launch works',
+      sub: 'If you choose to try it one day, these are the steps.',
+      noRush: 'You don’t have to do this now. It is here to learn from.',
+      tell: 'Tell people',
+      make: { any: 'Make and sell', service: 'Do the work' },
+      ask: 'Ask your customers',
+      look: 'Look back',
+      timeHead: 'How long?',
+      time: 'You choose. 2 weeks is a good start. One small step a day, about 5 minutes.',
+      try: 'I want to try it',
+      tryTitle: 'Try it for real',
+      trySub: 'Module 4 opens again, this time for your own work. What you made is saved.',
+      tryGo: 'Start lesson 4.1',
+    },
+
+    // 4.3 and 4.4 for "I'm learning for now": she looks back at the course, not at a launch (user decision, 22 December 2026).
+    // TODO: check with CSB — all the wording in this block. The lessons it names are from the curriculum.
+    learn: {
+      well: {
+        did: 'Well done!',
+        text: 'You learned how a small business works.',
+        lessons: 'Lessons finished',
+        madeCount: 'Things I made',
+        made: 'You made:',
+        next: 'What do I know now?',
+      },
+      know: {
+        title: 'What I know now',
+        sub: 'Tap one for each. You can leave some out.',
+        yes: 'I know this',
+        again: 'See it again',
+        topics: {
+          idea: ['bulb', 'Finding a business idea'],
+          talk: ['chat', 'Talking to customers'],
+          shop: ['shop', 'A shop on WhatsApp'],
+          photos: ['camera', 'Good photos and a poster'],
+          price: ['tag', 'A fair price'],
+          saving: ['jar', 'Saving in good weeks'],
+          safe: ['shield', 'Keeping my money safe'],
+          small: ['flag', 'Starting small'],
+          orders: ['list', 'Taking orders'],
+        },
+        knowHead: (n: number) => (n === 1 ? 'You know 1 of these!' : `You know ${n} of these!`),
+        againText: 'You can do a lesson again any time. It is good to look twice.',
+      },
+      thoughts: {
+        title: 'My thoughts',
+        sub: 'Tap one, say it, or write it. You can skip.',
+        say: 'Say it',
+        write: 'Write it',
+        prompts: {
+          learned: ['bulb', 'One thing I learned'],
+          surprised: ['sparkle', 'One thing that surprised me'],
+          try: ['flag', 'One thing I want to try one day'],
+        },
+        ideas: {
+          learned: ['Start small', 'Know my costs', 'Save in a good week', 'Stop and check a message'],
+          surprised: ['I have many skills', 'A price has many parts', 'Small steps are enough', 'It’s OK to say no'],
+          try: ['Talk to a customer', 'Make a poster', 'Set a price', 'Start a small jar'],
+        },
+      },
+      forMe: {
+        title: 'Is business for me?',
+        sub: 'Every answer is OK. You can change it later.',
+        choices: {
+          soon: ['rocket', 'Yes, soon'],
+          later: ['clock', 'Maybe later'],
+          noJob: ['bag', 'If I don’t find a job'],
+          notSure: ['help', 'Not sure yet'],
+          notForMe: ['heart', 'Not for me'],
+        },
+        replies: {
+          soon: ['That is exciting!', 'Start small. You know the steps now.'],
+          later: ['Good plan.', 'What you learned stays with you. Come back when you are ready.'],
+          noJob: ['It is good to have a second plan.', 'You can start with one customer. The steps are here for you.'],
+          notSure: ['That is OK.', 'You don’t have to choose now. You can try one small thing first.'],
+          notForMe: ['Good to know!', 'You can use these skills in a job and at home too: talking, money, and staying safe online.'],
+        },
+      },
+      help: {
+        title: 'What would help me start?',
+        sub: 'Tap one or more. You can skip.',
+        items: {
+          idea: ['bulb', 'A clear idea', 'Lesson 1.2 helps you find one.'],
+          practice: ['chat', 'More practice', 'Practise talking in lesson 1.4.'],
+          time: ['clock', 'More time', 'One small step a week is OK.'],
+          someone: ['users', 'Someone to help me', 'Ask CSB, or someone you trust.'],
+          money: ['coins', 'A little money', 'Start small. The small jar in lesson 3.3 can help.'],
+        },
+      },
+      better: { title: 'If you start one day', sub: 'Small things that bring customers back.' },
+      card: {
+        title: 'What I learned',
+        sub: 'Share it with your CSB group if you want.',
+        know: 'I know about',
+        again: 'I want to see again',
+        forMe: 'Is business for me?',
+        help: 'What would help me',
+        voice: 'I said it in a voice note',
+        share: 'Share my card',
+        empty: 'You can add your thoughts any time.',
+      },
+      recap: { title: 'What you learned', sub: 'Today you choose your next step.' },
+      next: {
+        choices: {
+          real: ['rocket', 'Try it for real', 'Start small, with your own work.'],
+          keep: ['book', 'Keep learning', 'See some lessons again.'],
+          later: ['moon', 'Keep it for later', 'Everything is saved.'],
+        },
+        realHead: 'What do you want to try?',
+        realNote: 'Finish this lesson first. Then you can start.',
+        keepHead: 'I want to see again:',
+        keepNote: 'Finish this lesson first. Then they are on Home.',
+        keepNone: 'You can open any lesson again. Tap Modules on Home.',
+        laterHead: 'That is OK.',
+        laterText: 'What you learned stays with you. Come back any time.',
+      },
+      homeAgain: 'See it again',
+      start: 'Start for real',
+      startSub: 'Plan a small start, with your own work.',
+    },
+
+    // 4.4 "Do another round": she writes her own plan. The app gives an empty template (user decision, 22 December 2026).
+    // TODO: check with CSB — the wording and the ideas.
+    round: {
+      top: 'My next round',
+      page: (n: number, of: number) => `${n} of ${of}`,
+      weekdays: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+      goal: {
+        title: 'What is my next goal?',
+        sub: 'Pick one. You can change it later.',
+        number: ['flag', 'A number', { any: 'How many I want to sell.', service: 'How many customers I want.' }],
+        own: ['heart', 'My own goal', 'Tap one, say it, or write it.'],
+        ideas: ['Find 2 new customers', 'Take better photos', 'Post every week', 'Save some of my money'],
+        voice: 'My goal, in my voice',
+        skip: 'Skip the goal',
+      },
+      time: { title: 'How long is my next round?', sub: 'You choose the time.' },
+      view: {
+        title: 'How do I want to plan?',
+        sub: 'Pick one. You will write the steps.',
+        day: ['sun', 'Day by day', 'A small step for each day'],
+        week: ['calendar', 'Week by week', 'A few steps for each week'],
+        both: ['list', 'Both', 'Steps for the week and for the day'],
+        good: 'Good for your time',
+      },
+      plan: {
+        title: 'My plan',
+        sub: 'You make the plan. Empty boxes are OK.',
+        weeks: 'My weeks',
+        days: 'My days',
+        repeats: 'Plan one week. It comes back every week.',
+        weekN: (n: number) => `Week ${n}`,
+        onDay: (day: string) => `On ${day}, I will…`,
+        inWeek: (n: number) => `In week ${n}, I will…`,
+        add: 'Add a step',
+        voice: 'My voice note',
+        remove: 'Remove this step',
+        next: 'My plan is ready',
+      },
+      step: {
+        write: 'Write it',
+        save: 'Add it',
+        say: 'Say it',
+        ideas: 'Need an idea?',
+        tries: 'My “try” ideas',
+        // Short ideas for a round that is not her first. Never first-round steps such as "Make your first batch".
+        list: {
+          any: ['Post a photo', 'Message 2 customers', 'Ask what they liked', 'Get my orders ready', 'Hand over orders', 'Count my money', 'Rest'],
+          food: ['Post a photo', 'Message 2 customers', 'Ask what they liked', 'Buy what I need', 'Cook my orders', 'Count my money', 'Rest'],
+          service: ['Post a photo of my work', 'Message 2 customers', 'Ask what they liked', 'Do my jobs', 'Look after my tools', 'Count my money', 'Rest'],
+        },
+      },
+      ready: {
+        title: 'Here is my plan',
+        sub: 'You made this. You can change it any time.',
+        goal: 'Goal',
+        noGoal: 'No goal. That is OK.',
+        time: 'Time',
+        plan: 'Plan',
+        steps: 'Steps',
+        noSteps: 'No steps yet. That is OK. You can add them any time.',
+        start: 'Start my next round',
+        save: 'Save my plan',
+        onHome: 'It will be on Home, with your steps.',
+      },
+      running: { title: 'Your round is going on', text: 'It is on Home. You can change your plan there.', home: 'Go to Home' },
+      // The card on Home.
+      card: {
+        eyebrow: (round: number, day: number, of: number) => `Round ${round} · Day ${day} of ${of}`,
+        paused: (round: number) => `Round ${round} · Paused`,
+        goal: (t: string) => `My goal: ${t}`,
+        steps: (n: number, of: number) => `${n} of ${of} steps done`,
+        noSteps: 'Add your steps any time.',
+        today: (day: string) => `Today · ${day}`,
+        week: (n: number) => `This week · Week ${n}`,
+        earlier: 'From before, if you want',
+        nothing: 'Nothing for today. Rest is OK.',
+        next: 'Coming up:',
+        allDone: 'All done for now. Well done!',
+        said: 'What a customer said',
+        saidSub: 'Ask: “What did you like? What one thing would you change?” Record their answer.',
+        change: 'Change my plan',
+        timeUp: 'Your time is up. Well done for trying!',
+      },
+      // 4.3, after a round with her own goal.
+      reached: {
+        title: 'Did you reach your goal?',
+        choices: { yes: ['star', 'Yes'], almost: ['trend', 'Almost'], notYet: ['leaf', 'Not yet'] },
+        replies: {
+          yes: ['Well done!', 'You made a plan and you did it.'],
+          almost: ['So close!', 'That is real progress. Keep what works.'],
+          notYet: ['That is OK.', 'You tried, and now you know more. Let’s find out what to change.'],
+        },
+        steps: 'Steps done',
+      },
     },
 
     // 4.3 Look back and improve. Source: curriculum.md 4.3.
     results: {
       did: 'You did it!',
       started: 'You started selling.',
-      practiced: 'You practised selling.',
-      sold: 'Sold',
+      // Nothing sold yet: praise the trying, never say she sold.
+      tried: 'You tried. That takes courage.',
+      sold: { any: 'Sold', service: 'Jobs done' },
       soldOf: (n: number, of: number) => `${n} of ${of}`,
       moneyIn: 'Money in',
       cost: '[[Cost|cost]]',
@@ -2625,24 +3432,35 @@ export const en = {
     heard: {
       title: 'What customers said',
       sub: 'Listen again. Tap what you heard most.',
-      tags: [
-        ['smile', 'Tasty'],
-        ['tag', 'Good price'],
-        ['flame', 'Too spicy'],
-        ['coins', 'Too expensive'],
-        ['box', 'Nice packing'],
-        ['clock', 'Late'],
-        ['star', 'Other'],
-      ],
-      tagsService: [
-        ['smile', 'Good work'],
-        ['tag', 'Good price'],
-        ['clock', 'Fast'],
-        ['coins', 'Too expensive'],
-        ['heart', 'Kind'],
-        ['clock', 'Late'],
-        ['star', 'Other'],
-      ],
+      tags: {
+        any: [
+          ['smile', 'Looks good'],
+          ['tag', 'Good price'],
+          ['refresh', 'Wrong size or colour'],
+          ['coins', 'Too expensive'],
+          ['box', 'Nice packing'],
+          ['clock', 'Late'],
+          ['star', 'Other'],
+        ],
+        food: [
+          ['smile', 'Tasty'],
+          ['tag', 'Good price'],
+          ['flame', 'Too spicy'],
+          ['coins', 'Too expensive'],
+          ['box', 'Nice packing'],
+          ['clock', 'Late'],
+          ['star', 'Other'],
+        ],
+        service: [
+          ['smile', 'Good work'],
+          ['tag', 'Good price'],
+          ['clock', 'Fast'],
+          ['coins', 'Too expensive'],
+          ['heart', 'Kind'],
+          ['clock', 'Late'],
+          ['star', 'Other'],
+        ],
+      },
       none: 'No voice notes yet. That is OK. Tap what you heard.',
       noteN: (n: number) => `Voice note ${n}`,
     },
@@ -2650,9 +3468,23 @@ export const en = {
       title: 'Keep, stop, try',
       sub: 'Tap one or more in each.',
       cols: { keep: 'Keep', stop: 'Stop', try: 'Try' },
-      keep: ['The same product', 'The same price', 'The same pickup place', 'Posting on Status'],
-      stop: ['Making too many', 'Selling on credit', 'Posting at night'],
-      try: ['A smaller batch', 'A bigger batch', 'A bundle price', 'A new flavour or size', 'A new customer group', 'Better packing', 'A new pickup time'],
+      cards: {
+        any: {
+          keep: ['The same product', 'The same price', 'The same pickup place', 'Posting on Status'],
+          stop: ['Making too many', 'Selling on credit', 'Posting at night'],
+          try: ['Make fewer', 'Make more', 'A bundle price', 'A new colour or size', 'A new customer group', 'Better packing', 'A new pickup time'],
+        },
+        food: {
+          keep: ['The same product', 'The same price', 'The same pickup place', 'Posting on Status'],
+          stop: ['Making too many', 'Selling on credit', 'Posting at night'],
+          try: ['A smaller batch', 'A bigger batch', 'A bundle price', 'A new flavour or size', 'A new customer group', 'Better packing', 'A new pickup time'],
+        },
+        service: {
+          keep: ['The same work', 'The same price', 'The same meeting place', 'Posting on Status'],
+          stop: ['Taking too many jobs', 'Working on credit', 'Posting at night'],
+          try: ['Fewer jobs', 'More jobs', 'A bundle price', 'A new kind of work', 'A new customer group', 'Photos of my work', 'A new time or day'],
+        },
+      },
       own: 'Say my own',
       ownMore: 'Say another one',
       ownSub: 'Tap one. Then say it.',
@@ -2664,8 +3496,10 @@ export const en = {
       deleteText: 'You can record a new one any time.',
       wellHead: 'One thing you did well',
       tryHead: 'One thing to try next',
-      well: (sold: number, unit: string, profit?: string) => (profit ? `You sold ${sold} ${unit} and made ${profit} profit.` : sold ? `You sold ${sold} ${unit}.` : 'You tried. That is the hardest step.'),
-      wellPractice: 'You practised a whole launch.',
+      well: {
+        any: (sold: number, unit: string, profit?: string) => (profit ? `You sold ${sold} ${unit} and made ${profit} profit.` : sold ? `You sold ${sold} ${unit}.` : 'You tried. That is the hardest step.'),
+        service: (sold: number, unit: string, profit?: string) => (profit ? `You did ${sold} ${unit} and made ${profit} profit.` : sold ? `You did ${sold} ${unit}.` : 'You tried. That is the hardest step.'),
+      },
       tryPick: (t: string) => `${t}.`,
       tryOwn: 'Your own idea. Listen to your voice note.',
       tryNone: 'Tap one thing to try next time.',
@@ -2673,30 +3507,46 @@ export const en = {
     better: {
       title: 'Make it better',
       sub: 'Small changes, so customers come back.',
-      cards: [
-        ['users', 'Ask 3 people to try it', 'Before you change a recipe.'],
-        ['refresh', 'Same every time', 'The same size, taste and packing, so customers trust you.'],
-        // TODO: check with CSB — food hygiene guidance for home sellers.
-        ['shield', 'Clean and safe', 'Clean hands, clean space, fresh ingredients, packed well.'],
-        ['tag', 'A simple [[label|label]]', 'Shop name, what’s inside, date made, “Order on WhatsApp”. Never your address.'],
-        ['coins', 'Check the cost again', 'If you change something, check your price sheet.'],
-      ],
+      cards: {
+        any: [
+          ['users', 'Ask 3 people what they think', 'Before you change how you make it.'],
+          ['refresh', 'Same every time', 'The same size, quality and packing, so customers trust you.'],
+          ['shield', 'Clean and safe', 'Clean hands, clean space, packed well.'],
+          ['tag', 'A simple [[label|label]]', 'Shop name, what it is, “Order on WhatsApp”. Never your address.'],
+          ['coins', 'Check the cost again', 'If you change something, check your price sheet.'],
+        ],
+        food: [
+          ['users', 'Ask 3 people to try it', 'Before you change a recipe.'],
+          ['refresh', 'Same every time', 'The same size, taste and packing, so customers trust you.'],
+          // TODO: check with CSB — food hygiene guidance for home sellers.
+          ['shield', 'Clean and safe', 'Clean hands, clean space, fresh ingredients, packed well.'],
+          ['tag', 'A simple [[label|label]]', 'Shop name, what’s inside, date made, “Order on WhatsApp”. Never your address.'],
+          ['coins', 'Check the cost again', 'If you change something, check your price sheet.'],
+        ],
+        service: [
+          ['users', 'Ask 3 people what they think', 'Before you change how you work.'],
+          ['refresh', 'Same every time', 'The same care and the same price, so customers trust you.'],
+          ['shield', 'Clean and safe', 'Clean hands, clean tools, clean space. Work in a safe place.'],
+          ['tag', 'A simple card', 'Shop name, what you do, “Book on WhatsApp”. Never your address.'],
+          ['coins', 'Check the cost again', 'If you change something, check your price sheet.'],
+        ],
+      },
       openSheet: 'Open my price sheet',
     },
     proud: {
       title: 'My proud wall',
-      sub: 'Things you made and sold. Add more any time.',
+      sub: 'Things you made, sold or did. Add more any time.',
       add: 'Add a photo',
       private: 'Private. Share a photo only if you want.',
       label: 'A short label (optional)',
       labelHint: 'For example: First order!',
-      labelSuggestions: ['First order!', 'My first batch', 'Market day', 'My label'],
+      labelSuggestions: { any: ['First order!', 'My first batch', 'Market day', 'My label'], service: ['First job!', 'My work', 'Market day', 'Happy customer'] },
       take: 'Take a photo',
       pick: 'Choose a photo',
       share: 'Share this photo',
       delete: 'Remove from my wall',
       save: 'Save',
-      empty: 'Your wall is empty. Add a photo of something you made.',
+      empty: 'Your wall is empty. Add a photo of something you made or did.',
       photo: (label: string) => (label ? `Photo: ${label}` : 'Photo'),
     },
     resultsCard: {
@@ -2717,30 +3567,39 @@ export const en = {
       title: 'What’s next for me?',
       sub: 'Pick one. You can change it later.',
       choices: {
-        again: ['refresh', 'Do another round', 'A new goal and a new launch. Your “try” ideas are ready.'],
+        again: ['refresh', 'Do another round', 'Pick a new goal. Make your own plan.'],
         // TODO: check with CSB — what learners may legally do as they grow (permits, registration). No legal advice is given in the app.
-        grow: ['trend', 'Grow a little', 'More customers, a second product, or a bundle.'],
+        grow: ['trend', 'Grow a little', 'More customers, something new to offer, or a bundle.'],
         break: ['moon', 'Take a break', 'Rest is OK. Everything is saved.'],
       },
-      againHead: 'Your next round',
       againTries: 'Your “try” ideas',
       plan: 'Plan my next round',
-      planSub: 'A new goal and a new launch length.',
-      startNext: 'Start my next launch',
-      startedNext: 'Your next launch is on Home.',
+      planGoOn: 'Go on with my plan',
+      startedNext: 'Your next round is on Home.',
       growHead: 'One first step',
-      growSteps: ['Ask 3 new people', 'Make a second product', 'Offer a bundle'],
+      growSteps: { any: ['Ask 3 new people', 'Make a second product', 'Offer a bundle'], service: ['Ask 3 new people', 'Offer a second service', 'Offer a bundle'] },
       breakHead: 'Rest is OK.',
       breakText: 'Your plan and your kit are saved. Come back any time.',
     },
     thenNow: {
       title: 'My confidence, then and now',
-      ask: 'How confident do you feel today?',
+      sub: 'The same 8 questions, in Module 1 and today.',
+      each: 'Each answer',
+      wentUp: (n: number) => (n === 1 ? '1 answer went up.' : `${n} answers went up.`),
+      skipped: 'Skipped',
+      noNow: 'You skipped the questions today. That is OK. You can answer them now if you want.',
+      answer: 'Answer the questions',
       then: 'Module 1',
       now: 'Today',
       noThen: 'You skipped this in Module 1. That is OK.',
-      up: ['Look how far you’ve come!', 'You planned, sold and learned. Be proud of yourself.'],
-      same: ['You kept going!', 'You planned, sold and learned. Be proud of yourself.'],
+      up: 'Look how far you’ve come!',
+      same: 'You kept going!',
+      // What she did: sold to real customers, practised, or tried.
+      did: {
+        sold: 'You planned, sold and learned. Be proud of yourself.',
+        practised: 'You planned, practised and learned. Be proud of yourself.',
+        tried: 'You planned, tried and learned. Be proud of yourself.',
+      },
       // Kind wording if her score is lower. Source: curriculum.md 4.4 step 3.
       down: ['Some weeks are hard.', 'You still finished the course.'],
       kit: 'See my Business Kit',
@@ -2771,7 +3630,7 @@ export const en = {
     },
     complete: {
       title: 'Course complete!',
-      text: 'You finished all 4 modules. You planned, sold and learned. Be proud of yourself.',
+      text: (did: string) => `You finished all 4 modules. ${did}`,
       cert: 'My certificate',
       home: 'Go to Home',
     },
@@ -2779,12 +3638,16 @@ export const en = {
     modulePage: {
       launch: 'My launch',
       launchLabel: 'Real selling',
-      launchPractice: 'Practice selling',
       launchChoose: (text: string) => `You choose: ${text}`,
       launchGoing: (day: number, of: number) => `Day ${day} of ${of}`,
       launchDone: 'Done',
       launchLocked: 'Starts at the end of lesson 4.2.',
-      launchOpen: 'Open',
+      launchOpen: 'Tap to start.',
+      launchNext: 'Done. Plan my next round?',
+      launchRound: (n: number) => `Real selling · Round ${n}`,
+      // "I'm learning for now": the launch is something to read.
+      stepsLabel: 'To read · Optional',
+      stepsLine: 'See the steps, for one day.',
       redoHint: 'Tap a done lesson to do it again. Your work is saved.',
     },
   },

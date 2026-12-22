@@ -22,7 +22,7 @@ import {
   total,
   weekProfit,
 } from '../src/lessons/m3/money.ts';
-import { clampDays, CORE, depositFor, endDay, launchDay, launchTasks, orderTotal, results, resumeStart, soldLittle, stopFor, todayTask } from '../src/lessons/m4/sales.ts';
+import { clampDays, CORE, dayBoxes, depositFor, endDay, launchDay, launchTasks, orderTotal, planCount, planTasks, planToday, results, resumeStart, soldLittle, stopFor, suggestView, todayTask, weeksOf } from '../src/lessons/m4/sales.ts';
 
 let n = 0;
 const check = (name, actual, expected) => {
@@ -142,5 +142,29 @@ check('Today: all ticked', todayTask(launchTasks(3), Object.fromEntries(launchTa
 check('Launch day 5', launchDay('2026-12-22', '2026-12-27'), 5);
 check('Launch day stays put while paused', launchDay('2026-12-22', '2026-12-30', '2026-12-25'), 3);
 check('Resume after a 4-day pause moves the start on', resumeStart('2026-12-22', '2026-12-25', '2026-12-29'), '2026-12-26');
+
+// Her own round plan (4.4). 22 December 2026 is a Tuesday (2). 0 = Sunday.
+const st = (id) => ({ id, text: id });
+const TUE = '2026-12-22';
+check('Round: 5 days from Tuesday = 5 day boxes', dayBoxes(5, TUE), [2, 3, 4, 5, 6]);
+check('Round: 6 weeks = 7 day boxes', dayBoxes(42, TUE), [2, 3, 4, 5, 6, 0, 1]);
+check('Round: weeks in 5 days, 10 days, 6 weeks', [weeksOf(5), weeksOf(10), weeksOf(42)], [1, 2, 6]);
+check('Round: the app suggests days for 2 weeks, weeks for 4', [suggestView(14), suggestView(28)], ['day', 'week']);
+const plan = { view: 'both', day: { 2: [st('post')], 6: [st('sell')] }, week: { 0: [st('ask')], 1: [st('count')] } };
+const where = (list) => list.map((t) => [t.step.id, t.kind, t.day]);
+check('Round: both, 2 weeks: day steps come back each week', where(planTasks(plan, 14, TUE)), [['ask', 'week', 0], ['post', 'day', 0], ['sell', 'day', 4], ['count', 'week', 7], ['post', 'day', 7], ['sell', 'day', 11]]);
+check('Round: day by day shows no week steps', where(planTasks({ ...plan, view: 'day' }, 5, TUE)), [['post', 'day', 0], ['sell', 'day', 4]]);
+check('Round: week by week shows no day steps', where(planTasks({ ...plan, view: 'week' }, 14, TUE)), [['ask', 'week', 0], ['count', 'week', 7]]);
+check('Round: started 2 days late, no step is lost', where(planTasks({ ...plan, view: 'day' }, 3, '2026-12-24')), [['sell', 'day', 2], ['post', 'day', 2]]);
+check('Round: an empty plan is fine', planTasks({ view: 'both', day: {}, week: {} }, 14, TUE), []);
+const all = planTasks(plan, 14, TUE);
+check('Round: keys are unique', new Set(all.map((t) => t.key)).size, all.length);
+// Paused on Thursday for 3 days: the days move on, and the ticks still belong to the same steps.
+check('Round: keys stay the same after a pause', planTasks(plan, 14, '2026-12-25').map((t) => t.key).sort(), all.map((t) => t.key).sort());
+const now = (ticks, day) => { const t = planToday(all, ticks, day); return [where(t.today), where(t.thisWeek), where(t.earlier), t.next?.step.id]; };
+check('Round: day 1', now({}, 0), [[['post', 'day', 0]], [['ask', 'week', 0]], [], 'sell']);
+check('Round: day 3, nothing for today, the first step is still open', now({}, 2), [[], [['ask', 'week', 0]], [['post', 'day', 0]], 'sell']);
+check('Round: week 2, an open week step stays, old day steps go', now({ 'sell-w0': 1 }, 7), [[['post', 'day', 7]], [['count', 'week', 7]], [['ask', 'week', 0]], 'sell']);
+check('Round: steps done', planCount(all, { 'post-w0': 1, 'ask-w0': 1, other: 1 }), { done: 2, of: 6 });
 
 console.log(`\nAll ${n} maths checks passed.`);

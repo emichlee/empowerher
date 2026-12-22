@@ -506,7 +506,9 @@ export function VisionScreen({ id, beat, next, back }: LessonCtx) {
       const opts: ImagePicker.ImagePickerOptions = { mediaTypes: ['images'], quality: 0.6, allowsEditing: true, aspect: [1, 1] };
       const res = from === 'camera' ? await ImagePicker.launchCameraAsync(opts) : await ImagePicker.launchImageLibraryAsync(opts);
       if (res.canceled || !res.assets[0]) return;
-      add('photo', await keepMedia(res.assets[0].uri, 'photo'));
+      const kept = await keepMedia(res.assets[0].uri, 'photo');
+      if (!kept) return setPhotoError(s.saving.noRoomPhoto);
+      add('photo', kept);
     } catch {
       setPhotoError(from === 'camera' ? s.vision.needCamera : s.vision.needPhotos);
     }

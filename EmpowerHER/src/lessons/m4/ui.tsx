@@ -7,13 +7,14 @@ import { captureRef } from 'react-native-view-shot';
 import { Field, Icon, IconName, PrimaryButton, SecondaryButton, Sheet, tap, TextButton, wordJustTapped, Words } from '@/components';
 import { keepMedia, removeMedia } from '@/files';
 import { s } from '@/strings';
-import { Answers, Customer, Launch, Order, OrderStage, ProudPhoto, useStore } from '@/store';
+import { Answers, Customer, Order, OrderStage, ProudPhoto, RoundPlan, useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
 import { Jar, savePosterToGallery } from '../m2/l23';
 import { categoryIcon } from '../m2/l22';
 import { Dot, pickPhoto, Pill, YELLOW_BG, YELLOW_TEXT } from '../m2/ui';
 import { sheetView } from '../m3/l32';
+import { byWork, workKind } from '../work';
 import { dayKey, parseAmount, plural, rm } from '../m3/money';
 import { GREEN_BG, GREEN_TXT, MoneyField, ROSE } from '../m3/ui';
 import { clampDays, endDay, orderTotal, results, stopFor, WEEK_STOPS } from './sales';
@@ -32,15 +33,19 @@ export const MARIAM = { price: 12, cost: 7.5, bundle: { n: 3, price: 33 }, goal:
 export function salesInfo(a: Answers) {
   const path = a.path ?? 'sell';
   const practice = path === 'learn';
-  const service = path === 'service';
+  // She chose the service button, or her shop or idea is a service.
+  const work = practice ? 'food' : workKind(a);
+  const service = work === 'service';
   if (practice) {
     const words = a.productCard.mariamWords ?? [...M.card.mariamDefault];
     return {
       path,
       practice,
       service,
+      work,
       name: M.mariamName,
       product: M.mariamProduct,
+      hasProduct: true,
       short: 'sambal',
       unit: M.mariamUnit,
       price: MARIAM.price as number | undefined,
@@ -55,32 +60,36 @@ export function salesInfo(a: Answers) {
       photo: undefined as string | undefined,
     };
   }
-  const v = sheetView(a.priceSheet);
+  const v = sheetView(a.priceSheet, work);
+  const myProduct = byWork(s.m3.calc.myProduct, work);
   const favourite = a.ideas.find((i) => i.id === a.favouriteIdea)?.name;
   const product = a.productCard.product ?? (v.mine ? a.priceSheet.product : undefined) ?? a.shop.product ?? favourite ?? '';
   const shopPrice = parseAmount(a.shop.price ?? '');
-  const unit = (v.mine && a.priceSheet.unit) || a.shop.unit || (service ? M.serviceUnit : s.m3.calc.unitDefault);
+  const unit = (v.mine && a.priceSheet.unit) || a.shop.unit || byWork(s.m3.calc.unitDefault, work);
   const price = v.mine && v.price !== undefined ? v.price : shopPrice;
   const goal = a.plan.goal ?? a.plan.batch ?? (v.mine ? v.batch : undefined) ?? 10;
-  const name = a.productCard.name ?? a.shop.name ?? (product || s.m3.calc.myProduct);
+  const name = a.productCard.name ?? a.shop.name ?? (product || myProduct);
   const words = a.productCard.words;
   return {
     path,
     practice,
     service,
+    work,
     name,
-    product: product || s.m3.calc.myProduct,
-    short: product || s.m3.calc.myProduct,
+    product: product || myProduct,
+    /** False when she has not said what she sells: then "product" is only "My product". */
+    hasProduct: !!product,
+    short: product || myProduct,
     unit,
     price,
     cost1: v.mine ? v.cost1 : undefined,
     bundle: v.mine && v.bundleN && v.bundlePrice !== undefined ? { n: v.bundleN, price: v.bundlePrice } : undefined,
     pickup: a.shop.pickup,
     words,
-    line: M.card.line(product || s.m3.calc.myProduct, words[0], words[1]),
+    line: M.card.line(product || myProduct, words[0], words[1]),
     goal,
     batch: a.plan.batch ?? goal,
-    icon: (service ? 'scissors' : categoryIcon(a.shop.category)) as IconName,
+    icon: (service && !a.shop.category ? 'hand' : categoryIcon(a.shop.category)) as IconName,
     photo: a.photos.whole ?? a.photos.close ?? a.photos.use,
   };
 }
@@ -301,7 +310,7 @@ type ViewRef = RefObject<ComponentRef<typeof View> | null>;
 export async function capture(ref: ViewRef): Promise<string | undefined> {
   try {
     const tmp = await captureRef(ref as Parameters<typeof captureRef>[0], { format: 'png', quality: 1, result: Platform.OS === 'web' ? 'data-uri' : 'tmpfile' });
-    return Platform.OS === 'web' ? tmp : await keepMedia(tmp, 'photo');
+    return Platform.OS === 'web' ? tmp : ((await keepMedia(tmp, 'photo')) ?? undefined);
   } catch {
     return undefined;
   }
@@ -447,7 +456,11 @@ const COLS: { id: OrderStage; color: string; bg: string }[] = [
 ];
 
 /** The orders on the board now: this launch round (or the practice orders before the first launch). */
-export const boardOrders = (a: Answers) => a.orders.filter((o) => o.round === a.launch.round);
+export const boardRound = (a: Answers) => (a.path === 'learn' || a.launch.pretend ? 0 : a.launch.round);
+export const boardOrders = (a: Answers) => a.orders.filter((o) => o.round === boardRound(a));
+
+/** Module 4 as if she is selling: for her real results and real work, while she is "learning for now". */
+export const asSeller = (a: Answers): Answers => (a.path === 'learn' ? { ...a, path: 'sell' } : a);
 
 /** Results for this round, added up from the board (4.3). */
 export function roundResults(a: Answers) {
@@ -468,21 +481,6 @@ export function sampleOrders(info: SalesInfo): Order[] {
     paid: i === 2,
     sample: true,
     round: 0,
-  }));
-}
-
-/** The pretend week's orders ("I'm learning for now"): 8 jars sold and paid, 1 ready and not paid. */
-export function pretendOrders(round: number): Order[] {
-  return M.board.pretendOrders.map(([nick, qty, day], i) => ({
-    id: `pretend${round}-${i}`,
-    nick: nick as string,
-    qty: qty as number,
-    total: (qty as number) * MARIAM.price,
-    day: day as string,
-    stage: i === 4 ? 'ready' : 'done',
-    paid: i !== 4,
-    sample: true,
-    round,
   }));
 }
 
@@ -576,8 +574,8 @@ export function OrderSheet({
           <Field value={qty} onChangeText={setQty} keyboardType="number-pad" maxLength={4} accessibilityLabel={M.board.qty} />
         </View>
         <View style={{ flex: 1.4, gap: 6 }}>
-          <Label text={M.board.day} />
-          <Field value={day} onChangeText={setDay} maxLength={20} accessibilityLabel={M.board.day} placeholder={M.board.dayHint} />
+          <Label text={byWork(M.board.day, info.work)} />
+          <Field value={day} onChangeText={setDay} maxLength={20} accessibilityLabel={byWork(M.board.day, info.work)} placeholder={M.board.dayHint} />
         </View>
       </View>
       <Label text={M.board.total} />
@@ -671,6 +669,7 @@ export function ProudWall({ photos, onAdd, onOpen }: { photos: ProudPhoto[]; onA
 /** Add a photo to the proud wall: take or choose one, then an optional short label. */
 export function AddProudSheet({ visible, onClose, onAdded }: { visible: boolean; onClose: () => void; onAdded?: (p: ProudPhoto) => void }) {
   const setAnswers = useStore((st) => st.setAnswers);
+  const { work } = useSales();
   const [error, setError] = useState<string | null>(null);
   const [uri, setUri] = useState<string | null>(null);
   const [label, setLabel] = useState('');
@@ -703,7 +702,7 @@ export function AddProudSheet({ visible, onClose, onAdded }: { visible: boolean;
           <Label text={M.proud.label} />
           <Field value={label} onChangeText={setLabel} maxLength={30} accessibilityLabel={M.proud.label} placeholder={M.proud.labelHint} />
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-            {M.proud.labelSuggestions.map((t) => (
+            {byWork(M.proud.labelSuggestions, work).map((t) => (
               <Pill key={t} label={t} grow={false} on={label === t} onPress={() => setLabel(t)} />
             ))}
           </View>
@@ -852,13 +851,48 @@ export function Box({ children, style }: { children: ReactNode; style?: object }
   return <View style={[{ gap: 10, paddingVertical: 14, paddingHorizontal: 16, borderRadius: 24, backgroundColor: colors.white }, shadow.card, style]}>{children}</View>;
 }
 
-/** Launch: start (or start again after "Do another round"). Practice: 1 week with pretend orders. */
-export function startLaunch(a: Answers): Partial<Answers> {
-  const practice = a.path === 'learn';
-  const round = a.launch.round + 1;
-  const days = practice ? 7 : a.launchDays;
-  const launch: Launch = { start: todayKey(), days, pretend: practice, ticks: {}, round };
-  // The practice orders from 4.2 (round 0) are cleared; earlier rounds stay for her records.
-  const kept = a.orders.filter((o) => o.round !== 0);
-  return { launch, orders: practice ? [...kept, ...pretendOrders(round)] : kept };
+/** Start a launch: round 1 with the launch tasks, or her next round with her own plan (app/round.tsx). */
+export function startLaunch(a: Answers, plan?: RoundPlan): Partial<Answers> {
+  // A pretend launch in an older save was not a round.
+  const old = a.launch.pretend ? a.launch.round : 0;
+  const before = a.launch.pretend ? Math.max(0, ...a.orders.filter((o) => !o.sample && o.round !== old).map((o) => o.round)) : a.launch.round;
+  // The practice orders (round 0, or a pretend launch) are cleared; earlier rounds stay for her records.
+  const orders = a.orders.filter((o) => o.round !== 0 && !o.sample && !(old && o.round === old));
+  return { launch: { start: todayKey(), days: a.launchDays, ticks: {}, round: before + 1, ...(plan && { plan }) }, orders };
+}
+
+/** Her launch length: a big number, the week slider, and "My own". */
+export function LengthPicker({ days, onChange }: { days: number; onChange: (d: number) => void }) {
+  const [own, setOwn] = useState(false);
+  return (
+    <>
+      <View style={[{ alignItems: 'center', gap: 4, paddingTop: 22, paddingHorizontal: 16, paddingBottom: 14, borderRadius: 28, backgroundColor: colors.white }, shadow.card]}>
+        <Text accessibilityLiveRegion="polite" style={{ fontFamily: fonts[900], fontSize: 52, lineHeight: 58, color: colors.coral }}>
+          {days % 7 === 0 ? days / 7 : days}
+        </Text>
+        <Text style={{ fontFamily: fonts[900], fontSize: 18, color: colors.plum }}>{lengthText(days).replace(/^\d+ /, '')}</Text>
+        <View style={{ alignSelf: 'stretch', marginTop: 10 }}>
+          <LengthSlider days={days} onChange={onChange} onOwn={() => setOwn(true)} />
+        </View>
+      </View>
+      <OwnLengthSheet visible={own} days={days} onClose={() => setOwn(false)} onSave={onChange} />
+    </>
+  );
+}
+
+/** A small pink button in a card, two in a row: "Say it", "Write it". */
+export function SmallAction({ icon, text, name = text, onPress }: { icon: IconName; text: string; name?: string; onPress: () => void }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={name}
+      onPress={() => {
+        tap();
+        onPress();
+      }}
+      style={({ pressed }) => ({ flex: 1, minHeight: 48, paddingHorizontal: 12, borderRadius: 999, backgroundColor: colors.coralBg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, opacity: pressed ? 0.85 : 1 })}>
+      <Icon name={icon} size={18} color={colors.coralText} />
+      <Text style={{ fontFamily: fonts[800], fontSize: 15, color: colors.coralText }}>{text}</Text>
+    </Pressable>
+  );
 }

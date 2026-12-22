@@ -20,16 +20,18 @@ import {
   useSoon,
   useVoice,
 } from '@/components';
-import { keepMedia, removeMedia } from '@/files';
+import { removeMedia } from '@/files';
 import { s } from '@/strings';
 import { useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
 import { label, LessonCtx } from './engine';
+import { byWork, useWork } from './work';
 import { productFor } from './ideas';
 
 // 1.4 Do: say it out loud. Read the script aloud (30 seconds), listen back, keep or delete. Prototype screen 16.
 export function SayScreen({ id, beat, next, back }: LessonCtx) {
+  const work = useWork();
   const nickname = useStore((st) => st.nickname);
   const ideas = useStore((st) => st.answers.ideas);
   const fav = useStore((st) => st.answers.favouriteIdea);
@@ -49,7 +51,8 @@ export function SayScreen({ id, beat, next, back }: LessonCtx) {
 
   const keep = async () => {
     if (v.uri && v.uri !== saved) {
-      const kept = await keepMedia(v.uri, 'audio');
+      const kept = await v.keep();
+      if (!kept) return;
       removeMedia(saved);
       setAnswers({ pitchRecording: kept });
     }
@@ -80,7 +83,7 @@ export function SayScreen({ id, beat, next, back }: LessonCtx) {
       <View style={[{ gap: 8, padding: 18, borderRadius: 24, backgroundColor: colors.white }, shadow.card]}>
         <Text style={{ fontFamily: fonts[900], fontSize: 21, lineHeight: 31, color: colors.ink }}>
           “
-          {s.say.script.map((p, i) => {
+          {byWork(s.say.script, work).map((p, i) => {
             if (!p.startsWith('{')) return <Text key={i}>{p}</Text>;
             const key = p.slice(1, -1);
             const val = fill[key] ?? (key === 'price' ? s.say.priceBlank : s.say.blank);
@@ -101,6 +104,7 @@ export function SayScreen({ id, beat, next, back }: LessonCtx) {
 
 // 1.4 Do: hear Mariam's intro and the manual's sample lines (new screen N9).
 export function ExampleScreen({ id, beat, next, back }: LessonCtx) {
+  const work = useWork();
   return (
     <Screen
       bottom={
@@ -122,7 +126,7 @@ export function ExampleScreen({ id, beat, next, back }: LessonCtx) {
       </View>
       <View style={{ gap: 8 }}>
         <Text style={{ fontFamily: fonts[900], fontSize: 17, color: colors.plum }}>{s.speak.more}</Text>
-        {s.speak.lines.map((l) => (
+        {byWork(s.speak.lines, work).map((l) => (
           <View key={l} style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 20, backgroundColor: colors.white }, shadow.card]}>
             <Text style={{ flex: 1, fontFamily: fonts[800], fontSize: 16, lineHeight: 22, color: colors.ink }}>{l}</Text>
             <ListenButton size={40} flat />
@@ -183,6 +187,7 @@ export function BodyScreen({ id, beat, next, back }: LessonCtx) {
 
 // 1.4 Do: phrasebank (new screen N11). Tap a phrase to practise it; Listen; say it back. Nothing is recorded.
 export function PhrasesScreen({ id, beat, next, back }: LessonCtx) {
+  const phrases = byWork(s.speak.phrases, useWork());
   const [now, setNow] = useState(0);
   return (
     <Screen
@@ -196,13 +201,13 @@ export function PhrasesScreen({ id, beat, next, back }: LessonCtx) {
         {s.speak.phrasesTitle}
       </Title>
       <View style={{ gap: 10 }}>
-        {s.speak.phrases.map(([en, ms], i) => {
+        {phrases.map(([en, ms], i) => {
           const on = i === now;
           return (
             <View
               key={en}
               style={[
-                { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 20, backgroundColor: on ? colors.accentBg : colors.white, zIndex: s.speak.phrases.length - i },
+                { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 20, backgroundColor: on ? colors.accentBg : colors.white, zIndex: phrases.length - i },
                 shadow.card,
                 on && { outlineWidth: 3, outlineStyle: 'solid', outlineColor: colors.accent },
               ]}>

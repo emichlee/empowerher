@@ -12,6 +12,8 @@ Part D lists the gaps and contradictions I found between and within the document
 
 ---
 
+> **Not used in the app (user decision, 22 December 2026):** this research names police and government contacts (999, NSRC 997, Semak Mule, KPKT licence checks). They stay here as research only. The app must not show them, because contact with the police is a risk for most CSB learners. See "Police and hotlines" in `curriculum.md`.
+
 ## What you asked for (my understanding of the brief)
 
 From your message, not from the documents:

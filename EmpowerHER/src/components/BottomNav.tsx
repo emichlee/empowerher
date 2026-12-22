@@ -3,7 +3,6 @@ import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { s } from '@/strings';
-import { currentLesson, MODULE_NS, moduleOf, useStore } from '@/store';
 import { colors, fonts } from '@/theme';
 
 import { tap } from './Buttons';
@@ -13,7 +12,7 @@ export type NavTab = 'home' | 'modules' | 'kit' | 'library';
 
 const TABS: { id: NavTab; icon: IconName; href: Href }[] = [
   { id: 'home', icon: 'home', href: '/home' },
-  { id: 'modules', icon: 'grid', href: '/module/1' },
+  { id: 'modules', icon: 'grid', href: '/modules' as Href },
   { id: 'kit', icon: 'bag', href: '/kit' },
   { id: 'library', icon: 'book', href: '/soon/library' as Href },
 ];
@@ -24,7 +23,7 @@ export function goTab(href: Href) {
   router.replace(href);
 }
 
-// Bottom menu on Home, My Kit and Library (prototype Home): white, rounded top, the active tab in a plum pill.
+// Bottom menu on Home, Modules, My Kit and Library (prototype Home): white, rounded top, the active tab in a plum pill.
 export function BottomNav({ active }: { active: NavTab }) {
   const insets = useSafeAreaInsets();
   return (
@@ -54,12 +53,7 @@ export function BottomNav({ active }: { active: NavTab }) {
             onPress={() => {
               if (on) return;
               tap();
-              if (t.id === 'modules') {
-                // Open the module she is working on.
-                const cur = currentLesson(useStore.getState().lessons);
-                router.push(`/module/${cur ? moduleOf(cur) : MODULE_NS[MODULE_NS.length - 1]}` as Href);
-              }
-              else goTab(t.href);
+              goTab(t.href);
             }}
             style={{
               minHeight: 48,

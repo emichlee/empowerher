@@ -2,9 +2,9 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Rect } from 'react-native-svg';
 
-import { BottomBar, Eyebrow, Icon, IconName, ListenButton, PrimaryButton, Screen, SecondaryButton, tap, TextButton, Title, TopBar, WatchedStrip, Words } from '@/components';
+import { BottomBar, Eyebrow, Icon, IconName, ListenButton, plain, PrimaryButton, Screen, SecondaryButton, tap, TextButton, Title, TopBar, WatchedStrip, Words } from '@/components';
 import { s } from '@/strings';
-import { useStore } from '@/store';
+import { useStore, WalletMove } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
 import { label, LessonCtx } from '../engine';
@@ -66,7 +66,7 @@ export function EWalletScreen({ id, beat, next, back }: LessonCtx) {
       </Title>
       <View style={{ gap: 8 }}>
         {e.points.map(([icon, text]) => (
-          <TeachCard key={text} icon={icon as IconName} title={text} tint="lilac" right={<ListenButton flat size={40} label={`${s.common.listen}: ${text}`} />} />
+          <TeachCard key={text} icon={icon as IconName} title={text} tint="lilac" right={<ListenButton flat size={40} label={`${s.common.listen}: ${plain(text)}`} />} />
         ))}
       </View>
       <Note icon="wallet" tone="lilac" text={e.tng} />
@@ -83,7 +83,7 @@ const TASKS: Task[] = ['pay', 'send', 'getPaid', 'receipt'];
 // Pretend money (curriculum.md 3.4 step 4): RM50, pay RM8 in a shop, send RM5, get paid RM12.
 const START = 50;
 const AMOUNT = { pay: -8, send: -5, getPaid: 12 } as const;
-type Move = { task: 'pay' | 'send' | 'getPaid'; who: string; amount: number };
+type Move = WalletMove;
 
 type Mode =
   | { m: 'home' }
@@ -106,10 +106,13 @@ export function WalletScreen({ id, beat, next, back }: LessonCtx) {
   const [mode, setMode] = useState<Mode>({ m: 'home' });
   const mark = (t: Task, patch: object = {}) => setAnswers((a) => ({ ...patch, wallet: a.wallet.includes(t) ? a.wallet : [...a.wallet, t] }));
 
-  // The balance and history follow the tasks she has done. All pretend.
-  const moves: Move[] = done
-    .filter((t): t is Move['task'] => t !== 'receipt')
-    .map((t) => ({ task: t, who: t === 'pay' ? W.shop : t === 'send' ? (friendDone ?? W.friends[0][0]) : W.customer, amount: AMOUNT[t] }));
+  // The balance and history follow every pretend payment, also when she does a task again.
+  // Before payments were kept, only the tasks were: use those until her next payment.
+  const kept = useStore((st) => st.answers.walletMoves);
+  const moves: Move[] =
+    kept ??
+    done.filter((t) => t !== 'receipt').map((t) => ({ task: t, who: t === 'pay' ? W.shop : t === 'send' ? (friendDone ?? W.friends[0][0]) : W.customer, amount: AMOUNT[t] }));
+  const add = (m: Move) => ({ walletMoves: [...moves, m] });
   const balance = START + moves.reduce((n, m) => n + m.amount, 0);
   const nextTask = TASKS.find((t) => !done.includes(t));
   const home = () => setMode({ m: 'home' });
@@ -144,6 +147,7 @@ export function WalletScreen({ id, beat, next, back }: LessonCtx) {
                 key={task}
                 accessibilityRole="button"
                 accessibilityLabel={t}
+                disabled={balance < (task === 'pay' ? -AMOUNT.pay : task === 'send' ? -AMOUNT.send : 0)}
                 onPress={() => {
                   tap();
                   start(task);
@@ -183,10 +187,16 @@ export function WalletScreen({ id, beat, next, back }: LessonCtx) {
             })}
           </WhiteCard>
           {!nextTask && <Feedback head={W.allDone} />}
+          {balance < -AMOUNT.pay && (
+            <>
+              <Note icon="wallet" tone="lilac" text={W.low} />
+              <SecondaryButton label={W.topUp} icon="plus" onPress={() => setAnswers(add({ task: 'topUp', who: W.startLine, amount: START }))} />
+            </>
+          )}
         </>
       );
       bottom = nextTask ? (
-        <PrimaryButton label={W.go[nextTask]} icon={nextTask === 'send' ? 'send' : nextTask === 'pay' ? 'qr' : nextTask === 'getPaid' ? 'coins' : 'receipt'} onPress={() => start(nextTask)} />
+        <PrimaryButton label={W.go[nextTask]} icon={nextTask === 'send' ? 'send' : nextTask === 'pay' ? 'qr' : nextTask === 'getPaid' ? 'coins' : 'receipt'} disabled={nextTask === 'pay' && balance < -AMOUNT.pay} onPress={() => start(nextTask)} />
       ) : (
         <PrimaryButton label={s.common.next} icon="arrow" onPress={next} />
       );
@@ -265,7 +275,7 @@ export function WalletScreen({ id, beat, next, back }: LessonCtx) {
         <PracticePin
           onDone={() => {
             const mv = mode.then;
-            mark(mv.task, mv.task === 'send' ? { walletFriend: mv.who } : {});
+            mark(mv.task as Task, { ...add(mv), ...(mv.task === 'send' ? { walletFriend: mv.who } : {}) });
             setMode({ m: 'done', move: mv });
           }}
         />
@@ -302,11 +312,11 @@ export function WalletScreen({ id, beat, next, back }: LessonCtx) {
             </View>
           </View>
           <Text style={{ fontFamily: fonts[900], fontSize: 17, lineHeight: 23, color: colors.plum }}>{W.getPaidQ}</Text>
-          <History moves={[{ task: 'getPaid', who: W.customer, amount: 12 }, ...moves.filter((m) => m.task !== 'getPaid')]} highlight={0} />
+          <History moves={[{ task: 'getPaid', who: W.customer, amount: AMOUNT.getPaid }, ...moves.filter((m) => m.task !== 'getPaid').reverse()]} highlight={0} />
           {got && <Feedback head={W.getPaidWell} />}
         </>
       );
-      bottom = got ? <PrimaryButton label={W.backToWallet} icon="wallet" onPress={home} /> : <PrimaryButton label={W.getPaidYes} icon="check" onPress={() => mark('getPaid')} />;
+      bottom = got ? <PrimaryButton label={W.backToWallet} icon="wallet" onPress={home} /> : <PrimaryButton label={W.getPaidYes} icon="check" onPress={() => mark('getPaid', add({ task: 'getPaid', who: W.customer, amount: AMOUNT.getPaid }))} />;
       break;
     }
     case 'history':
@@ -577,7 +587,7 @@ export function AishaScreen({ id, beat, next, back }: LessonCtx) {
   );
 }
 
-// P20: loan shark warning signs, and what to do. 999 if in danger, 997 for scams.
+// P20: loan shark warning signs, and what to do: people she trusts, CSB and UNHCR. No police contacts (curriculum.md 3.4 step 6).
 export function LoanSignsScreen({ id, beat, next, back }: LessonCtx) {
   const g = s.m3.signs;
   return (
@@ -601,10 +611,9 @@ export function LoanSignsScreen({ id, beat, next, back }: LessonCtx) {
       </WhiteCard>
       <Text style={{ fontFamily: fonts[900], fontSize: 17, color: colors.plum }}>{g.whatToDo}</Text>
       <TeachCard icon="x" title={g.dont} tint="coral" />
-      {/* TODO: check with CSB what learners should do and who they can contact first. Add the official KPKT i-Kredit link after checking. */}
-      <TeachCard icon="shield" title={g.licensed} tint="lilac" />
-      <LinkRow icon="phone" title={g.call999} url={LINKS.call999} primary noIcon />
-      <LinkRow icon="shield" title={g.call997} url={LINKS.call997} noIcon />
+      <TeachCard icon="users" title={g.ask} tint="lilac" />
+      <TeachCard icon="heart" title={g.danger} text={g.dangerDo} />
+      <LinkRow icon="globe" title={g.unhcr} sub={g.unhcrSub} url={LINKS.unhcrContact} />
     </Screen>
   );
 }

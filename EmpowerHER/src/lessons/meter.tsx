@@ -8,15 +8,17 @@ import { colors, fonts, shadow } from '@/theme';
 import { label, LessonCtx } from './engine';
 
 // 1.1 Do: the 8 confidence statements, one per screen (arg = statement index). Saves the "before" answers.
+// 4.4 asks everyone the same 8 again (user decision, 22 December 2026) and saves them as "after".
 export function MeterScreen({ id, beat, arg, next, back }: LessonCtx) {
-  const answer = useStore((st) => st.answers.meterBefore[arg] ?? null);
+  const field = id === '4.4' ? 'meterAfter' : 'meterBefore';
+  const answer = useStore((st) => st.answers[field][arg] ?? null);
   const setAnswers = useStore((st) => st.setAnswers);
 
   const set = (v: number | null) =>
     setAnswers((a) => {
-      const m = [...a.meterBefore];
+      const m = [...a[field]];
       m[arg] = v as (typeof m)[number];
-      return { meterBefore: m };
+      return { [field]: m };
     });
 
   return (
@@ -37,6 +39,7 @@ export function MeterScreen({ id, beat, arg, next, back }: LessonCtx) {
         <Text style={{ fontFamily: fonts[900], fontSize: 27, lineHeight: 34, color: colors.plum }}>“{s.meter.statements[arg]}”</Text>
       </View>
       <FaceSlider value={answer} onChange={set} />
+      {field === 'meterAfter' && arg === 0 && <Text style={{ fontFamily: fonts[700], fontSize: 15, lineHeight: 21, color: colors.muted, textAlign: 'center' }}>{s.meter.again}</Text>}
     </Screen>
   );
 }

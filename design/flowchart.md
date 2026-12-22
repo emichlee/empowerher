@@ -30,12 +30,13 @@ Learner-facing module numbers are 1 to 4. Curriculum Module 6 shows as **Module 
   - **Examples library:** Mariam's Sambal (plan, price sheet, budget, pitch and messages).
   - **About CSB:** who CSB is, how to reach them, and the group chat.
   - **Settings and privacy** *(my suggestion)*: delete my data (with a confirmation). Language comes later.
-- Tapping a module opens its Activity page, which shows its lessons as bubbles.
+- The **Modules** tab at the bottom shows all 4 modules (22 December 2026). Tapping a module, there or on Home, opens its Activity page, which shows its lessons as bubbles.
+- Every lesson and inside page has a **Home** button at the top, next to Back (22 December 2026).
 - Each module ends with a badge and comes back to Home.
 
 **End of the course**
 1. All modules done, with badges for Modules 1 to 4.
-2. **Confidence meter again**, using the same 8 statements as lesson 1.1.
+2. **Confidence meter again**, using the same 8 statements as lesson 1.1, for every learner (in lesson 4.4).
 3. **Course complete:** a before-and-after chart, the finished Business Kit, a certificate and confetti.
 4. Back to Home. The Business Kit and libraries stay open to use any time.
 
@@ -62,14 +63,14 @@ Outlines only; each module is designed in detail before it is built. Lesson numb
 
 **Module 2: Digital literacy**
 Each task in another app has "Practise here" (inside the app, for everyone) and an optional "Do it for real" (links to the real app and the official instructions).
-- 2.1 Phone basics and staying safe: a skill check she can skip (including taking a screenshot); screen lock, WhatsApp Chat Lock, logging out; a game, "real message or scam?", including scams aimed at sellers; Semak Mule and 997.
+- 2.1 Phone basics and staying safe: a skill check she can skip (including taking a screenshot); screen lock, WhatsApp Chat Lock, logging out; a game, "real message or scam?", including scams aimed at sellers; what to do: block, tell CSB or someone she trusts, UNHCR's page on scams (no police contacts, 22 December 2026).
 - 2.2 Set up my shop on WhatsApp: what one number on one phone means (everyone who chats with her sees the business); a practice shop profile, greeting and quick replies; the real WhatsApp Business is optional. This week: labels and catalog. Adds to the Business Kit.
 - 2.3 Photos and poster: which photo is better; safe photos; take 3 photos (whole, close-up, in use); an in-app poster maker, or an optional AI image prompt for ChatGPT or Gemini. Adds to the Business Kit.
 - 2.4 Post and sell safely: where to sell; a caption template; answering 3 comments; a safe selling quiz (a screenshot is not payment); posting for real on WhatsApp or a Facebook page is optional. This week: post 3 times and answer one comment.
 - Then the badge.
 
 **Module 3: Financial literacy**
-- 3.1 Needs, wants and my money plan: what needs and wants are; a sorting game with an "It depends" pile; the 4 parts of a money plan; the practice family budget; an optional private "my own plan". Adds to the Business Kit.
+- 3.1 Needs, wants and my money plan: what needs and wants are; a sorting game with an "It depends" pile; the 4 parts of a money plan; the practice family budget; an optional private "my own plan", where any line can be "I don't know" or "Another person looks after this". Adds to the Business Kit.
 - 3.2 Price my product: teaching cards on costs (each item, the whole batch, her time, forgotten costs); Mariam's worked example; her own cost calculator; 6 price strategies with examples; a profit game; her price sheet (fills in her Module 2 poster); "Hold your price" role play. Adds to the Business Kit.
 - 3.3 Saving for good and bad weeks: a "why save?" story; two purses (business and home, pay yourself a fixed amount); good-week and bad-week plan; name and start her jar. This week: the 4-week small jar challenge (ticks, amounts optional).
 - 3.4 Safe money: what an e-wallet is; the practice wallet with pretend money; a money "Real or scam?" game; the "Aisha's hard week" borrowing game and loan shark warning signs; optional "Do it for real" with Touch 'n Go download links and official guides.
@@ -77,7 +78,10 @@ Each task in another app has "Practise here" (inside the app, for everyone) and 
 
 **Module 4: My first sales (curriculum section 6, lessons 4.1 to 4.4; redesigned 22 December 2026)**
 - 4.1 Plan a small test: start-small teaching cards; product card; first customers (nicknames only); plan card filled in from earlier lessons; launch length slider (1 to 6 weeks or her own, 2 by default); advert as a video or a voice note (or skip).
+- At the start of 4.1 she chooses: start selling, offer a service, or learning for now.
 - 4.2 Take orders without stress: order board (New, Ready, Done, Paid); message templates; deposits for big orders; saying no kindly; "Start my launch".
 - Launch: a Home card with one small task a day, spread over her chosen time, and goal progress.
 - 4.3 Look back and improve: celebrate; results added up from the order board; what customers said; keep, stop, try; make it better; proud wall.
-- 4.4 What's next for me? Next step (another round, grow a little, take a break); confidence then and now; Business Kit page; course certificate; badge and course complete.
+- 4.4 What's next for me? Next step (another round, grow a little, take a break); the 8 confidence questions from 1.1 again, then and now; Business Kit page; course certificate; badge and course complete.
+- **Another round:** pick a goal (a number or her own words), pick a time, choose day by day, week by week or both, then write her own steps in an empty template. Home shows her steps. Then 4.3 again.
+- **Learning for now** (22 December 2026): no launch, and nothing waits for one. "How a launch works" is optional reading. 4.3 looks back at what she learned in the course and makes a "What I learned" card. 4.4: try it for real, keep learning, or keep it for later; then the same 8 questions, kit, certificate and badge.

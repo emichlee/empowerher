@@ -2,11 +2,11 @@ import { ReactNode, useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Svg, { Circle, Polygon, Rect } from 'react-native-svg';
 
-import { Blobs, Field, Icon, IconName, PrimaryButton, Sheet, tap, Words } from '@/components';
+import { Blobs, Field, Icon, IconName, PrimaryButton, Sheet, tap, TextButton, Words } from '@/components';
 import { s } from '@/strings';
 import { colors, fonts, shadow } from '@/theme';
 
-import { Dot, YELLOW_BG, YELLOW_TEXT } from '../m2/ui';
+import { Dot, Note, YELLOW_BG, YELLOW_TEXT } from '../m2/ui';
 import { parseAmount, rm } from './money';
 
 // Building blocks for Module 3 screens (design/source/proto_screens_m3.py).
@@ -200,6 +200,7 @@ export function AmountSheet({
   value,
   quick = [],
   count,
+  unsure,
   onSave,
   onClose,
 }: {
@@ -210,22 +211,27 @@ export function AmountSheet({
   sub?: string;
   value?: number;
   quick?: readonly number[];
+  /** "I don't know": how to find out, a few small numbers to start with, or leave it for now. */
+  unsure?: { button: string; text: string; quick: readonly number[]; later: string };
   onSave: (v: number | undefined) => void;
   onClose: () => void;
 }) {
   const [draft, setDraft] = useState(value === undefined ? '' : String(value));
   const [shownFor, setShownFor] = useState<string | undefined>(undefined);
+  const [helping, setHelping] = useState(false);
   // Reset the draft each time the sheet opens.
   const key = visible ? `${title}|${value ?? ''}` : undefined;
   if (key !== shownFor) {
     setShownFor(key);
     setDraft(value === undefined ? '' : String(value));
+    setHelping(false);
   }
   const save = (v: number | undefined) => {
     onSave(v);
     onClose();
   };
   const typed = parseAmount(draft);
+  const chips = helping && unsure ? unsure.quick : quick;
   return (
     <Sheet visible={visible} onClose={onClose} title={title} sub={sub}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
@@ -244,9 +250,10 @@ export function AmountSheet({
           />
         </View>
       </View>
-      {quick.length > 0 && (
+      {helping && unsure && <Note icon="help" tone="lilac" text={unsure.text} />}
+      {chips.length > 0 && (
         <View style={{ flexDirection: 'row', gap: 8 }}>
-          {quick.map((q) => (
+          {chips.map((q) => (
             <Pressable
               key={q}
               accessibilityRole="button"
@@ -262,6 +269,12 @@ export function AmountSheet({
         </View>
       )}
       <PrimaryButton label={s.m2.save} icon="check" grow={false} onPress={() => save(typed)} disabled={draft.trim() ? typed === undefined : value === undefined} />
+      {unsure &&
+        (helping ? (
+          <TextButton label={unsure.later} icon="skip" onPress={onClose} />
+        ) : (
+          <TextButton label={unsure.button} icon="help" color={colors.plum} onPress={() => setHelping(true)} />
+        ))}
     </Sheet>
   );
 }

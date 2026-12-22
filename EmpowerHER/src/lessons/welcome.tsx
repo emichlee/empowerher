@@ -19,7 +19,7 @@ import {
   TopBar,
   useVoice,
 } from '@/components';
-import { keepMedia, removeMedia } from '@/files';
+import { removeMedia } from '@/files';
 import { s } from '@/strings';
 import { useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
@@ -89,7 +89,8 @@ export function IntroRecord({ id, beat, next, back }: LessonCtx) {
 
   const keep = async () => {
     if (v.uri && v.uri !== saved) {
-      const kept = await keepMedia(v.uri, 'audio');
+      const kept = await v.keep();
+      if (!kept) return;
       removeMedia(saved);
       setAnswers({ introRecording: kept });
     }

@@ -8,7 +8,8 @@ import { Answers, useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
 
 import { label, LessonCtx } from '../engine';
-import { categoryIcon, Screenshot } from './l22';
+import { byWork, useWork, workKind } from '../work';
+import { categoryIcon, productSuggestions, Screenshot } from './l22';
 import { POSTER_BG, PosterView } from './l23';
 import { LINKS } from './links';
 import { CopyButton, Dot, FillSheet, fillPlain, FillText, KindFeedback, LabelRow, LinkRow, Note, ScreenshotButton, Steps, WhiteCard } from './ui';
@@ -41,6 +42,7 @@ export function PosterRecap({ id, beat, next, back }: LessonCtx) {
 
 // M17: where can you sell? One line each, and a Listen button.
 export function WhereSellScreen({ id, beat, next, back }: LessonCtx) {
+  const work = useWork();
   return (
     <Screen
       bottom={
@@ -59,10 +61,10 @@ export function WhereSellScreen({ id, beat, next, back }: LessonCtx) {
             <Dot icon={icon as IconName} bg="#E7DDF4" color={colors.plum} />
             <View style={{ flex: 1, alignItems: 'flex-start', gap: 2 }}>
               <Text style={{ fontFamily: fonts[900], fontSize: 16, color: colors.ink }}>{t as string}</Text>
-              <Text style={{ fontFamily: fonts[700], fontSize: 13, color: colors.muted }}>{d as string}</Text>
+              <Text style={{ fontFamily: fonts[700], fontSize: 13, color: colors.muted }}>{(d as string) || byWork(s.m2.where.marketplace, work)}</Text>
               {best ? (
                 <View style={{ marginTop: 2, paddingVertical: 2, paddingHorizontal: 10, borderRadius: 999, backgroundColor: colors.successBg }}>
-                  <Text style={{ fontFamily: fonts[900], fontSize: 12, color: colors.success }}>{s.m2.where.best}</Text>
+                  <Text style={{ fontFamily: fonts[900], fontSize: 12, color: colors.success }}>{byWork(s.m2.where.best, work)}</Text>
                 </View>
               ) : null}
             </View>
@@ -82,7 +84,7 @@ export function captionValues(a: Answers): Record<CaptionKey, string | undefined
   return { product: c.product ?? a.shop.product, price: c.price ?? a.shop.price, day: c.day, pickup: c.pickup ?? a.shop.pickup };
 }
 
-export const captionText = (a: Answers) => fillPlain(s.m2.caption.parts, captionValues(a));
+export const captionText = (a: Answers) => fillPlain(byWork(s.m2.caption.parts, workKind(a)), captionValues(a));
 
 /** The little picture next to the caption: her poster photo, a photo, or her shop icon. */
 function CaptionThumb({ a }: { a: Answers }) {
@@ -128,11 +130,13 @@ export function CaptionScreen({ id, beat, next, back }: LessonCtx) {
   const [blank, setBlank] = useState<CaptionKey | null>(null);
   const [real, setReal] = useState(false);
   const values = captionValues(a);
+  const work = workKind(a);
+  const blanks = byWork(s.m2.caption.blanks, work);
   const set = (patch: Partial<Answers['caption']>) => setAnswers((x) => ({ caption: { ...x.caption, ...patch } }));
   // Price and how to order are ticked when filled in; "no home address" she checks herself.
   const on: Record<CheckId, boolean> = { price: !!values.price, order: !!values.day, noAddress: a.caption.checks.includes('noAddress') };
   const suggestions: Record<CaptionKey, readonly string[]> = {
-    product: s.m2.shop.productSuggestions,
+    product: productSuggestions(a),
     price: s.m2.messages.priceSuggestions,
     day: s.m2.caption.daySuggestions,
     pickup: s.m2.shop.pickupSuggestions,
@@ -160,7 +164,7 @@ export function CaptionScreen({ id, beat, next, back }: LessonCtx) {
       <WhiteCard style={{ flexDirection: 'row', gap: 12, padding: 14 }}>
         <CaptionThumb a={a} />
         <View style={{ flex: 1 }}>
-          <FillText parts={s.m2.caption.parts} values={values} labels={s.m2.caption.blanks} onBlank={(k) => setBlank(k as CaptionKey)} />
+          <FillText parts={byWork(s.m2.caption.parts, work)} values={values} labels={blanks} onBlank={(k) => setBlank(k as CaptionKey)} />
         </View>
       </WhiteCard>
       <WhiteCard>
@@ -212,7 +216,7 @@ export function CaptionScreen({ id, beat, next, back }: LessonCtx) {
       </View>
       <FillSheet
         visible={!!blank}
-        title={blank ? s.m2.caption.blanks[blank] : ''}
+        title={blank ? blanks[blank] : ''}
         sub={blank === 'pickup' ? s.m2.shop.pickupHint : undefined}
         value={blank ? values[blank] : undefined}
         suggestions={blank ? suggestions[blank] : []}
@@ -225,11 +229,10 @@ export function CaptionScreen({ id, beat, next, back }: LessonCtx) {
   );
 }
 
-const COMMENTS = s.m2.comments.items;
-
 // M19: answer 3 comments. Kind feedback: one thing you did well, then one thing to try.
 export function CommentsScreen({ id, beat, next, back }: LessonCtx) {
   const picks = useStore((st) => st.answers.comments);
+  const COMMENTS = byWork(s.m2.comments.items, useWork());
   const setAnswers = useStore((st) => st.setAnswers);
   const firstOpen = COMMENTS.findIndex((_, i) => picks[i] == null);
   const [i, setI] = useState(firstOpen < 0 ? COMMENTS.length - 1 : firstOpen);
@@ -362,7 +365,7 @@ export function SafeQuizScreen({ id, beat, next, back }: LessonCtx) {
         </View>
       )}
       {picked != null && i === QUIZ.length - 1 && (
-        <LinkRow icon="shield" title={s.m2.signs.semak} sub={s.m2.signs.semakSub} url={LINKS.semakMule} dot={[colors.successBg, colors.success]} />
+        <LinkRow icon="globe" title={s.m2.signs.unhcr} sub={s.m2.signs.unhcrSub} url={LINKS.unhcrScams} dot={[colors.successBg, colors.success]} />
       )}
     </Screen>
   );

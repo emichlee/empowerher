@@ -3,6 +3,7 @@ import { Text, View } from 'react-native';
 import { s } from '@/strings';
 import { colors, fonts } from '@/theme';
 
+import { goTab } from './BottomNav';
 import { RoundButton } from './Buttons';
 import { ListenButton } from './ListenButton';
 
@@ -15,10 +16,12 @@ type Props = {
   beat?: Beat;
   /** Set-up steps: [current index, total], shows bars only. */
   steps?: [number, number];
+  /** false: no Home button (set-up, and pages with the bottom menu, which has Home). */
+  home?: boolean;
 };
 
-// Back button, label (with progress bars), Listen button.
-export function TopBar({ label, onBack, beat, steps }: Props) {
+// Back and Home buttons, label (with progress bars), Listen button. Every step is saved, so she can go Home any time.
+export function TopBar({ label, onBack, beat, steps, home = !steps }: Props) {
   let middle;
   if (beat !== undefined) {
     middle = (
@@ -45,7 +48,8 @@ export function TopBar({ label, onBack, beat, steps }: Props) {
     // zIndex keeps the Listen "coming soon" bubble above the content below the bar.
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 10, zIndex: 10, elevation: 10 }}>
       {onBack ? <RoundButton icon="back" label={s.common.back} onPress={onBack} /> : <View style={{ width: 44 }} />}
-      <View style={{ alignItems: 'center', gap: 6 }}>{middle}</View>
+      {home && <RoundButton icon="home" label={s.common.home} onPress={() => goTab('/home')} />}
+      <View style={{ flex: 1, alignItems: 'center', gap: 6 }}>{middle}</View>
       <ListenButton />
     </View>
   );
@@ -53,9 +57,9 @@ export function TopBar({ label, onBack, beat, steps }: Props) {
 
 function Bars({ count, width, colorAt }: { count: number; width: number; colorAt: (i: number) => string }) {
   return (
-    <View style={{ flexDirection: 'row', gap: 4 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View style={{ alignSelf: 'stretch', flexDirection: 'row', justifyContent: 'center', gap: 4 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {Array.from({ length: count }, (_, i) => (
-        <View key={i} style={{ width, height: 6, borderRadius: 999, backgroundColor: colorAt(i) }} />
+        <View key={i} style={{ width, flexShrink: 1, height: 6, borderRadius: 999, backgroundColor: colorAt(i) }} />
       ))}
     </View>
   );

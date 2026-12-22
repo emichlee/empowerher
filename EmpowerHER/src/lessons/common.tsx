@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   Confetti,
@@ -9,7 +10,9 @@ import {
   FACE_LEVELS,
   FaceLevel,
   Icon,
+  ListenButton,
   LogoMark,
+  RoundButton,
   PrimaryButton,
   Screen,
   SecondaryButton,
@@ -22,10 +25,11 @@ import {
   Blobs,
 } from '@/components';
 import { s } from '@/strings';
-import { doneCount, LessonId, MODULES, moduleOf, useStore } from '@/store';
-import { colors, fonts, shadow } from '@/theme';
+import { doneCount, isUnlocked, LessonId, MODULES, moduleOf, useStore } from '@/store';
+import { colors, fonts, shadow, space } from '@/theme';
 
 import { isLastInModule, label, LessonCtx, lessonUrl, nextLessonId, toModule } from './engine';
+import { doneText } from './praise';
 import { challengeFor, ThisWeekBlock } from './thisWeek';
 
 
@@ -151,12 +155,19 @@ export function FeelScreen({ id, beat, next, back }: LessonCtx) {
 
 // Lesson done: big tick, saved message, Module 1 progress.
 export function DoneScreen({ id }: { id: LessonId }) {
+  const insets = useSafeAreaInsets();
   const lessons = useStore((st) => st.lessons);
   const m = moduleOf(id);
   const n = doneCount(lessons, m);
   const nextId = nextLessonId(id);
   const answers = useStore((st) => st.answers);
   const challenge = challengeFor(id, answers);
+  // 4.3 waits for the launch to end, so after 4.2 she goes to the launch card on Home (curriculum.md section 6).
+  const open = !!nextId && isUnlocked(lessons, nextId, answers);
+  const toHome = () => {
+    if (router.canDismiss()) router.dismissAll();
+    router.replace('/home');
+  };
   return (
     <Screen
       scroll={false}
@@ -164,10 +175,17 @@ export function DoneScreen({ id }: { id: LessonId }) {
       contentStyle={{ justifyContent: 'center' }}
       bottom={
         <BottomBar>
-          {nextId && <PrimaryButton label={s.lesson.nextLesson} icon="arrow" onPress={() => router.replace(lessonUrl(nextId, 'watch'))} />}
+          {nextId && open && <PrimaryButton label={s.lesson.nextLesson} icon="arrow" onPress={() => router.replace(lessonUrl(nextId, 'watch'))} />}
+          {nextId && !open && <PrimaryButton label={s.lesson.toLaunch} icon="rocket" onPress={toHome} />}
           <SecondaryButton label={s.lesson.backToLessons} onPress={() => toModule(id)} />
         </BottomBar>
       }>
+      <View style={{ position: 'absolute', top: insets.top + space.screenTop, left: space.screenX, zIndex: 10 }}>
+        <RoundButton icon="home" label={s.common.home} onPress={toHome} />
+      </View>
+      <View style={{ position: 'absolute', top: insets.top + space.screenTop, right: space.screenX, zIndex: 10 }}>
+        <ListenButton />
+      </View>
       <View style={{ alignItems: 'center', gap: 16 }}>
         <View
           style={{
@@ -186,7 +204,7 @@ export function DoneScreen({ id }: { id: LessonId }) {
           {s.lesson.doneTitle(id)}
         </Text>
         <Text style={{ maxWidth: 290, fontFamily: fonts[700], fontSize: 17, lineHeight: 24, color: colors.muted, textAlign: 'center' }}>
-          {s.lesson.doneText[id]}
+          {doneText(id, answers)}
         </Text>
         <View style={{ alignItems: 'center', gap: 8, marginTop: 10 }}>
           <View style={{ flexDirection: 'row', gap: 6 }}>

@@ -9,6 +9,7 @@ import { colors, fonts, shadow } from '@/theme';
 import { label, LessonCtx } from '../engine';
 import { Jar } from '../m2/l23';
 import { Dot, FillSheet, Note, WhiteCard, YELLOW_BG } from '../m2/ui';
+import { useWork } from '../work';
 import { sheetView } from './l32';
 import { dayKey, fromKey, jarWeekNow, jarWeeks, rm, splitSales, total } from './money';
 import { AmountSheet, Choice, Feedback, GREEN_BG, GREEN_TXT, JarArt, ROSE, TeachCard } from './ui';
@@ -24,7 +25,8 @@ const PAY = 70;
 // Recap: her price and profit per item from 3.2.
 export function PriceRecap({ id, beat, next, back }: LessonCtx) {
   const ps = useStore((st) => st.answers.priceSheet);
-  const v = sheetView(ps);
+  const work = useWork();
+  const v = sheetView(ps, work);
   const has = ps.saved && v.price !== undefined && v.profit1 !== undefined;
   return (
     <Screen
@@ -164,6 +166,7 @@ export function PursesScreen({ id, beat, next, back }: LessonCtx) {
           <Feedback tone="try" head={P.ruleTitle} text={P.rule} />
           <TeachCard icon="help" title={P.why} tint="lilac" />
           <Note icon="wallet" tone="lilac" text={P.how} />
+          <Note icon="heart" tone="lilac" text={P.start} />
         </>
       )}
     </Screen>
@@ -220,6 +223,8 @@ export function PurseQuizScreen({ id, beat, next, back }: LessonCtx) {
 }
 
 const WEEK = s.m3.week;
+/** What to do in a bad week, in words that fit her work. */
+const useBadItems = () => (useWork() === 'service' ? WEEK.badItemsService : WEEK.badItems);
 
 function WeekOption({ text, on, onPress }: { text: string; on: boolean; onPress: () => void }) {
   return (
@@ -256,6 +261,7 @@ function WeekOption({ text, on, onPress }: { text: string; on: boolean; onPress:
 // P14: good week, bad week. She taps what she will do. Never: a loan shark.
 export function WeekScreen({ id, beat, next, back }: LessonCtx) {
   const plan = useStore((st) => st.answers.weekPlan);
+  const badItems = useBadItems();
   const setAnswers = useStore((st) => st.setAnswers);
   const toggle = (side: 'good' | 'bad', k: string) =>
     setAnswers((a) => {
@@ -264,7 +270,7 @@ export function WeekScreen({ id, beat, next, back }: LessonCtx) {
     });
   const cols = [
     { side: 'good' as const, name: WEEK.good, icon: 'sun' as IconName, bg: '#FFF6E0', fg: '#7A5600', items: WEEK.goodItems },
-    { side: 'bad' as const, name: WEEK.bad, icon: 'rain' as IconName, bg: '#EEF0FA', fg: '#3F4C8A', items: WEEK.badItems },
+    { side: 'bad' as const, name: WEEK.bad, icon: 'rain' as IconName, bg: '#EEF0FA', fg: '#3F4C8A', items: badItems },
   ];
   return (
     <Screen
@@ -388,6 +394,7 @@ export function JarScreen({ id, beat, next, back }: LessonCtx) {
         })}
       </View>
       <Text style={{ fontFamily: fonts[700], fontSize: 14, color: colors.muted }}>{JAR.anyAmount}</Text>
+      <Note icon="heart" tone="lilac" text={JAR.safe} />
       <FillSheet visible={sheet === 'name'} title={JAR.ownTitle} sub={JAR.ownField} value={isOwnName ? jar.name : undefined} onClose={() => setSheet(null)} onSave={(t) => t && set({ name: t })} />
       <FillSheet
         visible={sheet === 'goal'}
@@ -423,11 +430,12 @@ function PlanList({ title, icon, color, items }: { title: string; icon: IconName
 
 /** Her saving plan (3.3 Show, and My Kit): two purses, good week and bad week, and her jar. */
 export function SavingPlanCard() {
+  const badItems = useBadItems();
   const a = useStore((st) => st.answers);
   const sp = s.m3.savingPlan;
   const pick = (items: readonly (readonly [string, string])[], ids: string[]) => items.filter(([k]) => ids.includes(k)).map(([, t]) => t);
   const good = pick(WEEK.goodItems, a.weekPlan.good);
-  const bad = pick(WEEK.badItems, a.weekPlan.bad);
+  const bad = pick(badItems, a.weekPlan.bad);
   const goal = jarGoal(a.jar);
   return (
     <>
@@ -477,6 +485,8 @@ export function JarCard() {
   const jar = useStore((st) => st.answers.jar);
   const setAnswers = useStore((st) => st.setAnswers);
   const [amountFor, setAmountFor] = useState<string | null>(null);
+  // Hidden each time Home opens: others may see the screen on a shared phone.
+  const [showTotal, setShowTotal] = useState(false);
   const today = dayKey(new Date());
   const set = (f: (j: SmallJar) => Partial<SmallJar>) => setAnswers((a) => ({ jar: { ...a.jar, ...f(a.jar) } }));
   const start = (key = today) => set(() => ({ start: key, days: [], amounts: {} }));
@@ -567,10 +577,18 @@ export function JarCard() {
       </View>
       <Text style={{ fontFamily: fonts[800], fontSize: 15, color: GREEN_TXT }}>{over ? SJ.finished(ticked.length) : ticked.length ? SJ.saved(ticked.length) : SJ.none}</Text>
       {sum > 0 && (
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <Icon name="lock" size={16} color={colors.muted} />
-          <Text style={{ flex: 1, fontFamily: fonts[800], fontSize: 14, lineHeight: 19, color: colors.muted }}>{SJ.total(rm(sum))}</Text>
-        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={showTotal ? `${SJ.total(rm(sum))} ${SJ.hideTotal}` : SJ.showTotal}
+          onPress={() => {
+            tap();
+            setShowTotal(!showTotal);
+          }}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 44 }}>
+          <Icon name="eye" size={18} color={colors.plum} />
+          <Text style={{ flex: 1, fontFamily: fonts[800], fontSize: 15, lineHeight: 20, color: colors.plum }}>{showTotal ? SJ.total(rm(sum)) : SJ.showTotal}</Text>
+          {showTotal && <Text style={{ fontFamily: fonts[800], fontSize: 13, color: colors.muted }}>{SJ.hideTotal}</Text>}
+        </Pressable>
       )}
       {over ? (
         <View style={{ gap: 8 }}>

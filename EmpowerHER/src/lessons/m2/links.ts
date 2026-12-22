@@ -9,8 +9,10 @@ export const LINKS = {
   screenshotHelp: store('https://support.google.com/android/answer/9075928', 'https://support.apple.com/102616'),
   // TODO: check with CSB — add the iPhone Chat Lock help page (curriculum.md 2.1). This is the Android page.
   chatLock: 'https://whatsapp.com/faq/en/android/28000010',
-  semakMule: 'https://semakmule.rmp.gov.my',
-  call997: 'tel:997',
+  // No police websites or hotlines (user decision, 22 December 2026): contact with the police can be risky for refugees.
+  // TODO: check with CSB — open both UNHCR pages on a phone and confirm them. No phone numbers here until CSB confirms them.
+  unhcrScams: 'https://help.unhcr.org/malaysia/support/beware-of-scams/',
+  unhcrContact: 'https://help.unhcr.org/malaysia/contact-us/',
   oneNumber: 'https://faq.whatsapp.com/663543925287107/',
   waBusinessApp: store('https://play.google.com/store/apps/details?id=com.whatsapp.w4b', 'https://apps.apple.com/app/id1386412985'),
   waBusinessGuide: 'https://whatsappbusiness.com/resources/resource-library/onboarding-success-whatsapp-business-app/?lang=en_US',
@@ -22,9 +24,7 @@ export const LINKS = {
   whatsapp: 'whatsapp://',
   // TODO: check with CSB — the official Facebook Help link for making a page was not found (curriculum.md 2.4).
   // Lesson 3.4 (curriculum.md 3.4 step 6 and 7). Nothing in the app connects to a real e-wallet.
-  call999: 'tel:999',
   tngApp: store('https://play.google.com/store/apps/details?id=my.com.tngdigital.ewallet', 'https://apps.apple.com/app/id1344696702'),
   tngUnhcr: 'https://help.unhcr.org/malaysia/assistance-and-support/tng-ewallet/',
   tngGuide: 'https://support.tngdigital.com.my/hc/ms-my/article_attachments/41434928798489',
-  // TODO: check with CSB — add the official KPKT i-Kredit licence check link after checking (curriculum.md 3.4 step 6).
 } as const;

@@ -57,7 +57,27 @@ She can finish with a real thing she can use, even if she never joins a group bu
 
 - **AI roleplay safety.** Chatbot practice is a good idea for low-stakes rehearsal, but the app should (1) never ask for or store ID numbers, addresses or her story, (2) say plainly that AI can be wrong about prices, laws and money, and (3) offer a no-AI version (a branching "choose your reply" game) for learners with no data or who prefer it.
 - **AI image apps (lesson 2.3).** The user decided on 21 December 2026 that the poster step may link out to ChatGPT or Gemini with a fill-in-the-blank prompt. The app itself sends nothing to AI. The screen must say AI can make mistakes, tell her not to type her phone number, address or real name, and keep the in-app poster maker as the no-AI version.
+- **Not every learner cooks (user decision, 22 December 2026).** Mariam's Sambal stays as the worked example, always with her name on it. Everything about the learner's own work must fit her work:
+  - The shop has six categories: food, sewing, crafts, a service, beauty, other.
+  - Where words depend on the work, there are up to four versions: any work (neutral), food, things she makes, a service. The app picks one from her start choice in 4.1, then her shop category, then her favourite idea, then her skills. If it can't tell, it uses the neutral words. It never guesses food.
+  - For a service: "jobs" and not "batches"; "things I use up" and not "ingredients" or "packaging"; "book" and not "order"; 5 jobs a week in the profit game and not 20.
+  - The practice conversations (1.4) can be about food, things she makes, or a service.
+  - TODO: check with CSB. The versions for things and services were written for the app. They need a check by CSB and a Malay speaker.
+- **Another person may look after the money (user decision, 22 December 2026).** A husband or another family member may control the money at home, and she may not know the rent or the electricity bill. So:
+  - Every amount can be answered with "I don't know" or "Another person looks after this" (3.1), or "I don't know" (3.2). Both are good answers. The line is left out, the plan still works, and the app says kindly what is not counted.
+  - A plan can be small: "Even RM5 of your own is enough for a plan."
+  - Say "another person", never "your husband". Never tell her to ask for the money, to argue, or to hide money from someone. If money or a person at home makes her afraid, point her to CSB or someone she trusts.
+  - Never say "Only you can see this". Phones are shared. Say "It stays on this phone. If you share your phone, others may see it." Her saved total on Home is hidden until she taps to show it.
 - **Third-party videos.** Most free tutorials are in English, made for a US or UK audience, and the app screens change often, so Malay learners need Malay versions. The most robust solution is to record your own 60 to 90 second screen-recordings with captions and voiceover (Malay voiceover first, English second). Good official sources are listed in section 9 as scripts and references.
+
+### Police and hotlines
+
+**User decision, 22 December 2026: no police websites or hotlines anywhere in the app.** Most CSB learners are Rohingya. Malaysian law treats them as undocumented, so contact with the police is a risk for them.
+
+- Not in the app: 999, 997, Semak Mule, police pages, and government licence checks for lenders.
+- **Why 997 too:** the National Scam Response Centre (997) is run by the police, and a call can count as a police report ([Malay Mail, July 2025](https://www.malaymail.com/amp/news/malaysia/2025/07/26/police-to-operate-24-hour-997-hotline-for-scam-victims-from-september-says-deputy-communications-minister/185296); [Malay Mail, March 2026](https://www.malaymail.com/news/malaysia/2026/03/03/call-997-right-away-if-you-suspect-a-scam-fahmi-tells-malaysians/211156)).
+- **Instead:** don't reply and don't pay; block the number; tell CSB or someone she trusts; if she already paid, tell her own bank or e-wallet in their own app; read UNHCR Malaysia's own pages.
+- TODO: check with CSB. Is there a safe number to call in an emergency? Until CSB gives one, the app has no emergency number. Also check the two UNHCR Malaysia links (scams and contact), because we could not open them while building.
 
 ## 3. Module 1: Orientation and Confidence (learner name: My strengths)
 
@@ -123,7 +143,7 @@ She can finish with a real thing she can use, even if she never joins a group bu
 4. **Body language** (about 1 min; manual S4): stand tall, shoulders back, look up, smile, one slow breath. Optional: use the front camera as a mirror. Nothing is recorded.
 5. **Phrasebank** (about 2 min): listen to the selling phrases below and say each one back. Malay first, then English. Nothing is recorded.
 6. **Do: say it out loud** (about 2 min). Record yourself for 30 seconds: "Hello, my name is ___. I make ___. The price is ___." Listen back. Delete or keep. Private.
-7. **Do: practice conversations** (about 4 min). Text or voice roleplay with a practice partner, using the scenarios below. She picks a scenario and a level. Scenario 1 at the friendly level is suggested first. She finishes at least one conversation to complete the lesson, then can tap "Try another". All 5 scenarios at all 3 levels stay open in this lesson, so she can come back and practise again. The AI partner is hidden in v1: she uses "pick a reply" (a scripted branching chat) or "say it" (she records her answer).
+7. **Do: practice conversations** (about 4 min). Text or voice roleplay with a practice partner, using the scenarios below. She picks what to talk about first: food, things I make, or a service. She picks a scenario and a level. Scenario 1 at the friendly level is suggested first. She finishes at least one conversation to complete the lesson, then can tap "Try another". All 5 scenarios at all 3 levels stay open in this lesson, so she can come back and practise again. The AI partner is hidden in v1: she uses "pick a reply" (a scripted branching chat) or "say it" (she records her answer).
 8. **Feel.** Then the Module 1 badge.
 
 ### Module 1 reference content
@@ -210,7 +230,7 @@ Restructured on 21 December 2026 with the user: Facebook moved from 2.2 to 2.4, 
    - Scam: someone asks for money to help with UNHCR. UNHCR Malaysia says all its services are free and anyone asking for money is a scammer.
    - Real: a customer asks, "How much is one jar?"
    - Real: a message from her CSB group about the next session.
-5. **What to do** (about 1 min). The 3 warning signs: someone asks for your TAC, OTP or PIN; someone rushes you to pay; someone asks you to pay into a personal account. Then what to do: don't reply and don't pay; check the phone number or bank account on [Semak Mule](https://semakmule.rmp.gov.my); call the National Scam Response Centre on **997** (open 24 hours, every day, according to the [government's NSRC page](https://www.malaysia.gov.my/en/topics/nsrc-997-hotline)).
+5. **What to do** (about 1 min). The 3 warning signs: someone asks for your TAC, OTP or PIN; someone rushes you to pay; someone asks you to pay into a personal account. Then what to do: don't reply and don't pay; block the number; tell CSB or someone you trust; if she already paid, tell her bank or e-wallet quickly, inside their own app. A link opens [UNHCR Malaysia's page on scams](https://help.unhcr.org/malaysia/support/beware-of-scams/). **No police websites or hotlines** (user decision, 22 December 2026; see [Police and hotlines](#police-and-hotlines)). TODO: check with CSB who learners should contact first.
 6. **Show:** her skill check, checklist and game score are saved.
 7. **Feel.**
 
@@ -231,7 +251,7 @@ Restructured on 21 December 2026 with the user: Facebook moved from 2.2 to 2.4, 
 
    Source: [WhatsApp help: you can't use one number in both apps at the same time](https://faq.whatsapp.com/663543925287107/). TODO: check with CSB what they advise learners (own number, second SIM, or normal WhatsApp).
 4. **What customers will see** (about 1 min): her number, shop name and profile picture. Use a shop name, not her full name. Use a product photo, not her face. Give a **pickup area**, never her home address.
-5. **Practise here** (about 5 min): build a pretend shop profile inside the app. Shop name; a category (picture cards: food, sewing, crafts, beauty, other); a description from a template ("Fresh ___ made at home. Order on WhatsApp."); opening hours; a pickup area. Then a greeting message and an away message from templates, and 3 quick replies (price, pickup, payment), using the wording in Example E. A preview card shows how her profile would look.
+5. **Practise here** (about 5 min): build a pretend shop profile inside the app. Shop name; a category (picture cards: food, sewing, crafts, a service, beauty, other); a description from a template that fits her work (food: "Fresh ___ made at home. Order on WhatsApp."; a service: "I offer ___. Message me on WhatsApp to book."); opening hours; a pickup area. Then a greeting message and an away message from templates, and 3 quick replies (price, pickup, payment), using the wording in Example E. A preview card shows how her profile would look.
 6. **Do it for real** (optional): buttons to get WhatsApp Business ([Google Play](https://play.google.com/store/apps/details?id=com.whatsapp.w4b), [App Store](https://apps.apple.com/app/id1386412985)) and the official [onboarding guide](https://whatsappbusiness.com/resources/resource-library/onboarding-success-whatsapp-business-app/?lang=en_US). Our picture steps cover days 1 to 3 of the 5-day plan below, copying her practice profile and messages across.
 7. **Show:** a screenshot of her real profile, or her practice profile card.
 8. **Feel.**
@@ -266,7 +286,7 @@ Restructured on 21 December 2026 with the user: Facebook moved from 2.2 to 2.4, 
 3. **Where to sell** (about 2 min): picture cards with one line each: WhatsApp Status; WhatsApp groups; a Facebook page; local Facebook groups; Facebook Marketplace. For food, WhatsApp and groups are the main route; Marketplace is meant for physical items and its rules on homemade food are unclear (see the safety notes below).
 4. **Write a caption** (about 3 min): fill in a template from Example E: "Fresh [product]! RM[price] each. Order by [day]. Collect at [pickup area]." Then a check: price shown? how to order? no home address? This is the no-AI version.
 5. **Answer comments** (about 2 min): she picks a reply to 3 comments: "How much?", "Is it halal?", "Can you deliver to my house?" Feedback card: one thing you did well, then one thing to try.
-6. **Safe selling quiz** (about 2 min): pickup point, not your home; meet in a public place, in daytime, and bring someone; **wait until the money is in your account: a screenshot is not payment**; check numbers and accounts on Semak Mule before sending money or goods.
+6. **Safe selling quiz** (about 2 min): pickup point, not your home; meet in a public place, in daytime, and bring someone; **wait until the money is in your account: a screenshot is not payment**; wait and ask someone you trust before sending money to a stranger, and pay only when you have what you are buying.
 7. **Post it for real** (optional, about 3 min): buttons that open WhatsApp or Facebook ([Google Play](https://play.google.com/store/apps/details?id=com.facebook.katana), [App Store](https://apps.apple.com/app/id284882215)) and our picture steps for: posting to WhatsApp Status, sharing in a group, and making a Facebook page. A Facebook page needs a personal Facebook account first. TODO: add the official Facebook Help link for making a page (not found in research). Her caption can be copied with one tap.
 8. **Show:** a screenshot of her post, or her caption card.
 9. **Feel.** Then the Module 2 badge.
@@ -286,7 +306,7 @@ Restructured on 21 December 2026 with the user: Facebook moved from 2.2 to 2.4, 
 
 **Poster checklist (in-app poster maker):** start from a layout; change the photo; keep only 3 pieces of text (product, price, how to contact you); save it to the phone; check that you can still read it on a small phone screen.
 
-**Safety notes to include in Facebook and WhatsApp lessons:** Marketplace is meant for physical items, and its policies on homemade food may be strict (check the current rules and teach groups and WhatsApp as the main route for food). Do not publish a home address; offer a pickup point. Meet buyers in public, daytime places and bring someone. Before sending money or goods to a stranger, check the phone number or bank account on the police's [Semak Mule](https://semakmule.rmp.gov.my) portal, and know that the National Scam Response Centre is on **997**. A payment screenshot is not payment: check the account first.
+**Safety notes to include in Facebook and WhatsApp lessons:** Marketplace is meant for physical items, and its policies on homemade food may be strict (check the current rules and teach groups and WhatsApp as the main route for food). Do not publish a home address; offer a pickup point. Meet buyers in public, daytime places and bring someone. Before sending money to a stranger, stop and ask CSB or someone you trust. A payment screenshot is not payment: check the account first.
 
 ## 5. Module 3: Financial Literacy and Money Management (learner name: Money)
 
@@ -337,7 +357,7 @@ All numbers are examples. TODO: check with CSB that the prices feel right for le
    - cut a want;
    - spend less on a flexible cost;
    - earn a little more.
-6. **My own plan** (optional, about 3 min). "This is private. Only you can see it. You can use rough numbers, or skip." The same 4 parts, with picture cards and a number pad. She can choose "about" amounts with quick buttons (RM50, RM100, RM200, more). If money changes a lot from month to month: "Use a low month. Then a good month feels like a bonus."
+6. **My own plan** (optional, about 3 min). "Plan only the money you look after. Rough numbers are fine." It is private and stays on this phone, and she can skip. Each line also has **"Or leave this part out: I don't know / Another person looks after this"** (user decision, 22 December 2026): that line is left out, with its **own** kind note for that part (for example Food: "Do you buy some of it? Then write only your part."). There are two different ways to skip: leave out one part (inside the card), or **"Skip this activity"** (the link at the bottom). The practice family's numbers are never offered here, because she has already seen their plan. TODO: check with CSB, the wording of the 7 notes. The same 4 parts, with picture cards and a number pad. She can choose "about" amounts with quick buttons (RM50, RM100, RM200, more). If money changes a lot from month to month: "Use a low month. Then a good month feels like a bonus."
 7. **Show:** the practice family budget card, or her own budget card if she made one.
 8. **Feel.**
 
@@ -356,7 +376,7 @@ This lesson has the most teaching. The main message: **a price is not a guess. L
    **Worked example** (Example B): Mariam's batch of 10 jars. She taps each line to see it. Total RM75. "Cost of the batch ÷ number of jars = cost of one jar." RM75 ÷ 10 = **RM7.50 a jar**.
 4. **My costs** (about 3 min). A cost calculator for her own product (or Mariam's, if she has no product yet):
    - she picks her product;
-   - she taps cost cards (ingredients, packaging, gas or electricity, transport, my time, other) and types an amount or picks a rough one;
+   - she taps cost cards (ingredients, packaging, gas or electricity, transport, my time, other; the cards change for a service) and types an amount or picks a rough one. **"I don't know"** gives a simple way to find out and a small number to start with, or "Leave it for now" (user decision, 22 December 2026). TODO: check with CSB the small guesses for electricity (RM1 or RM2) and gas (RM3, from Mariam's sheet);
    - she says how many items one batch makes.
    - The app shows: "One [item] costs you about RM__ to make."
    - Kind note: "Not sure of a cost? Make your best guess. You can change it after you buy things next time."
@@ -376,7 +396,7 @@ This lesson has the most teaching. The main message: **a price is not a guess. L
    - Profit near zero: "You're working for free. Count your time."
    - Fair: "RM4.50 a jar. 20 jars a week = RM90 profit."
    - Very high: "Check the market. Will people pay this? Tell them why it's special."
-7. **My price** (about 1 min). She sets her price and picks her strategy. The app saves her **price sheet** (cost per item, price, profit per item, strategy, bundle price if any). Her price fills in her Module 2 poster and practice shop; she can change it there.
+7. **My price** (about 1 min). She sets her price and picks her strategy. The price starts as the one she set on her own slider in the profit game, every time she changes it (user decision, 22 December 2026). The app saves her **price sheet** (cost per item, price, profit per item, strategy, bundle price if any). Her price fills in her Module 2 poster and practice shop; she can change it there.
 8. **Hold your price** (about 2 min). This is the manual's pricing role play. A customer says: "Your jar is RM10. Can I pay RM7?" She picks a reply:
    - "OK, RM7." Feedback: "You were kind. But at RM7 you may lose money. Try offering something else."
    - "No." Feedback: "You kept your price, well done. Try saying it kindly, and give another choice."
@@ -403,6 +423,7 @@ This lesson has the most teaching. The main message: **a price is not a guess. L
    - **Business purse:** all money from sales goes in here. It pays for the next batch: ingredients, jars, gas.
    - **Home purse:** money for the family.
    - **Pay yourself a fixed amount.** Each week, move the same amount from the business purse to the home purse, for example RM70. Don't take more on a good week; leave it for the next batch.
+   - If another person looks after the home money, she can start with her own small purse for the business (user decision, 22 December 2026).
    - Why? If all the money is mixed, sales money gets spent at home, and then there is no money to buy ingredients. You also can't see if your business is making money.
 
    Activity: Mariam sold 20 jars for RM240. She taps to split it: RM120 for the next batch (ingredients, jars, labels, gas) stays in the business purse; RM70 goes to the home purse as her pay (her time plus a fixed amount); RM50 stays in the business purse as profit for later. Then a quick quiz: "A customer pays RM12. Which purse?" "You need RM5 for your child's school trip. Which purse?"
@@ -415,7 +436,7 @@ This lesson has the most teaching. The main message: **a price is not a guess. L
 7. **Start my jar** (about 1 min). She picks a small daily or weekly goal with quick buttons (any amount, RM1 a day, RM5 a week, or her own). "Any amount counts. Even 50 sen."
 8. **Show:** her two-purses plan, good-week and bad-week plan, and jar card.
 9. **Feel.**
-10. **This week: the small jar challenge (4 weeks).** A card on Home with a 4-week calendar. She ticks each day she saves any amount. **Amounts are optional:** she can tick only, or add how much she saved; if she adds amounts, the card shows a private total. Missed days are not shown as failures ("Every tick counts. Start again any day.").
+10. **This week: the small jar challenge (4 weeks).** A card on Home with a 4-week calendar. She ticks each day she saves any amount. **Amounts are optional:** she can tick only, or add how much she saved; if she adds amounts, the card can show a total. It is hidden until she taps to show it, because others may see her phone. Missed days are not shown as failures ("Every tick counts. Start again any day.").
 
 ### Lesson 3.4: Safe money (about 15 minutes)
 
@@ -451,7 +472,7 @@ This lesson has the most teaching. The main message: **a price is not a guess. L
    - You end up owing much more than you borrowed.
    - Threats if you pay late.
 
-   **What to do:** don't borrow from them; don't send your card or photos. Licensed moneylenders can be checked on the KPKT (Ministry of Local Government Development) licence check (TODO: add the official i-Kredit link after checking). If someone threatens you, you are in danger: call **999**. For scams, call **997**. TODO: check with CSB what learners should do and who they can contact first.
+   **What to do:** don't borrow from them; don't send your card or photos. Talk to CSB or someone you trust before you borrow. If someone threatens you: go to a safe place with people you trust, and tell CSB as soon as you can; a link opens [UNHCR Malaysia's contact page](https://help.unhcr.org/malaysia/contact-us/). No police or government contacts (user decision, 22 December 2026; see [Police and hotlines](#police-and-hotlines)). TODO: check with CSB who a learner can contact, day and night, when she is in danger.
 7. **Do it for real (optional, about 2 min): Touch 'n Go eWallet.**
    - Who can use it: refugees and asylum seekers with a **UNHCR card**, or an Under Consideration (UC) letter valid for 6 months, aged 12 and over.
    - It is **free** to sign up.
@@ -531,16 +552,16 @@ The lesson numbers are now 4.1 to 4.4, to match the app ("Module 4: My business"
 | 4.1 Plan a small test | about 15 min | Product card, plan card, launch length, advert (video or voice note) |
 | 4.2 Take orders without stress | about 14 min | Order board ready, message templates |
 | Launch (her chosen weeks) | about 5 min a day | Orders, sales, customer feedback |
-| 4.3 Look back and improve | about 14 min | Results card, keep-stop-try, proud wall |
-| 4.4 What's next for me? | about 12 min | Next-round plan, Business Kit page, certificate |
+| 4.3 Look back and improve | about 14 min | Results card, keep-stop-try, proud wall (learning for now: a "What I learned" card) |
+| 4.4 What's next for me? | about 14 min | Next-round plan, confidence then and now, Business Kit page, certificate |
 
 **Privacy on this module.** Customers are saved by **nickname only** (for example "Kak Siti", "Neighbour 3B"). The app never asks for or stores a customer's phone number or address; chats happen in her own WhatsApp. A pickup area is fine; a home address never.
 
 **If she is not ready to sell yet.** That is completely OK. Some women want to learn about business as one option for later, and that is a good reason to take this module. At the start of 4.1 she chooses one of:
 - **"I want to start selling"**: the full module with a real launch.
-- **"I'm learning for now"**: everything works as practice with Mariam's Sambal; the launch is a pretend 1-week practice with sample orders and no real selling. The app says: "That's OK. Learning about business is a great first step. When you have an idea, or want to start for real, you can do this module again, or any module."
+- **"I'm learning for now"**: 4.1 and 4.2 work as practice with Mariam's Sambal. **There is no launch, and nothing waits for one** (user decision, 22 December 2026, replacing the pretend 1-week launch). "How a launch works" is optional reading: the launch steps, as something to learn from if she chooses to try one day. Lessons 4.3 and 4.4 have their own version for her: she looks back at what she learned about business in the whole course, not at sales (see "4.3 for learners" and "4.4 for learners"). The app says: "That's OK. Learning about business is a great first step. When you have an idea, or want to start for real, you can do this module again, or any module."
 - **"I want to offer a service"** (sewing repairs, henna, cooking for a neighbour's event): the full module, with "service" wording and no stock or batch.
-She can change her choice any time from the Module 4 page. Her plan and kit are always saved.
+She can change her choice any time from the Module 4 page. Her plan and kit are always saved. If she changes from learning to selling (or a service), the Module 4 lessons open again for her own work, and her first real launch is round 1. Changing back brings her finished lessons back.
 
 ### Lesson 4.1: Plan a small test (about 15 minutes)
 
@@ -555,7 +576,7 @@ She can change her choice any time from the Module 4 page. Her plan and kit are 
    - Her product photo (from 2.3) and name.
    - **What makes it special?** (user decision, 22 December 2026: not every product is food, so there are no ready-made words for her own product.)
      - **"Learning for now" (practice with Mariam's Sambal):** Mariam's card already has "fresh", "homemade" and "halal ingredients", as an example.
-     - **"Start selling" or "Offer a service":** the list starts **empty**. She taps **+ Add** and types each one herself (for example "strong stitching", "same-day repair", "soft and light"). She needs **at least 2** to continue, and can add up to 5. A tip says: "You can use the microphone on your phone's keyboard to speak instead of typing." She can remove one with a tap.
+     - **"Start selling" or "Offer a service":** the list starts **empty**. She taps **+ Add** and types each one herself (for example "strong stitching", "same-day repair", "soft and light"). She adds **at least 2** (up to 5), **or says it** in a short voice note that stays on her phone, or taps **Skip for now** (changed 22 December 2026, so typing is never the only way on). A tip says: "You can use the microphone on your phone's keyboard to speak instead of typing." She can remove one with a tap.
    - One line, from a template, using her first 2 words: "[Product]: [special 1] and [special 2]." (for example "Sewing repairs: strong stitching and same-day repair").
    - Price from 3.2.
    - It's about the product only. It never asks where she or the recipe comes from.
@@ -566,7 +587,7 @@ She can change her choice any time from the Module 4 page. Her plan and kit are 
    - **My goal:** "Sell [10] [jars]". She picks the number;
    - **My batch:** how many she will make first (it suggests the goal number, so nothing is wasted).
    This is the manual's 5-part business plan (Example A), made short.
-7. **How long is my launch?** (about 1 min). A slider in weeks: **1, 2, 3, 4, 5, 6, then "My own"**. The default is **2 weeks**. "My own" opens a picker for any number of days or weeks (from 3 days to 12 weeks). Under the slider: "You can change this later." The app then spreads her daily tasks across that time (see "Launch" below).
+7. **How long is my launch?** (about 1 min; not shown when she is learning for now). A slider in weeks: **1, 2, 3, 4, 5, 6, then "My own"**. The default is **2 weeks**. "My own" opens a picker for any number of days or weeks (from 3 days to 12 weeks). Under the slider: "You can change this later." The app then spreads her daily tasks across that time (see "Launch" below).
 8. **My advert: video or voice note?** (about 3 min). First, Mariam's example (Example D, as audio, and as a short video with only her hands and the jars). Then she builds her own with 5 blocks, filled in from her product card:
    1. **Hello and a question** that makes people listen: "Do you come home tired and want something tasty with your rice?"
    2. **What I sell:** "I make fresh sambal at home every week."
@@ -608,7 +629,7 @@ She can change her choice any time from the Module 4 page. Her plan and kit are 
    - "Sorry, I can't deliver. Pickup is at [place]."
    - If a buyer asks personal questions: "Let's talk only about the order, thank you."
    Teaching point: you choose how much you make. Your family time and your rest matter too.
-7. **Ready to launch** (about 1 min). A summary: goal, batch, launch length, first customers, advert. Button: "Start my launch". The launch card appears on Home.
+7. **Ready to launch** (about 1 min). A summary: goal, batch, launch length, first customers, advert. Button: "Start my launch". The launch card appears on Home. **Learning for now:** the screen is called "A practice plan" and has no start button. It has a link to "How a launch works", and lesson 4.3 opens straight away.
 8. **Feel.**
 
 ### Launch (her chosen time frame, about 5 minutes a day)
@@ -632,6 +653,17 @@ A card on Home shows **today's task**, a progress bar for her goal ("4 of 10 sol
 - **2 weeks (default):** the 10 core tasks spread out, plus "Post again" and "Follow up" in week 2.
 - **Longer:** the core tasks in the first 2 weeks, then 2 or 3 small tasks each extra week ("Post twice", "Follow up with 2 customers", "Update your order board", "Add to your proud wall").
 - **Custom under 1 week:** only tasks 1, 2, 3, 5, 6 and 10.
+
+These steps are for the **first** launch only. The cooking pot picture shows only for food; a service has "Get your tools ready" instead of "Make your first batch".
+
+**Next rounds** (user decision, 22 December 2026). From round 2 she writes her own plan. The app gives only an empty template, and never the first-launch steps:
+1. **My next goal:** a number ("Sell 15 jars", "8 customers"), or her own goal in her own words (tap one, say it or write it). She can skip it.
+2. **How long?** The same week slider.
+3. **How do I want to plan?** "Day by day" or "Week by week" (two big cards), with "Both" a little smaller below. The app marks the one that suits her time.
+4. **My plan:** a box for each day ("On Monday, I will…") or each week ("In week 1, I will…"). She writes a step, says it, or opens "Need an idea?" (her own "try" picks from 4.3 first, then short ideas for her kind of work). Empty boxes are OK. For more than 1 week, day by day means she plans one week and it comes back every week.
+5. **Ready:** her plan in short, then "Start my next round".
+
+Home then shows **her** steps for today and this week. Steps she has not done stay in "From before, if you want", and are never shown as missed. With a number goal the bar counts sales; with her own goal it counts the steps she did. She can change the plan any time. Afterwards, 4.3 asks "Did you reach your goal?" (Yes / Almost / Not yet) when the goal was her own words, with a kind reply for each. TODO: check with CSB, the step ideas and the replies.
 
 ### Lesson 4.3: Look back and improve (about 14 minutes)
 
@@ -659,19 +691,36 @@ A card on Home shows **today's task**, a progress bar for her goal ("4 of 10 sol
 7. **Show:** her results card (she can share it with her CSB group if she wants, with the phone's share button).
 8. **Feel.**
 
-### Lesson 4.4: What's next for me? (about 12 minutes)
+**4.3 for learners ("I'm learning for now"): Look back at what I learned** (user decision, 22 December 2026). It opens after 4.2, with no launch. Every step can be skipped, and none needs writing. TODO: check with CSB, all the wording here is new.
+1. **Celebrate first:** "Well done! You learned how a small business works", with the lessons she finished and the things she made.
+2. **What I know now:** 9 topics from Modules 1 to 4 (finding an idea, talking to customers, a shop on WhatsApp, photos and a poster, a fair price, saving, keeping money safe, starting small, taking orders). For each: "I know this" or "See it again".
+3. **My thoughts:** one thing I learned, one thing that surprised me, one thing I want to try one day. Tap an idea, say it or write it.
+4. **Is business for me?** Yes, soon / Maybe later / If I don't find a job / Not sure yet / Not for me. Every answer is OK and gets a kind reply. "Not for me" goes straight to her card.
+5. **What would help me start?** A clear idea, more practice, more time, someone to help me, a little money.
+6. **If you start one day:** the "Make it better" cards from step 5 above.
+7. **Show:** a "What I learned" card. It goes in her Business Kit in place of the results card.
+8. **Feel.**
+
+### Lesson 4.4: What's next for me? (about 14 minutes)
 
 1. **Recap** (about 1 min): her keep-stop-try.
 2. **Choose my next step** (about 3 min). Picture cards; she picks one (she can change it later):
-   - **Do another round:** a new goal and a new launch length (it opens the plan card and slider again, with her "try" ideas filled in).
+   - **Do another round:** she picks a new goal and a new time, and writes her own steps (see "Next rounds" above).
    - **Grow a little:** a few more customers, a second product, or a bundle. One first step.
    - **Take a break:** "Rest is OK. Your plan and your kit are saved. Come back any time."
    (A "find work" option is planned for a later module.)
    Under the cards: "You can redo any lesson or module, any time. Your work is saved."
-3. **My confidence, then and now** (about 2 min). The confidence meter from lesson 1.1 again. The app shows her Module 1 answer next to today's: "Look how far you've come." If her score is lower, the message is kind: "Some weeks are hard. You still finished the course."
+3. **My confidence, then and now** (about 3 min). **Every learner, on every path, answers the same 8 confidence questions from lesson 1.1 again** (user decision, 22 December 2026: "this step is crucial"). One question per screen, with the same faces. She can skip one. Then the app shows her Module 1 answers next to today's, all together and question by question: "Look how far you've come." Only questions she answered both times are compared. If her score is lower, the message is kind: "Some weeks are hard. You still finished the course."
 4. **My Business Kit** (about 3 min). One page with everything she made, in sections: My strengths (Module 1), My shop (Module 2), My money (Module 3), My first sales (Module 4: product card, plan card, advert, results, proud wall). She can open each piece and share any of them with the phone's share button.
 5. **Course certificate** (about 2 min). A certificate image: "EmpowerHER Online: I finished the course", the date, the 4 module badges, and the CSB logo (TODO: check with CSB that the logo may be used). Her nickname is on it, with a switch to hide it. She can save it to her phone or share it.
 6. **Feel,** then the Module 4 badge and the course-complete screen.
+
+**4.4 for learners ("I'm learning for now")** (user decision, 22 December 2026). The recap is her "What I learned" card. Her next step is one of:
+- **Try it for real:** she picks selling or a service. When she has finished the course, "Start for real" opens lesson 4.1 for her own work.
+- **Keep learning:** the lessons she marked "See it again" are listed, and wait for her on Home.
+- **Keep it for later:** everything is saved.
+
+Steps 3 to 6 are the same for everyone, including the 8 confidence questions. TODO: check with CSB, the wording of the three choices.
 
 ### Module 4 reference content
 
@@ -765,8 +814,8 @@ Original examples written for the audience (fictional, illustrative numbers). Ch
 | Product photos | [Shopify's phone photography guide](https://www.shopify.com/blog/15163633-how-to-capture-high-quality-product-photos-with-your-smartphone), [Big Cartel's handmade product photo guide](https://www.bigcartel.com/resources/blog/article/how-to-take-product-photos) | Window light, backdrops, no flash |
 | Facebook Marketplace | [Remitly's seller guide](https://www.remitly.com/blog/business/how-to-sell-on-facebook-marketplace/) | No vetted official video found, so it may be worth recording our own |
 | Touch 'n Go (refugee ID) | [UNHCR Malaysia TNG eWallet page](https://help.unhcr.org/malaysia/assistance-and-support/tng-ewallet/) and [TNG Digital Handbook](https://support.tngdigital.com.my/hc/ms-my/article_attachments/41434928798489). App: [Google Play](https://play.google.com/store/apps/details?id=my.com.tngdigital.ewallet), [App Store](https://apps.apple.com/app/id1344696702) | Written steps with screens; make your own video. For UNHCR card or UC letter holders aged 12 and over; free to sign up. Download links are for the optional "Do it for real" in 3.4 (user decision, 21 December 2026). |
-| Loan sharks | KPKT licence check for moneylenders (i-Kredit portal, i-KrediKom app; TODO: add the official link); police 999 if threatened; [Shady Sam](https://shadysam.com/) (US game, library only) | Unlicensed lenders are a police matter ([Bernama](https://bernama.com/en/news.php?id=2439180)). |
-| Scams | [Semak Mule](https://semakmule.rmp.gov.my), [NSRC 997 page](https://www.malaysia.gov.my/en/topics/nsrc-997-hotline), [UNHCR Malaysia: beware of scams](https://help.unhcr.org/malaysia/support/beware-of-scams/) | The government page lists 997 as open 24 hours, daily (checked 21 December 2026). UNHCR says all its services are free. |
+| Loan sharks | [UNHCR Malaysia: contact](https://help.unhcr.org/malaysia/contact-us/); [Shady Sam](https://shadysam.com/) (US game, library only) | No police or government contacts in the app (see [Police and hotlines](#police-and-hotlines)). |
+| Scams | [UNHCR Malaysia: beware of scams](https://help.unhcr.org/malaysia/support/beware-of-scams/) | UNHCR says all its services are free. No police websites or hotlines in the app (see [Police and hotlines](#police-and-hotlines)). |
 | Screenshots | [Android help](https://support.google.com/android/answer/9075928), [iPhone help](https://support.apple.com/102616) | Lesson 2.1 |
 | WhatsApp privacy | [Chat Lock (Android)](https://whatsapp.com/faq/en/android/28000010), [One number in one app at a time](https://faq.whatsapp.com/663543925287107/) | Lessons 2.1 and 2.2 |
 | App downloads | WhatsApp Business: [Google Play](https://play.google.com/store/apps/details?id=com.whatsapp.w4b), [App Store](https://apps.apple.com/app/id1386412985). Facebook: [Google Play](https://play.google.com/store/apps/details?id=com.facebook.katana), [App Store](https://apps.apple.com/app/id284882215) | "Do it for real" buttons in 2.2 and 2.4 |

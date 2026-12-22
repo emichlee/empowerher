@@ -4,12 +4,13 @@ import { Text, View } from 'react-native';
 
 import { BottomBar, Chip, Confetti, ConfettiPiece, Eyebrow, Icon, ListenButton, PrimaryButton, Screen } from '@/components';
 import { KIT, KitId } from '@/lessons/kit';
+import { badgeText } from '@/lessons/praise';
 import { s } from '@/strings';
 import { isModuleN, ModuleN, moduleDone, useStore } from '@/store';
 import { colors, fonts } from '@/theme';
 
 // Prototype screen 20: Module 1 badge, with what was added to her Business Kit.
-const CHIPS: Record<ModuleN, KitId[]> = { 1: ['map', 'ideas', 'board', 'goals'], 2: ['shop', 'photos', 'poster', 'caption'], 3: ['budget', 'priceSheet', 'saving', 'safeMoney'], 4: ['productCard', 'planCard', 'advert', 'results', 'proudWall'] };
+const CHIPS: Record<ModuleN, KitId[]> = { 1: ['map', 'ideas', 'board', 'goals'], 2: ['shop', 'photos', 'poster', 'caption'], 3: ['budget', 'priceSheet', 'saving', 'safeMoney'], 4: ['productCard', 'planCard', 'advert', 'results', 'learned', 'proudWall'] };
 
 const PIECES: ConfettiPiece[] = [
   [34, 70, colors.accent, 20, 'r'],
@@ -96,7 +97,7 @@ export default function Badge() {
         <Text accessibilityRole="header" style={{ fontFamily: fonts[900], fontSize: 34, lineHeight: 40, color: colors.plum, textAlign: 'center' }}>
           {s.badge.title(m)}
         </Text>
-        <Text style={{ maxWidth: 300, fontFamily: fonts[700], fontSize: 17, lineHeight: 24, color: colors.muted, textAlign: 'center' }}>{s.badge.text[m]}</Text>
+        <Text style={{ maxWidth: 300, fontFamily: fonts[700], fontSize: 17, lineHeight: 24, color: colors.muted, textAlign: 'center' }}>{badgeText(m, answers)}</Text>
         {chips.length > 0 && (
           <View style={{ alignItems: 'center', gap: 10, marginTop: 6 }}>
             <Eyebrow>{s.badge.kit.toUpperCase()}</Eyebrow>

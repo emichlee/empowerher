@@ -14,7 +14,7 @@ export default function Kit() {
 
   return (
     <Screen bottom={<BottomNav active="kit" />}>
-      <TopBar label={s.home.nav.kit} onBack={() => (router.canGoBack() ? router.back() : router.replace('/home'))} />
+      <TopBar label={s.home.nav.kit} home={false} onBack={() => (router.canGoBack() ? router.back() : router.replace('/home'))} />
       <Title sub={s.kit.sub}>{s.kit.title}</Title>
       {items.length === 0 ? (
         <View style={[{ alignItems: 'center', gap: 12, padding: 24, borderRadius: 24, backgroundColor: colors.white }, shadow.card]}>
@@ -33,7 +33,7 @@ export default function Kit() {
               <View key={k.id} style={{ gap: 10 }}>
                 {heading && (
                   <Text accessibilityRole="header" style={{ marginTop: i ? 8 : 0, fontFamily: fonts[900], fontSize: 15, color: colors.muted }}>
-                    {s.kit.sections[m - 1]}
+                    {m === 4 && answers.path === 'learn' ? s.kit.sectionLearn : s.kit.sections[m - 1]}
                   </Text>
                 )}
                 <Pressable

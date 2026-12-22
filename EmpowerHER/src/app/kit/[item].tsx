@@ -19,6 +19,7 @@ import { SavingPlanCard } from '@/lessons/m3/l33';
 import { SafeMoneyCard } from '@/lessons/m3/l34';
 import { advertText, PlanCard, VideoPlayer } from '@/lessons/m4/l41';
 import { ResultsCardView } from '@/lessons/m4/l43';
+import { LearnedCard, LearnedVoices } from '@/lessons/m4/learn';
 import { CertificateBlock } from '@/lessons/m4/l44';
 import { AddProudSheet, capture, ProductCardView, ProudPhotoSheet, ProudWall, salesInfo, shareImage } from '@/lessons/m4/ui';
 import { VisionPreview } from '@/lessons/vision';
@@ -160,7 +161,7 @@ function Body({ id, a }: { id: string; a: Answers }) {
           {[...a.practice]
             .sort((x, y) => y.at - x.at)
             .map((run) => {
-              const script = s.practice.scripts[run.situation];
+              const script = s.practice.scripts[run.kind ?? 'food'][run.situation];
               return (
                 <Box key={run.at}>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
@@ -222,9 +223,12 @@ function Body({ id, a }: { id: string; a: Answers }) {
     // Module 4
     case 'productCard':
       return (
-        <ShareCard label={s.m4.card.share} file="product-card.png">
-          <ProductCardView info={salesInfo(a)} />
-        </ShareCard>
+        <>
+          <ShareCard label={s.m4.card.share} file="product-card.png">
+            <ProductCardView info={salesInfo(a)} />
+          </ShareCard>
+          {a.path !== 'learn' && a.productCard.voice && <PlayBar uri={a.productCard.voice} label={s.m4.card.sayTitle} />}
+        </>
       );
     case 'planCard':
       return <PlanCard a={a} info={salesInfo(a)} />;
@@ -245,6 +249,15 @@ function Body({ id, a }: { id: string; a: Answers }) {
         <ShareCard label={s.m4.resultsCard.share} file="my-results.png">
           <ResultsCardView a={a} />
         </ShareCard>
+      );
+    case 'learned':
+      return (
+        <>
+          <ShareCard label={s.m4.learn.card.share} file="what-i-learned.png">
+            <LearnedCard a={a} />
+          </ShareCard>
+          <LearnedVoices a={a} />
+        </>
       );
     case 'proudWall':
       return <ProudKit photos={a.proud} />;

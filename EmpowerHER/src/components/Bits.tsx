@@ -15,7 +15,7 @@ export function Title({ children, sub, size = 26 }: { children: string; sub?: st
       <View accessibilityRole="header" aria-label={plain(children)}>
         <Words style={{ fontFamily: fonts[900], fontSize: size, lineHeight: size + 6, color: colors.plum }}>{children}</Words>
       </View>
-      {sub && <Words style={{ fontFamily: fonts[700], fontSize: 16, lineHeight: 23, color: colors.muted }}>{sub}</Words>}
+      {!!sub && <Words style={{ fontFamily: fonts[700], fontSize: 16, lineHeight: 23, color: colors.muted }}>{sub}</Words>}
     </View>
   );
 }
@@ -181,7 +181,7 @@ export function WatchedStrip({ text = s.watched.first, watched = true, onPress }
   );
 }
 
-// Lock icon + "Private. Only you can see this."
+// Lock icon + the "stays on this phone" line
 export function PrivateNote({ text = s.common.private }: { text?: string }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
