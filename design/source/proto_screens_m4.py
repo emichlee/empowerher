@@ -245,6 +245,27 @@ add("L41Product.dc.html", "Lesson 4.1: my product card", f'''
 <span style="font-size: 14px; font-weight: 700; color: {MUTED}">Only about your product. Your price comes from lesson 3.2.</span>''',
     bottom([primary("L41Customers.dc.html", "Save card", "check")]))
 
+# 4b. 4.1 Product card: her own (selling or service) ------------------------------------------------
+own = (f'<span style="height: 40px; padding: 0 8px 0 14px; border-radius: 999px; background: {PLUM}; color: #FFFFFF; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800">Strong stitching'
+       f'<span aria-label="Remove" style="width: 28px; height: 28px; border-radius: 50%; background: rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center">{ic("x", 14, 3)}</span></span>')
+add("L41ProductOwn.dc.html", "Lesson 4.1: my product card (her own)", f'''
+{topbar("L41Small.dc.html", "Lesson 4.1", 1)}
+{title("My product card", "What makes yours special? Add at least 2.", 24)}
+<div style="display: flex; gap: 12px; padding: 14px; border-radius: 26px; background: #FFFFFF; box-shadow: 0 8px 20px rgba(91,42,110,0.14)">
+<div style="width: 96px; height: 112px; flex-shrink: 0; border-radius: 18px; background: #E7DDF4; color: {PLUM}; display: flex; align-items: center; justify-content: center">{ic("scissors", 40)}</div>
+<div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 19px; font-weight: 900; color: {PLUM}">Amina's Sewing</span>
+<span style="font-size: 14px; line-height: 19px; font-weight: 700">Sewing repairs: strong stitching and ...</span>
+<span style="font-size: 22px; font-weight: 900; color: {CORAL}">RM8</span></div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">{own}
+<button style="height: 40px; padding: 0 14px; border-radius: 999px; border: 2.5px dashed #C9A9D6; background: transparent; color: {PLUM}; display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 800">{ic("plus", 16, 3)}Add</button></div>
+<div style="display: flex; align-items: center; gap: 8px; height: 50px; box-sizing: border-box; padding: 0 8px 0 14px; border-radius: 16px; border: 2.5px solid {ACCENT}; background: #FFFFFF">
+<input aria-label="What makes it special" value="Same-day rep" style="flex: 1; min-width: 0; border: none; font-size: 16px; font-weight: 800; color: {INK}">
+<span style="height: 36px; padding: 0 12px; border-radius: 999px; background: {PLUM}; color: #FFFFFF; display: flex; align-items: center; font-size: 14px; font-weight: 900">Add</span></div>
+{tip("You can use the microphone on your phone's keyboard to speak instead of typing.")}
+<span style="font-size: 14px; font-weight: 800; color: {CORAL_TXT}">1 of 2 added. Add 1 more to go on.</span>''',
+    bottom([f'<span style="flex: 1; height: 56px; border-radius: 999px; background: #D9C3E0; color: #FFFFFF; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 18px; font-weight: 900">Save card{ic("check", 22, 2.6)}</span>']))
+
 # 5. 4.1 First customers -----------------------------------------------------------------------------------
 def cust(nick, tag, icn):
     return (f'<div style="display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 20px; background: #FFFFFF; {SHADOW}">'

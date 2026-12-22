@@ -195,6 +195,7 @@ These are the building blocks every screen uses. They come from `design/style-a.
 - **Order board:** New, Ready, Done, with Paid yes or not yet. Customer **nicknames only**: no phone numbers or addresses, ever.
 - **Results (4.3):** add up the order board with pure functions (sold, money in from paid orders, cost from the 3.2 price sheet, profit). Test them.
 - **Advert:** video or voice note or skip. Check that video recording works in Expo Go (for example `expo-image-picker` with videos, or `expo-camera` if it is available); if not, tell the user and offer voice only. Voice notes use the existing recorder.
+- **Product card "special" words:** practice path shows Mariam's 3 as an example; real paths (selling or service) start empty, with "+ Add" to type each one; at least 2 to continue, up to 5. Never pre-fill food words for her own product.
 - **Product card, results card, certificate:** saved as images with `react-native-view-shot` and shared with the phone's share sheet. The certificate's name switch hides her nickname.
 - **Proud wall:** photos in expo-file-system, reachable from Home and the Business Kit.
 - **Business Kit page:** every piece from Modules 1 to 4.

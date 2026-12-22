@@ -553,8 +553,10 @@ She can change her choice any time from the Module 4 page. Her plan and kit are 
    - **Every business has 5 parts:** what I sell (product), who buys (customer), how much (price), what it costs me (cost), and how people hear about it (marketing). Her plan card (step 6) has all 5.
 4. **My product card** (about 3 min). A card that says what makes her product special, used in her advert and posts.
    - Her product photo (from 2.3) and name.
-   - **What makes it special?** She taps up to 3 picture chips: fresh; homemade; halal ingredients; not too sweet / not too spicy; made to order; easy gift; big size; good price; healthy; other (she types or records her own).
-   - One line, from a template: "My [product] is [special 1] and [special 2]."
+   - **What makes it special?** (user decision, 22 December 2026: not every product is food, so there are no ready-made words for her own product.)
+     - **"Learning for now" (practice with Mariam's Sambal):** Mariam's card already has "fresh", "homemade" and "halal ingredients", as an example.
+     - **"Start selling" or "Offer a service":** the list starts **empty**. She taps **+ Add** and types each one herself (for example "strong stitching", "same-day repair", "soft and light"). She needs **at least 2** to continue, and can add up to 5. A tip says: "You can use the microphone on your phone's keyboard to speak instead of typing." She can remove one with a tap.
+   - One line, from a template, using her first 2 words: "[Product]: [special 1] and [special 2]." (for example "Sewing repairs: strong stitching and same-day repair").
    - Price from 3.2.
    - It's about the product only. It never asks where she or the recipe comes from.
    - It saves as an image she can share with the phone's share button.
