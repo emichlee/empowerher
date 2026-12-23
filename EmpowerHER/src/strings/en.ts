@@ -1298,8 +1298,13 @@ export const en = {
     ],
     course: 'This course comes from CSB.',
     jocc: 'About the JOCC',
-    // Words from the user, 23 December 2026. No address, phone number or hours until CSB confirms them.
-    joccText: 'The Johor Outreach and Community Centre (JOCC) is a safe space and platform for refugees to get together and build initiatives towards community development in Johor.',
+    // The user's sentence in simple words (user decision, 23 December 2026; the full sentence is in curriculum.md).
+    // No address, phone number or hours until CSB confirms them.
+    joccPoints: [
+      ['home', 'JOCC means Johor Outreach and Community Centre.'],
+      ['shield', 'It is a safe place for refugees to meet.'],
+      ['users', 'People there work together to help the community in Johor.'],
+    ],
     reach: 'How to reach them',
     ask: 'Ask your CSB trainer, or a friend who knows CSB.',
     soon: 'More ways to reach them are coming soon.',

@@ -861,7 +861,8 @@ New, approved by the user on 23 December 2026. TODO: check with CSB that the wor
 - They run schools for refugee children.
 - They help families and keep children safe.
 - This course comes from CSB.
-- **JOCC:** The Johor Outreach and Community Centre (JOCC) is a safe space and platform for refugees to get together and build initiatives towards community development in Johor. (Words from the user, 23 December 2026.)
+- **About the JOCC:** JOCC means Johor Outreach and Community Centre. It is a safe place for refugees to meet. People there work together to help the community in Johor.
+  - These are simple words for the user's sentence, chosen by the user on 23 December 2026: "The Johor Outreach and Community Centre (JOCC) is a safe space and platform for refugees to get together and build initiatives towards community development in Johor."
 - **How to reach them:** Ask your CSB trainer, or a friend who knows CSB. More ways to reach them are coming soon.
 
 No address, phone number, email or hours for CSB or the JOCC until CSB confirms them (`EmpowerHER/src/data/csb.ts`). TODO: check with CSB: contact details, whether they are happy with this description, what learners can ask for, a safe number for emergencies, and whether learners are in Johor or Klang Valley (section 5 says Klang Valley for prices).

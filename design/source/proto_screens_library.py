@@ -3,7 +3,7 @@
 Same building blocks as proto_screens_m4.py. Usage: python3 proto_screens_library.py <out dir>
 Words come from the lessons (EmpowerHER/src/strings/en.ts) and curriculum.md where they exist.
 Salma's and Hana's examples are new drafts. TODO: check names, words and prices with CSB.
-About CSB shows no contact details until CSB confirms them. The JOCC text is the user's (23 December 2026).
+About CSB shows no contact details until CSB confirms them. The JOCC words are the user's sentence in simple words (23 December 2026).
 """
 import sys, os
 from proto_lib import *
@@ -292,8 +292,9 @@ add("AboutCSB.dc.html", "About CSB", f'''
       + line("users", "They help families and keep children safe.", tint="mint", size=48), gap=16, pad="18px 16px")}
 <div style="display: flex; align-items: center; gap: 14px; padding: 16px; border-radius: 24px; background: {PLUM}; color: #FFFFFF">{logo(44, "dark")}
 <span style="flex: 1; font-size: 18px; line-height: 24px; font-weight: 900">This course comes from CSB.</span></div>
-{card(f'<div style="display: flex; align-items: center; gap: 12px">{dot("home", "lilac", 44, 22)}<span style="flex: 1">{head("About the JOCC")}</span>{listen("About the JOCC")}</div>'
-      f'<span style="font-size: 16px; line-height: 23px; font-weight: 700; text-wrap: pretty">The Johor Outreach and Community Centre (JOCC) is a safe space and platform for refugees to get together and build initiatives towards community development in Johor.</span>', pad="16px")}
+{card(f'<div style="display: flex; align-items: center; gap: 12px"><span style="flex: 1">{head("About the JOCC")}</span>{listen("About the JOCC")}</div>'
+      + "".join(line(i, x, size=44) for i, x in [("home", "JOCC means Johor Outreach and Community Centre."), ("shield", "It is a safe place for refugees to meet."),
+                                                 ("users", "People there work together to help the community in Johor.")]), gap=8, pad="12px 16px")}
 {stack(head("How to reach them"), card(line("chat", "Ask your CSB trainer, or a friend who knows CSB.", size=44) + f'<span style="font-size: 15px; line-height: 21px; font-weight: 700; color: {MUTED}">More ways to reach them are coming soon.</span>', gap=12, pad="16px"), gap=10)}''')
 
 os.makedirs(OUT, exist_ok=True)

@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Text, View } from 'react-native';
 
-import { IconCircle, IconName, ListenButton, LogoMark, Screen, Title, TopBar } from '@/components';
+import { IconName, ListenButton, LogoMark, Screen, Title, TopBar } from '@/components';
 import { CSB_CONTACTS } from '@/data/csb';
 import { LinkRow, WhiteCard } from '@/lessons/m2/ui';
 import { Head, Line } from '@/library/ui';
@@ -25,15 +25,16 @@ export default function About() {
         <LogoMark height={44} mode="dark" />
         <Text style={{ flex: 1, fontFamily: fonts[900], fontSize: 18, lineHeight: 24, color: colors.white }}>{a.course}</Text>
       </View>
-      <WhiteCard style={{ padding: 16 }}>
+      <WhiteCard style={{ gap: 8, paddingVertical: 12 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, zIndex: 5 }}>
-          <IconCircle icon="home" tint="lilac" size={44} iconSize={22} />
           <View style={{ flex: 1 }}>
             <Head>{a.jocc}</Head>
           </View>
           <ListenButton flat label={`${s.common.listen}: ${a.jocc}`} />
         </View>
-        <Text style={{ fontFamily: fonts[700], fontSize: 16, lineHeight: 23, color: colors.ink }}>{a.joccText}</Text>
+        {a.joccPoints.map(([icon, t]) => (
+          <Line key={t} icon={icon as IconName} text={t} size={44} />
+        ))}
       </WhiteCard>
       <View style={{ gap: 10 }}>
         <Head>{a.reach}</Head>
