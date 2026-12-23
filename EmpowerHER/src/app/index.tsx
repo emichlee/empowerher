@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react';
 import { Text, View } from 'react-native';
 
 import { Blobs, BottomBar, LogoMark, PrimaryButton, Screen, SoonBubble, TextButton, useSoon, Wordmark } from '@/components';
+import { nextSetup } from '@/online';
 import { s } from '@/strings';
 import { useStore } from '@/store';
 import { colors, fonts } from '@/theme';
@@ -27,7 +28,7 @@ export default function Opening() {
     return stopTimer;
   }, [onboarded]);
 
-  if (onboarded) return <Redirect href="/home" />;
+  if (onboarded) return <Redirect href={nextSetup('/home')} />;
 
   return (
     <Screen

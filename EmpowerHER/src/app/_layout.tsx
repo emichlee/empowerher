@@ -13,6 +13,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { SaveNotice } from '@/components/SaveNotice';
 import { WordHelpHost } from '@/components/WordHelp';
+import { startSync, useOnline } from '@/online';
 import { useStore } from '@/store';
 import { colors } from '@/theme';
 
@@ -21,10 +22,13 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useFonts({ Nunito_600SemiBold, Nunito_700Bold, Nunito_800ExtraBold, Nunito_900Black });
   const hydrated = useStore((st) => st.hydrated);
-  const ready = (fontsLoaded || !!fontError) && hydrated;
+  const onlineHydrated = useOnline((st) => st.hydrated);
+  const ready = (fontsLoaded || !!fontError) && hydrated && onlineHydrated;
 
   useEffect(() => {
-    if (ready) SplashScreen.hideAsync();
+    if (!ready) return;
+    SplashScreen.hideAsync();
+    startSync();
   }, [ready]);
 
   if (!ready) return null;

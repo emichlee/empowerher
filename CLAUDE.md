@@ -11,12 +11,21 @@ This is an app version of the EmpowerHER Futures course by Cahaya Surya Bakti (C
 - `design/style-a.md`: colours, fonts, shapes, logo, faces and icons.
 - `brand/`: logo files.
 - `EmpowerHER/`: the Expo app (React Native, TypeScript, expo-router).
+- `server/`: the small Cloudflare service that collects the school project data. `server/README.md` has the set-up steps. Check it with `npm test`.
 
 ## Build rules
 - Use Expo, with the SDK version the current Expo Go app supports. Only use libraries that are already inside Expo Go: no custom native code, no development builds. Install libraries with `npx expo install`.
 - The app must run in Expo Go on iPhone and Android, and as a web app (`npx expo start --web`). Keep it ready to wrap as an Android app later.
 - **Offline first.** Everything is saved on the phone, using AsyncStorage for data and expo-file-system for recordings and photos. Save after every step, so closing the app never loses progress.
-- **No accounts, no servers, no money.** Nothing may charge money, need a sign-in, or send her data anywhere. Any sign-in or payment screen is a mockup inside the app only.
+- **No money.** Nothing may charge money. Any payment screen is a mockup inside the app only.
+- **Data for the school project** (user decision, 23 December 2026; this replaces "no accounts, no servers"). Only `EmpowerHER/src/online/` may send anything, only to our own service in `server/`, and only this:
+  - one count when someone starts lesson 1.1 and one when she finishes 4.4, with no code, after she has seen the note on the sharing screen;
+  - her first confidence answers and faces, under a random code, only if she tapped "Start and share";
+  - the feedback form, only when she taps Send;
+  - web test version only: a username, a password the app makes, and her place in the course.
+  - Never her nickname, recordings, photos, ideas, or money or business details. Never save IP addresses. Turning sharing off, or "Delete my data", also deletes the online copy.
+- **Accounts are temporary and web only**, for CSB's test round. The phone app never needs a sign-in. `WEB_ACCOUNTS` in `src/online/config.ts` switches them off.
+- With no address in `EmpowerHER/.env`, all of this is off and nothing is sent. Lessons must always work with no internet.
 - Before saying a phase is done, run `npx tsc --noEmit` and check the screens on web at 390×844.
 - Never use `sudo` or global npm installs. If something needs the user's password, stop and give them exact step-by-step instructions, then wait for them to say "done".
 - Do not create pull requests unless the user asks.

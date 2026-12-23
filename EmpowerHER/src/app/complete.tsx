@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { BottomBar, Confetti, Icon, ListenButton, PrimaryButton, Screen, SecondaryButton } from '@/components';
 import { useStartForReal } from '@/lessons/m4/learn';
 import { didText } from '@/lessons/praise';
+import { ONLINE, useOnline } from '@/online';
 import { useStore } from '@/store';
 import { s } from '@/strings';
 import { colors, fonts } from '@/theme';
@@ -12,6 +13,7 @@ import { colors, fonts } from '@/theme';
 export default function Complete() {
   const answers = useStore((st) => st.answers);
   const real = answers.path === 'learn' && answers.learnNext === 'real' ? answers.realPath : undefined;
+  const askFeedback = useOnline((st) => ONLINE && !st.feedbackSend);
   const startForReal = useStartForReal();
   const goHome = () => {
     if (router.canDismiss()) router.dismissAll();
@@ -33,6 +35,7 @@ export default function Complete() {
           ) : (
             <PrimaryButton label={s.m4.complete.cert} icon="award" onPress={() => router.push('/kit/certificate')} />
           )}
+          {askFeedback && <SecondaryButton label={s.feedback.open} icon="chat" onPress={() => router.push('/feedback')} />}
           <SecondaryButton label={s.m4.complete.home} icon="home" onPress={goHome} />
         </BottomBar>
       }>

@@ -15,6 +15,7 @@ import {
   useSoon,
 } from '@/components';
 import { AVATARS } from '@/data/avatars';
+import { nextSetup } from '@/online';
 import { s } from '@/strings';
 import { MAX_NICKNAME, useStore } from '@/store';
 import { colors, fonts, shadow, tints } from '@/theme';
@@ -31,7 +32,7 @@ export default function Setup() {
   const next = () => {
     setProfile({ nickname: nickname.trim(), avatar: avatar ?? 'flower' });
     finishOnboarding();
-    router.replace('/module/1');
+    router.replace(nextSetup('/module/1'));
   };
 
   return (

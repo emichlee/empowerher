@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
 import { BottomBar, Icon, LogoMark, LogoRow, NextCircle, Screen, SoonBubble, TextButton, Title, useSoon } from '@/components';
+import { nextSetup, WEB_ACCOUNTS } from '@/online';
 import { s } from '@/strings';
 import { useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
@@ -22,11 +23,13 @@ export default function Welcome() {
               underline
               size={16}
               onPress={() => {
+                // Web test version: her place comes back when she signs in.
+                if (WEB_ACCOUNTS) return router.push('/account?have=1');
                 finishOnboarding();
-                router.replace('/home');
+                router.replace(nextSetup('/home'));
               }}
             />
-            <NextCircle label={s.common.next} onPress={() => router.push('/setup')} />
+            <NextCircle label={s.common.next} onPress={() => router.push(nextSetup('/setup'))} />
           </View>
         </BottomBar>
       }>
