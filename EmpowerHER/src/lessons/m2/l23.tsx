@@ -14,9 +14,9 @@ import { colors, fonts, shadow } from '@/theme';
 
 import { label, LessonCtx } from '../engine';
 import { byWork, useWork, workKind } from '../work';
+import { AIApp, AIRules, BeforeYouGo } from './ai';
 import { categoryIcon, ShopPreview, useShopName } from './l22';
-import { LINKS } from './links';
-import { CopyButton, Dot, FieldButton, FillSheet, fillPlain, FillText, LabelRow, Note, openLink, pickPhoto, Pill, SoonButton, WhiteCard, YELLOW_BG, YELLOW_CARD, YELLOW_ICON } from './ui';
+import { CopyButton, Dot, FieldButton, FillSheet, fillPlain, FillText, LabelRow, Note, pickPhoto, Pill, SoonButton, WhiteCard, YELLOW_BG, YELLOW_ICON } from './ui';
 
 // Lesson 2.3 Photos and poster (curriculum.md section 4). Screens M12 to M16.
 
@@ -56,14 +56,20 @@ export function Jar({ w = 96, good = true }: { w?: number; good?: boolean }) {
 }
 
 /** One photo in a pair: pair 0 window vs flash, 1 plain vs busy background, 2 soft light vs direct sun, 3 white card vs one dark side. */
-function Scene({ pair, good }: { pair: number; good: boolean }) {
+export function Scene({ pair, good }: { pair: number; good: boolean }) {
   const box = { height: 200, borderRadius: 20, overflow: 'hidden' as const, alignItems: 'center' as const, justifyContent: 'center' as const };
+  // Inside a View, so web browsers keep the drawing order: the light and the busy background stay behind the jar.
+  const jar = (
+    <View>
+      <Jar good={good || pair !== 0} />
+    </View>
+  );
   if (good)
     return (
       <View style={[box, { backgroundColor: '#FBF7F2' }]}>
         {pair !== 2 && <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 50, backgroundColor: 'rgba(255,255,255,0.85)' }} />}
         {pair === 3 && <View style={{ position: 'absolute', right: 8, top: 40, width: 14, height: 120, borderRadius: 3, backgroundColor: colors.white, ...shadow.tile }} />}
-        <Jar />
+        {jar}
       </View>
     );
   if (pair === 0)
@@ -71,7 +77,7 @@ function Scene({ pair, good }: { pair: number; good: boolean }) {
       <View style={[box, { backgroundColor: '#3B2E22' }]}>
         <View style={{ position: 'absolute', left: 14, top: 20, width: 40, height: 60, borderRadius: 6, backgroundColor: '#5A4632' }} />
         <View style={{ position: 'absolute', right: 12, bottom: 16, width: 54, height: 30, borderRadius: 6, backgroundColor: '#6B4E7A' }} />
-        <Jar good={false} />
+        {jar}
         <View style={{ position: 'absolute', top: 92, width: 26, height: 26, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.85)' }} />
       </View>
     );
@@ -81,20 +87,20 @@ function Scene({ pair, good }: { pair: number; good: boolean }) {
         {[['#6B4E7A', 6, 10, 50, 70], ['#3E9B6E', 120, 20, 40, 90], ['#FFC65C', 20, 120, 60, 40], ['#D04530', 110, 140, 50, 50], ['#5B2A6E', 70, 4, 40, 30]].map(([c, l, t, w, h], i) => (
           <View key={i} style={{ position: 'absolute', left: l as number, top: t as number, width: w as number, height: h as number, borderRadius: 8, backgroundColor: c as string }} />
         ))}
-        <Jar />
+        {jar}
       </View>
     );
   if (pair === 2)
     return (
       <View style={[box, { backgroundColor: '#FFE9A8' }]}>
         <View style={{ position: 'absolute', left: 70, top: 120, width: 110, height: 30, borderRadius: 15, backgroundColor: 'rgba(40,20,0,0.55)', transform: [{ rotate: '-20deg' }] }} />
-        <Jar />
+        {jar}
         <View style={{ position: 'absolute', top: 70, left: 52, width: 22, height: 50, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.9)' }} />
       </View>
     );
   return (
     <View style={[box, { backgroundColor: '#FBF7F2' }]}>
-      <Jar />
+      {jar}
       <View style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: '50%', backgroundColor: 'rgba(30,15,10,0.55)' }} />
     </View>
   );
@@ -587,9 +593,8 @@ export function WhatIsAIScreen({ id, beat, next, back, jump }: LessonCtx) {
   );
 }
 
-// M16 (optional): ask AI for a poster. Copy the prompt and open ChatGPT or Gemini. The app sends nothing to AI.
-// TODO: check with CSB whether free AI images may be used for selling (curriculum.md 2.3 step 7).
-export function AskAIScreen({ id, beat, next, back }: LessonCtx) {
+/** The words to copy into an AI app, with gaps she can fill. Used in 2.3 and in the Library. */
+export function usePrompt() {
   const a = useStore((st) => st.answers);
   const name = useShopName();
   const texts = posterTexts(a);
@@ -600,11 +605,31 @@ export function AskAIScreen({ id, beat, next, back }: LessonCtx) {
     colours: s.m2.ai.colourSuggestions[a.poster.layout] ?? s.m2.ai.colourSuggestions[0],
   });
   const [blank, setBlank] = useState<string | null>(null);
-  const [going, setGoing] = useState<'chatgpt' | 'gemini' | null>(null);
-  const [failed, setFailed] = useState(false);
   const parts = byWork(s.m2.ai.parts, workKind(a));
   const prompt = fillPlain(parts, values);
   const blanks = s.m2.ai.blanks as Record<string, string>;
+  const card = (
+    <WhiteCard style={{ gap: 8, padding: 14, borderRadius: 22 }}>
+      <FillText parts={parts} values={values} labels={blanks} onBlank={setBlank} size={15} />
+      <CopyButton text={prompt} />
+      <FillSheet
+        visible={!!blank}
+        title={blank ? blanks[blank] : ''}
+        value={blank ? values[blank] : undefined}
+        suggestions={blank === 'colours' ? s.m2.ai.colourSuggestions : []}
+        onClose={() => setBlank(null)}
+        onSave={(v) => blank && setValues((x) => ({ ...x, [blank]: v }))}
+      />
+    </WhiteCard>
+  );
+  return { card, prompt };
+}
+
+// M16 (optional): ask AI for a poster. Copy the prompt and open ChatGPT or Gemini. The app sends nothing to AI.
+// TODO: check with CSB whether free AI images may be used for selling (curriculum.md 2.3 step 7).
+export function AskAIScreen({ id, beat, next, back }: LessonCtx) {
+  const { card, prompt } = usePrompt();
+  const [going, setGoing] = useState<AIApp | null>(null);
 
   return (
     <Screen
@@ -622,49 +647,9 @@ export function AskAIScreen({ id, beat, next, back }: LessonCtx) {
       <Title size={22} sub={s.m2.ai.sub}>
         {s.m2.ai.title}
       </Title>
-      <WhiteCard style={{ gap: 8, padding: 14, borderRadius: 22 }}>
-        <FillText parts={parts} values={values} labels={blanks} onBlank={setBlank} size={15} />
-        <CopyButton text={prompt} />
-      </WhiteCard>
+      {card}
       <AIRules />
-      <FillSheet
-        visible={!!blank}
-        title={blank ? blanks[blank] : ''}
-        value={blank ? values[blank] : undefined}
-        suggestions={blank === 'colours' ? s.m2.ai.colourSuggestions : []}
-        onClose={() => setBlank(null)}
-        onSave={(v) => blank && setValues((x) => ({ ...x, [blank]: v }))}
-      />
-      {/* Before she leaves the app: the warnings again, then open the AI app. */}
-      <Sheet visible={!!going} onClose={() => setGoing(null)} title={s.m2.ai.before}>
-        <AIRules />
-        <CopyButton text={prompt} />
-        <PrimaryButton
-          label={going ? s.m2.ai.open(s.m2.ai[going]) : ''}
-          icon="link"
-          grow={false}
-          onPress={async () => {
-            if (!going) return;
-            const ok = await openLink(going === 'chatgpt' ? LINKS.chatgpt : LINKS.gemini);
-            setFailed(!ok);
-            if (ok) setGoing(null);
-          }}
-        />
-        {failed && <Text style={{ fontFamily: fonts[800], fontSize: 13, color: colors.coralText, textAlign: 'center' }}>{s.m2.linkFailed}</Text>}
-      </Sheet>
+      <BeforeYouGo going={going} onClose={() => setGoing(null)} prompt={prompt} />
     </Screen>
-  );
-}
-
-function AIRules() {
-  return (
-    <WhiteCard style={{ backgroundColor: YELLOW_CARD, gap: 8 }}>
-      {s.m2.ai.rules.map(([icon, t]) => (
-        <View key={t} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Dot icon={icon as IconName} bg={YELLOW_BG} color={YELLOW_ICON} size={32} iconSize={16} />
-          <Text style={{ flex: 1, fontFamily: fonts[800], fontSize: 14, lineHeight: 19, color: colors.ink }}>{t}</Text>
-        </View>
-      ))}
-    </WhiteCard>
   );
 }

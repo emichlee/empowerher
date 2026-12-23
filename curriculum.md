@@ -804,7 +804,39 @@ Original examples written for the audience (fictional, illustrative numbers). Ch
 - **Good:** a clear product, a named customer group, a price that covers costs, a simple way to sell, a small first step.
 - **Weak:** "I'll sell to everyone," no price, no idea what it costs, no way for customers to reach me.
 
+In the app's Examples page this is said kindly: "A good plan" and "A plan that needs more", with "Not ready yet? That is OK. Add one thing at a time."
+
+### Example G: A service ("Salma's Repairs")
+
+New, approved by the user on 23 December 2026. TODO: check with CSB that the words and prices feel right.
+
+- **What she sells:** clothes repairs: hems, zips and buttons.
+- **Who buys:** neighbours and families.
+- **Costs for 5 jobs:** thread and zips RM10, electricity RM2, bus RM3, her time (5 hours at RM5 an hour) RM25. Total RM40, so RM8 a job.
+- **Price:** RM13 a job (profit RM5), or 3 jobs for RM36 (profit RM12).
+- **First goal:** 5 jobs a week for one month.
+- **First step:** repair one thing for 3 neighbours.
+- **Advert:** "Hello! Do you have clothes you can't wear because of a broken zip? I repair clothes at home. My stitching is strong, and I finish on time. One repair is RM13, or 3 for RM36. Message me on WhatsApp to book. We can meet near the market."
+- **When someone books:** "Thank you! You are booked for Saturday at 10am. We meet at the market."
+- **If there is a problem:** "I'm sorry about that. Can you send me a photo? If I made a mistake, I will fix it."
+
+### Example H: Things she makes ("Hana's Cards")
+
+New, approved by the user on 23 December 2026. TODO: check with CSB that the words and prices feel right.
+
+- **What she sells:** greeting cards and name labels, made by hand.
+- **Who buys:** mothers, teachers, and small sellers who need labels.
+- **Costs for 10 cards:** paper and envelopes RM8, pens and printing RM7, bags RM3, bus RM2, her time (3 hours at RM5 an hour) RM15. Total RM35, so RM3.50 a card.
+- **Price:** RM6 a card (profit RM2.50), or 5 cards for RM28 (profit RM10.50).
+- **First goal:** sell 20 cards in one month.
+- **First step:** make 10 cards and show 5 people.
+- **Advert:** "Hello! Do you need a card for someone special? I make each card by hand. You choose the colours and the name. One card is RM6, or 5 for RM28. Message me on WhatsApp to order. Collect near the market."
+- **When someone orders:** "Thank you for your order! Your 5 cards will be ready on Saturday. I'll message you when they are ready."
+- **If there is a problem:** "I'm sorry about that. Can you send me a photo? If I made a mistake, I can give you a discount on your next order."
+
 ## 9. Resource library (videos, guides and templates)
+
+**In the app (user decision, 23 December 2026):** the Library has 9 short guides that work without internet: My phone, My shop on WhatsApp, Photos and posters, Sell safely, Price and saving, Scams and loan sharks, Touch 'n Go, AI helpers, and Words. They reuse the lessons' own words. Only official links are shown (Google, Apple, WhatsApp, Canva, UNHCR Malaysia, Touch 'n Go), plus ChatGPT and Gemini after the AI warnings. The US-based pages below and WhatsApp's page about paid ads are for trainers only, not in the app. TODO: tap every link on a phone before learners use it.
 
 | Skill | Resource | Notes |
 |---|---|---|
@@ -822,3 +854,15 @@ Original examples written for the audience (fictional, illustrative numbers). Ch
 | AI image apps | [ChatGPT](https://chatgpt.com), [Gemini](https://gemini.google.com) | Optional in 2.3. Need data and usually a sign-in. Check terms for selling use with CSB. |
 | One-page plans | [Fit Small Business: home bakery plan](https://cdn.fitsmallbusiness.com/FSB-Home-Bakery-Business-Plan-78961ac4.pdf), [SCORE template](https://www.score.org/resource/template/one-page-business-plan-template), [Homebase examples](https://joinhomebase.com/blog/one-page-business-plan/) | US-based; use as format inspiration only |
 | Refugee livelihoods and rights | [refugeemalaysia.org: livelihoods](https://refugeemalaysia.org/support/livelihoods/) | Link in the know-your-rights lesson |
+
+### About CSB (in the app)
+
+- A group in Johor that helps refugees.
+- They run schools for refugee children.
+- They help families and keep children safe.
+- This course comes from CSB.
+- **About the JOCC:** JOCC means Johor Outreach and Community Centre. It is a safe place for refugees to meet. People there work together to help the community in Johor.
+  - These are simple words for the user's sentence, chosen by the user on 23 December 2026: "The Johor Outreach and Community Centre (JOCC) is a safe space and platform for refugees to get together and build initiatives towards community development in Johor."
+- **How to reach them:** Ask your CSB trainer, or a friend who knows CSB. More ways to reach them are coming soon.
+
+No address, phone number, email or hours for CSB or the JOCC until CSB confirms them (`EmpowerHER/src/data/csb.ts`). TODO: check with CSB: contact details, whether they are happy with this description, what learners can ask for, a safe number for emergencies, and whether learners are in Johor or Klang Valley (section 5 says Klang Valley for prices).

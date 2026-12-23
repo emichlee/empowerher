@@ -14,7 +14,7 @@ const TABS: { id: NavTab; icon: IconName; href: Href }[] = [
   { id: 'home', icon: 'home', href: '/home' },
   { id: 'modules', icon: 'grid', href: '/modules' as Href },
   { id: 'kit', icon: 'bag', href: '/kit' },
-  { id: 'library', icon: 'book', href: '/soon/library' as Href },
+  { id: 'library', icon: 'book', href: '/library' as Href },
 ];
 
 /** Go to a main screen without piling up history. */

@@ -13,7 +13,7 @@ import { Dot, LabelRow, LinkRow, myOs, Note, ResultBox, ShowMeSheet, TickBox, Wh
 
 // Lesson 2.1 Phone basics and staying safe (curriculum.md section 4). Screens M2 to M7.
 
-type SkillId = keyof typeof s.m2.skills.items;
+export type SkillId = keyof typeof s.m2.skills.items;
 const SKILLS: { id: SkillId; icon: IconName }[] = [
   { id: 'photo', icon: 'camera' },
   { id: 'gallery', icon: 'image' },
@@ -23,7 +23,7 @@ const SKILLS: { id: SkillId; icon: IconName }[] = [
 ];
 
 /** Show me steps for one skill. */
-function SkillSteps({ id, onClose, onDone }: { id: SkillId; onClose: () => void; onDone: () => void }) {
+export function SkillSteps({ id, onClose, onDone }: { id: SkillId; onClose: () => void; onDone?: () => void }) {
   if (id === 'screenshot') {
     const st = s.m2.steps.screenshot;
     return (
@@ -109,10 +109,11 @@ export function SkillCheckScreen({ id, beat, next, back }: LessonCtx) {
   );
 }
 
-type PrivacyId = keyof typeof s.m2.private.items;
+export type PrivacyId = keyof typeof s.m2.private.items;
 const PRIVACY: PrivacyId[] = ['lock', 'chatLock', 'logout', 'deleteData'];
 
-function PrivacySteps({ id, onClose, onDone }: { id: PrivacyId; onClose: () => void; onDone: () => void }) {
+/** Show me steps for one privacy item. */
+export function PrivacySteps({ id, onClose, onDone }: { id: PrivacyId; onClose: () => void; onDone?: () => void }) {
   const st = s.m2.steps;
   if (id === 'lock') return <ShowMeSheet visible onClose={onClose} onDone={onDone} title={st.lock.title} android={st.lock.android} iphone={st.lock.iphone} />;
   if (id === 'chatLock')

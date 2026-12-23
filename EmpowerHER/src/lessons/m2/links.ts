@@ -16,6 +16,10 @@ export const LINKS = {
   oneNumber: 'https://faq.whatsapp.com/663543925287107/',
   waBusinessApp: store('https://play.google.com/store/apps/details?id=com.whatsapp.w4b', 'https://apps.apple.com/app/id1386412985'),
   waBusinessGuide: 'https://whatsappbusiness.com/resources/resource-library/onboarding-success-whatsapp-business-app/?lang=en_US',
+  waCatalogGuide: 'https://whatsappbusiness.com/resources/resource-library/whatsapp-business-app-resources/whatsapp-business-catalog',
+  // Library only (curriculum.md section 9). Lesson 2.3 uses the poster maker in the app.
+  canvaPhone: 'https://www.canva.com/design-school/resources/start-designing-from-your-phone',
+  canvaPoster: 'https://www.canva.com/design-school/resources/designing-your-poster-in-canva',
   // TODO: check with CSB whether free AI images may be used for selling (curriculum.md 2.3).
   chatgpt: 'https://chatgpt.com',
   gemini: 'https://gemini.google.com',
