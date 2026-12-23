@@ -1103,12 +1103,206 @@ export const en = {
     said: 'Said it out loud',
     noRecording: 'No recording kept.',
   },
-  soonPage: {
-    text: 'Coming soon. Thank you for waiting.',
-    // TODO: check with CSB — what these pages will hold (curriculum.md section 9 lists the resources).
-    library: ['Library', 'Short videos and guides, like Canva, WhatsApp Business and staying safe from scams.'],
-    examples: ['Examples', 'Mariam’s Sambal: her plan, her prices and her messages.'],
-    about: ['About CSB', 'Who Cahaya Surya Bakti is, and how to reach them.'],
+  // ---- Library, Examples and About CSB. Source: curriculum.md sections 8 and 9, and the approved screens (design/source/proto_screens_library.py). ----
+  // The guides reuse the lessons' own words (s.m2, s.m3), so nothing is written or translated twice.
+  library: {
+    title: 'Library',
+    sub: 'Short guides. No internet needed.',
+    topics: {
+      phone: 'My phone',
+      shop: 'My shop on WhatsApp',
+      photos: 'Photos and posters',
+      sell: 'Sell safely',
+      price: 'Price and saving',
+      scams: 'Scams and loan sharks',
+      tng: 'Touch ’n Go',
+      ai: 'AI helpers',
+      words: 'Words',
+    },
+    wordsSub: 'Tap to hear them',
+    // The links that leave the app.
+    official: 'OFFICIAL HELP',
+    officialSub: 'In English. Needs internet.',
+    needsNet: 'Needs internet.',
+    lessonAgain: (id: string) => `Do lesson ${id} again`,
+    lessonGo: (id: string) => `Go to lesson ${id}`,
+    phone: {
+      sub: 'Tap one to see the steps.',
+      screenshots: 'Help with screenshots',
+      screenshotsSub: Platform.OS === 'ios' ? 'Apple' : 'Google',
+      chatLock: 'Lock a WhatsApp chat',
+      chatLockSub: 'WhatsApp',
+    },
+    shop: {
+      sub: 'Read this first. Then see the steps.',
+      choose: 'You can choose',
+      catalog: 'Show your products',
+      catalogSub: 'WhatsApp’s catalog guide',
+    },
+    photos: {
+      good: 'A good photo',
+      noFlash: 'No flash',
+      canvaPhone: 'Canva on a phone',
+      canvaPhoneSub: 'Canva’s own guide',
+      canvaPoster: 'Make a poster in Canva',
+      canvaPosterSub: 'Canva’s own guide',
+      noNeed: 'You do not need Canva. You can make a poster in this app.',
+    },
+    sell: {
+      sub: 'Do these every time you sell.',
+      howPost: 'How to post',
+    },
+    price: {
+      find: 'Find your price',
+      // The price checklist (curriculum.md, Module 3 reference content).
+      checks: [
+        ['coins', 'Is my price more than my cost?'],
+        ['clock', 'Did I count my time?'],
+        ['shop', 'Is it close to what others charge?'],
+        ['check', 'Is it an easy number?'],
+        ['box', 'Do I have a bundle that still makes a profit?'],
+      ],
+      save: 'Save a little',
+      example: 'See Mariam’s prices',
+    },
+    scams: {
+      scam: 'Is it a scam? Look for these signs.',
+      shark: 'Is it a loan shark?',
+      sharkSub: 'See the signs',
+    },
+    ai: {
+      sub: 'AI is a computer helper on your phone. It can make a poster picture.',
+      first: 'Read this first',
+      open: 'Open an AI app',
+      words: 'Get words to copy',
+      wordsSub: 'For a poster. From lesson 2.3.',
+      noNeed: 'You do not need AI. You can make a poster in this app.',
+    },
+    words: { sub: 'Tap a word to see and hear what it means.' },
+  },
+  // The Examples page. (s.examples is lesson 1.2.)
+  exampleLib: {
+    title: 'Examples',
+    sub: 'See how other women do it.',
+    pretend: 'These are pretend women and pretend numbers.',
+    checkOwn: 'Check your own plan',
+    plan: 'HER PLAN',
+    planLabels: { sells: 'What she sells', who: 'Who buys', how: 'How she sells', goal: 'Her goal', first: 'Her first step' },
+    pageSub: 'Example. The numbers are pretend.',
+    costs: (n: number, units: string) => `HER COSTS FOR ${n} ${units.toUpperCase()}`,
+    total: 'Total',
+    oneCosts: (unit: string, rm: string) => `One ${unit} costs her ${rm}`,
+    priceProfit: (price: string, profit: string) => `Price ${price}. Profit ${profit}.`,
+    bundle: (n: number, units: string, price: string, profit: string) => `${n} ${units} together: ${price}. Profit ${profit}.`,
+    advert: 'HER ADVERT',
+    voiceNote: 'A voice note',
+    messages: 'HER MESSAGES',
+    family: 'A FAMILY MONEY PLAN',
+    makeOwn: 'Make my own plan',
+    // Lesson 4.1 is still locked for her.
+    later: 'You make your own plan in Module 4.',
+    toLessons: 'Go to my lessons',
+    // The numbers for each woman are in src/data/examples.ts. "costs" are the names, in the same order.
+    // Mariam: curriculum.md section 8, Examples A to E. Salma and Hana: new examples in the same section.
+    // TODO: check with CSB — Salma's and Hana's words and all the prices.
+    women: {
+      mariam: {
+        kind: 'Food',
+        name: 'Mariam’s Sambal',
+        short: 'Sambal in small jars',
+        unit: ['jar', 'jars'],
+        plan: {
+          sells: 'Homemade sambal in small jars, made fresh each week',
+          who: 'Neighbours, families and working people who want a quick home-style meal',
+          how: 'WhatsApp Business catalog, a poster, word of mouth. Pickup at a set time.',
+          goal: 'Sell 20 jars a week for one month',
+          first: 'Make 10 jars and test them with 5 neighbours',
+        },
+        costs: ['Chillies, shallots, garlic', 'Oil, sugar, salt, tamarind', 'Jars and lids', 'Labels and printing', 'Gas', 'Her time, 3 hours'],
+        advert:
+          '“Hello! My name is Mariam. Do you ever come home tired and wish there was something tasty to add to your rice? I make fresh sambal at home every week, with halal ingredients. It is not too sweet and not too hot. One jar is RM12, or three for RM33. You can order on WhatsApp and collect it near the market. Try one and tell me what you think. Thank you!”',
+        messages: [
+          ['tag', 'To tell people', '“Hi everyone! Fresh homemade sambal, RM12 per jar. Order by Thursday, collect on Saturday. Message me to order.”'],
+          ['calendar', 'When someone orders', '“Thank you for your order! It will be ready on Saturday. I’ll message you when it’s ready.”'],
+          ['heart', 'If there is a problem', '“I’m sorry about that. Thank you for telling me. I can replace it or give a discount on your next order.”'],
+        ],
+      },
+      salma: {
+        kind: 'A service',
+        name: 'Salma’s Repairs',
+        short: 'Fixes clothes',
+        unit: ['job', 'jobs'],
+        plan: {
+          sells: 'Hems, zips and buttons',
+          who: 'Neighbours and families',
+          goal: '5 jobs a week for one month',
+          first: 'Repair one thing for 3 neighbours',
+        },
+        costs: ['Thread and zips', 'Electricity', 'Bus', 'Her time, 5 hours'],
+        advert:
+          '“Hello! Do you have clothes you can’t wear because of a broken zip? I repair clothes at home. My stitching is strong, and I finish on time. One repair is RM13, or 3 for RM36. Message me on WhatsApp to book. We can meet near the market.”',
+        messages: [
+          ['calendar', 'When someone books', '“Thank you! You are booked for Saturday at 10am. We meet at the market.”'],
+          ['heart', 'If there is a problem', '“I’m sorry about that. Can you send me a photo? If I made a mistake, I will fix it.”'],
+        ],
+      },
+      hana: {
+        kind: 'Things she makes',
+        name: 'Hana’s Cards',
+        short: 'Cards made by hand',
+        unit: ['card', 'cards'],
+        plan: {
+          sells: 'Greeting cards and name labels',
+          who: 'Mothers, teachers, and small sellers who need labels',
+          goal: 'Sell 20 cards in one month',
+          first: 'Make 10 cards and show 5 people',
+        },
+        costs: ['Paper and envelopes', 'Pens and printing', 'Bags', 'Bus', 'Her time, 3 hours'],
+        advert:
+          '“Hello! Do you need a card for someone special? I make each card by hand. You choose the colours and the name. One card is RM6, or 5 for RM28. Message me on WhatsApp to order. Collect near the market.”',
+        messages: [
+          ['calendar', 'When someone orders', '“Thank you for your order! Your 5 cards will be ready on Saturday. I’ll message you when they are ready.”'],
+          ['heart', 'If there is a problem', '“I’m sorry about that. Can you send me a photo? If I made a mistake, I can give you a discount on your next order.”'],
+        ],
+      },
+    },
+    // Example F (curriculum.md section 8), in kind words.
+    plans: {
+      title: 'Good plan or weak plan?',
+      sub: 'What makes a plan strong',
+      good: 'A good plan',
+      goodItems: [
+        ['bag', 'You know what you sell'],
+        ['users', 'You know who buys'],
+        ['tag', 'The price is more than the cost'],
+        ['chat', 'It is easy to order from you'],
+        ['flag', 'The first step is small'],
+      ],
+      more: 'A plan that needs more',
+      moreItems: [
+        ['users', '“I’ll sell to everyone”'],
+        ['tag', 'No price yet'],
+        ['coins', 'You don’t know the cost yet'],
+        ['chat', 'People can’t reach you yet'],
+      ],
+      ok: 'Not ready yet? That is OK. Add one thing at a time.',
+    },
+  },
+  about: {
+    title: 'Cahaya Surya Bakti (CSB)',
+    // TODO: check with CSB — is this how they want to be described?
+    points: [
+      ['heart', 'A group in Johor that helps refugees.'],
+      ['school', 'They run schools for refugee children.'],
+      ['users', 'They help families and keep children safe.'],
+    ],
+    course: 'This course comes from CSB.',
+    jocc: 'About the JOCC',
+    // Words from the user, 23 December 2026. No address, phone number or hours until CSB confirms them.
+    joccText: 'The Johor Outreach and Community Centre (JOCC) is a safe space and platform for refugees to get together and build initiatives towards community development in Johor.',
+    reach: 'How to reach them',
+    ask: 'Ask your CSB trainer, or a friend who knows CSB.',
+    soon: 'More ways to reach them are coming soon.',
   },
   settings: {
     title: 'Settings',

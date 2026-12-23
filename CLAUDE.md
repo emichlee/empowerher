@@ -46,7 +46,7 @@ This is an app version of the EmpowerHER Futures course by Cahaya Surya Bakti (C
   - say plainly that AI can be wrong about prices, laws and money;
   - never send personal details;
   - always keep a no-AI version.
-- **AI image apps (lesson 2.3):** the user decided on 21 December 2026 that the poster step may link out to ChatGPT or Gemini with a fill-in-the-blank prompt she copies. The app itself never sends anything to AI. Before she leaves the app, say that AI can make mistakes (check every word and the price) and that she must not type her phone number, address or real name. The in-app poster maker is the no-AI version.
+- **AI image apps (lesson 2.3 and the Library):** the user decided on 21 December 2026 that the poster step may link out to ChatGPT or Gemini with a fill-in-the-blank prompt she copies, and on 23 December 2026 that the Library's "AI helpers" guide may too. Both open the apps only through `BeforeYouGo` in `src/lessons/m2/ai.tsx`, so the warnings always come first. The app itself never sends anything to AI. Before she leaves the app, say that AI can make mistakes (check every word and the price) and that she must not type her phone number, address or real name. The in-app poster maker is the no-AI version.
 - **Money (Module 3):**
   - The digital-payments lesson uses a **practice wallet inside the app with pretend money only**.
   - The app never connects to a real e-wallet or bank account, never moves real money, and never asks for a real PIN, TAC or OTP.

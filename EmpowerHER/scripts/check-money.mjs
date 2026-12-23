@@ -23,6 +23,7 @@ import {
   weekProfit,
 } from '../src/lessons/m3/money.ts';
 import { clampDays, CORE, dayBoxes, depositFor, endDay, launchDay, launchTasks, orderTotal, planCount, planTasks, planToday, results, resumeStart, soldLittle, stopFor, suggestView, todayTask, weeksOf } from '../src/lessons/m4/sales.ts';
+import { EXAMPLES } from '../src/data/examples.ts';
 
 let n = 0;
 const check = (name, actual, expected) => {
@@ -166,5 +167,16 @@ check('Round: day 1', now({}, 0), [[['post', 'day', 0]], [['ask', 'week', 0]], [
 check('Round: day 3, nothing for today, the first step is still open', now({}, 2), [[], [['ask', 'week', 0]], [['post', 'day', 0]], 'sell']);
 check('Round: week 2, an open week step stays, old day steps go', now({ 'sell-w0': 1 }, 7), [[['post', 'day', 7]], [['count', 'week', 7]], [['ask', 'week', 0]], 'sell']);
 check('Round: steps done', planCount(all, { 'post-w0': 1, 'ask-w0': 1, other: 1 }), { done: 2, of: 6 });
+
+// The 3 examples (curriculum.md section 8, and src/data/examples.ts). The adverts say the same prices.
+const example = ({ costs, count, price, bundle }) => {
+  const batch = total(costs.map(([, rm]) => rm));
+  const one = costPerItem(batch, count);
+  return { batch, one, profit: profitPerItem(price, one), bundle: bundleProfit(bundle.n, bundle.price, one), saves: bundleSaving(bundle.n, bundle.price, price) };
+};
+check('Example: Mariam, 10 jars at RM12, 3 for RM33', example(EXAMPLES.mariam), { batch: 75, one: 7.5, profit: 4.5, bundle: 10.5, saves: 3 });
+check('Example: Salma, 5 jobs at RM13, 3 for RM36', example(EXAMPLES.salma), { batch: 40, one: 8, profit: 5, bundle: 12, saves: 3 });
+check('Example: Hana, 10 cards at RM6, 5 for RM28', example(EXAMPLES.hana), { batch: 35, one: 3.5, profit: 2.5, bundle: 10.5, saves: 2 });
+check('Example: the practice family has RM160 left', budgetTotals([1200, 240], [600, 450, 120, 60, 50]), { in: 1440, out: 1280, left: 160 });
 
 console.log(`\nAll ${n} maths checks passed.`);

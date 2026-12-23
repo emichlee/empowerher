@@ -14,9 +14,9 @@ import { colors, fonts, shadow } from '@/theme';
 
 import { label, LessonCtx } from '../engine';
 import { byWork, useWork, workKind } from '../work';
+import { AIApp, AIRules, BeforeYouGo } from './ai';
 import { categoryIcon, ShopPreview, useShopName } from './l22';
-import { LINKS } from './links';
-import { CopyButton, Dot, FieldButton, FillSheet, fillPlain, FillText, LabelRow, Note, openLink, pickPhoto, Pill, SoonButton, WhiteCard, YELLOW_BG, YELLOW_CARD, YELLOW_ICON } from './ui';
+import { CopyButton, Dot, FieldButton, FillSheet, fillPlain, FillText, LabelRow, Note, pickPhoto, Pill, SoonButton, WhiteCard, YELLOW_BG, YELLOW_ICON } from './ui';
 
 // Lesson 2.3 Photos and poster (curriculum.md section 4). Screens M12 to M16.
 
@@ -56,7 +56,7 @@ export function Jar({ w = 96, good = true }: { w?: number; good?: boolean }) {
 }
 
 /** One photo in a pair: pair 0 window vs flash, 1 plain vs busy background, 2 soft light vs direct sun, 3 white card vs one dark side. */
-function Scene({ pair, good }: { pair: number; good: boolean }) {
+export function Scene({ pair, good }: { pair: number; good: boolean }) {
   const box = { height: 200, borderRadius: 20, overflow: 'hidden' as const, alignItems: 'center' as const, justifyContent: 'center' as const };
   if (good)
     return (
@@ -587,9 +587,8 @@ export function WhatIsAIScreen({ id, beat, next, back, jump }: LessonCtx) {
   );
 }
 
-// M16 (optional): ask AI for a poster. Copy the prompt and open ChatGPT or Gemini. The app sends nothing to AI.
-// TODO: check with CSB whether free AI images may be used for selling (curriculum.md 2.3 step 7).
-export function AskAIScreen({ id, beat, next, back }: LessonCtx) {
+/** The words to copy into an AI app, with gaps she can fill. Used in 2.3 and in the Library. */
+export function usePrompt() {
   const a = useStore((st) => st.answers);
   const name = useShopName();
   const texts = posterTexts(a);
@@ -600,11 +599,31 @@ export function AskAIScreen({ id, beat, next, back }: LessonCtx) {
     colours: s.m2.ai.colourSuggestions[a.poster.layout] ?? s.m2.ai.colourSuggestions[0],
   });
   const [blank, setBlank] = useState<string | null>(null);
-  const [going, setGoing] = useState<'chatgpt' | 'gemini' | null>(null);
-  const [failed, setFailed] = useState(false);
   const parts = byWork(s.m2.ai.parts, workKind(a));
   const prompt = fillPlain(parts, values);
   const blanks = s.m2.ai.blanks as Record<string, string>;
+  const card = (
+    <WhiteCard style={{ gap: 8, padding: 14, borderRadius: 22 }}>
+      <FillText parts={parts} values={values} labels={blanks} onBlank={setBlank} size={15} />
+      <CopyButton text={prompt} />
+      <FillSheet
+        visible={!!blank}
+        title={blank ? blanks[blank] : ''}
+        value={blank ? values[blank] : undefined}
+        suggestions={blank === 'colours' ? s.m2.ai.colourSuggestions : []}
+        onClose={() => setBlank(null)}
+        onSave={(v) => blank && setValues((x) => ({ ...x, [blank]: v }))}
+      />
+    </WhiteCard>
+  );
+  return { card, prompt };
+}
+
+// M16 (optional): ask AI for a poster. Copy the prompt and open ChatGPT or Gemini. The app sends nothing to AI.
+// TODO: check with CSB whether free AI images may be used for selling (curriculum.md 2.3 step 7).
+export function AskAIScreen({ id, beat, next, back }: LessonCtx) {
+  const { card, prompt } = usePrompt();
+  const [going, setGoing] = useState<AIApp | null>(null);
 
   return (
     <Screen
@@ -622,49 +641,9 @@ export function AskAIScreen({ id, beat, next, back }: LessonCtx) {
       <Title size={22} sub={s.m2.ai.sub}>
         {s.m2.ai.title}
       </Title>
-      <WhiteCard style={{ gap: 8, padding: 14, borderRadius: 22 }}>
-        <FillText parts={parts} values={values} labels={blanks} onBlank={setBlank} size={15} />
-        <CopyButton text={prompt} />
-      </WhiteCard>
+      {card}
       <AIRules />
-      <FillSheet
-        visible={!!blank}
-        title={blank ? blanks[blank] : ''}
-        value={blank ? values[blank] : undefined}
-        suggestions={blank === 'colours' ? s.m2.ai.colourSuggestions : []}
-        onClose={() => setBlank(null)}
-        onSave={(v) => blank && setValues((x) => ({ ...x, [blank]: v }))}
-      />
-      {/* Before she leaves the app: the warnings again, then open the AI app. */}
-      <Sheet visible={!!going} onClose={() => setGoing(null)} title={s.m2.ai.before}>
-        <AIRules />
-        <CopyButton text={prompt} />
-        <PrimaryButton
-          label={going ? s.m2.ai.open(s.m2.ai[going]) : ''}
-          icon="link"
-          grow={false}
-          onPress={async () => {
-            if (!going) return;
-            const ok = await openLink(going === 'chatgpt' ? LINKS.chatgpt : LINKS.gemini);
-            setFailed(!ok);
-            if (ok) setGoing(null);
-          }}
-        />
-        {failed && <Text style={{ fontFamily: fonts[800], fontSize: 13, color: colors.coralText, textAlign: 'center' }}>{s.m2.linkFailed}</Text>}
-      </Sheet>
+      <BeforeYouGo going={going} onClose={() => setGoing(null)} prompt={prompt} />
     </Screen>
-  );
-}
-
-function AIRules() {
-  return (
-    <WhiteCard style={{ backgroundColor: YELLOW_CARD, gap: 8 }}>
-      {s.m2.ai.rules.map(([icon, t]) => (
-        <View key={t} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-          <Dot icon={icon as IconName} bg={YELLOW_BG} color={YELLOW_ICON} size={32} iconSize={16} />
-          <Text style={{ flex: 1, fontFamily: fonts[800], fontSize: 14, lineHeight: 19, color: colors.ink }}>{t}</Text>
-        </View>
-      ))}
-    </WhiteCard>
   );
 }

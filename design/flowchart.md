@@ -26,9 +26,9 @@ Learner-facing module numbers are 1 to 4. Curriculum Module 6 shows as **Module 
 - "Continue where you left off", plus links to:
   - **My modules:** Modules 1 to 4 as cards. Modules 2, 3 and 4 stay locked until Module 1 is done, then open in any order.
   - **My Business Kit** *(my suggestion)*: everything she made (map, goals, photos, poster, prices, budget, plan, pitch).
-  - **Resource library:** short videos and guides (Canva, WhatsApp Business, photos, scams, Touch 'n Go).
-  - **Examples library:** Mariam's Sambal (plan, price sheet, budget, pitch and messages).
-  - **About CSB:** who CSB is, how to reach them, and the group chat.
+  - **Library** *(also a tab in the bottom menu)*: 9 short guides that work without internet: My phone, My shop on WhatsApp, Photos and posters, Sell safely, Price and saving, Scams and loan sharks, Touch 'n Go, AI helpers, Words. Official links only.
+  - **Examples:** Mariam's Sambal (food), Salma's Repairs (a service) and Hana's Cards (things she makes): plan, costs, price, advert and messages. Also "Good plan or weak plan?"
+  - **About CSB:** who CSB is, the JOCC, and how to reach them (contact details come later, when CSB confirms them).
   - **Settings and privacy** *(my suggestion)*: delete my data (with a confirmation). Language comes later.
 - The **Modules** tab at the bottom shows all 4 modules (22 December 2026). Tapping a module, there or on Home, opens its Activity page, which shows its lessons as bubbles.
 - Every lesson and inside page has a **Home** button at the top, next to Back (22 December 2026).
@@ -46,7 +46,7 @@ Learner-facing module numbers are 1 to 4. Curriculum Module 6 shows as **Module 
    1. **Watch or listen:** a 2 to 4 minute video or audio, with captions.
    2. **Do:** a task at home or an activity in the app. Digital lessons start with a skill check she can skip.
    3. **Show:** a photo, voice note or short video. Private by default.
-      - **Share it?** If yes, she shares with the group through the phone's share button, for example to the CSB group chat. If no, she carries on.
+      - **Share it?** If yes, she shares with the group through the phone's share button, for example on WhatsApp. If no, she carries on.
    4. **Feel:** one tap on a face: how confident was I today?
 3. **Lesson done:** it is saved. Kit pieces go into the Business Kit, and the next bubble lights up.
 4. **This week** (some lessons): a challenge that takes several days, such as asking someone or posting 3 times. It shows as a card on Home that she can tick off. It is optional and never locks the next lesson.

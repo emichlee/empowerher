@@ -92,9 +92,9 @@ export default function Home() {
 
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingTop: 4 }}>
         <QuickLink icon="bag" label={s.home.quick.kit} href="/kit" />
-        <QuickLink icon="book" label={s.home.quick.library} href={'/soon/library' as Href} />
-        <QuickLink icon="bulb" label={s.home.quick.examples} href={'/soon/examples' as Href} />
-        <QuickLink icon="heart" label={s.home.quick.about} href={'/soon/about' as Href} />
+        <QuickLink icon="book" label={s.home.quick.library} href={'/library' as Href} />
+        <QuickLink icon="bulb" label={s.home.quick.examples} href={'/examples' as Href} />
+        <QuickLink icon="heart" label={s.home.quick.about} href={'/about' as Href} />
       </View>
       {/* TEMPORARY, development only: clear saved data. */}
       <DevReset />

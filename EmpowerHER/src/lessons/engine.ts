@@ -31,6 +31,12 @@ export type ScreenDef = { beat: BeatKey; Comp: ComponentType<LessonCtx>; arg?: n
 export const lessonUrl = (id: string, beat: BeatKey | 'done', step = 0): Href =>
   (step ? `/lesson/${id}/${beat}?step=${step}` : `/lesson/${id}/${beat}`) as Href;
 
+/** Open a lesson. A half-finished lesson opens where she left off. */
+export function openLesson(id: LessonId) {
+  const { lastScreen } = useStore.getState();
+  router.push(lastScreen?.startsWith(`/lesson/${id}/`) ? (lastScreen as Href) : lessonUrl(id, 'watch'));
+}
+
 export const moduleUrl = (m: ModuleN) => `/module/${m}` as Href;
 
 /** True for the last lesson of a module (it ends with the module badge). */

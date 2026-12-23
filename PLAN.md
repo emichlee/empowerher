@@ -156,7 +156,7 @@ These are the building blocks every screen uses. They come from `design/style-a.
   - My Kit, Library, Examples and About CSB icons.
   - Bottom menu.
 - **My Kit:** a simple list of what she has made, which opens the saved items. **New screen, not in the prototype.**
-- **Library, Examples and About CSB:** simple "coming soon" screens.
+- **Library, Examples and About CSB:** simple "coming soon" screens. (Built in Phase 10.)
 - **Settings:** "delete my data" with a confirmation. No PIN or lock.
 - No sign-in or payment exists anywhere. If one is ever needed, it is a mockup screen only.
 
@@ -203,6 +203,14 @@ These are the building blocks every screen uses. They come from `design/style-a.
 - **Redo any lesson or module:** finished lessons stay open; redoing shows her saved work to update, and never removes a badge. Say so on the "learning for now" path and in 4.4.
 - **Check:** `npx tsc --noEmit`, web screenshots at 390×844 against the approved screens, resume-after-reload (including mid-launch), and the results maths.
 
+## Phase 10: Library, Examples and About CSB (built 23 December 2026)
+Screens approved first (`design/source/proto_screens_library.py`), then built. Everything works without internet except the links.
+- **Library** (`/library`, `/library/[topic]`): 9 guides. The list is in `src/data/library.ts` (with a place for CSB's own videos later) and what each shows is in `src/library/guides.tsx`. They reuse the lessons' words and parts. "Do lesson 2.1 again" shows only when that lesson is open for her.
+- **AI helpers:** ChatGPT and Gemini, with the warnings on the page and again before the app opens (`src/lessons/m2/ai.tsx`, shared with lesson 2.3).
+- **Examples** (`/examples`, `/examples/[id]`, `/examples/plans`): Mariam (food), Salma (a service), Hana (things she makes). Numbers are in `src/data/examples.ts`, and `npm run check-money` tests them. "Make my own plan" opens lesson 4.1, or the Modules page while 4.1 is still locked.
+- **About CSB** (`/about`): who they are and the JOCC. Contact details go in `src/data/csb.ts` when CSB confirms them; the page then shows them by itself.
+- **Waiting for CSB:** contact details, their OK on the description, a safe number, and prices for Salma and Hana. The group chat is left out (user decision, 23 December 2026).
+
 ## Verification (every phase)
 - `npx tsc --noEmit` passes, with no errors.
 - `npx expo export --platform web`, then Playwright screenshots of each screen at 390×844, compared by eye with `design/prototype/` rendered the same way.
@@ -236,6 +244,10 @@ These are the building blocks every screen uses. They come from `design/style-a.
   - Poster (2.3): "Ask AI" is now a "Try with AI" card that is always on screen above "Save poster". Her poster is saved first. A new "What is AI?" screen (with "No thanks") comes before the prompt.
   - My Kit has 5 new items: phone safety card, practice shop, photos, poster and caption card.
   - Still to check with CSB (TODOs in the code): the iPhone Chat Lock link, the camera-location steps, the Facebook Help link, the one-number advice, whether free AI images can be used for selling, the halal reply, and the away and payment message wording.
+- Library, Examples and About CSB:
+  - Five guides were not drawn first (My shop on WhatsApp, Photos and posters, Sell safely, Price and saving, Touch 'n Go). They use the same parts as the drawn ones.
+  - One example also shows the price for a few together ("3 jobs together: RM36. Profit RM12."), and Mariam's page ends with the practice family's money plan.
+  - On web, each page's code loads the first time it is opened, so a page she has not opened yet needs internet there. The phone app has everything inside it.
 - Module 3 build (4 lessons):
   - 3.2 order follows the curriculum: My price, then Hold your price, then the price sheet as the Show. On the canvas the price sheet comes before Hold your price. "My price" is a new screen (set price, pick ways, optional bundle).
   - Hold your price (3.2): the good reply uses the full curriculum wording; the prototype shortened it.

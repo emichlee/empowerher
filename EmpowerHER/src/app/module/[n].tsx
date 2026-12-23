@@ -4,7 +4,7 @@ import { Pressable, Text, View } from 'react-native';
 
 import { Icon, Screen, Sheet, SoonBubble, tap, TopBar, useSoon } from '@/components';
 import { LESSON_ICONS } from '@/lessons';
-import { lessonUrl } from '@/lessons/engine';
+import { lessonUrl, openLesson } from '@/lessons/engine';
 import { PathChoices, PathFeedback } from '@/lessons/m4/l41';
 import { launchDay } from '@/lessons/m4/sales';
 import { todayKey } from '@/lessons/m4/ui';
@@ -28,12 +28,6 @@ export default function ModulePage() {
   const done = doneCount(lessons, m);
   // 4.3 waits for the launch to end (curriculum.md section 6), but not when she is learning for now.
   const current = list.find((id) => !lessons[id].done && isUnlocked(lessons, id, { launch, path }));
-
-  const open = (id: LessonId) => {
-    // Resume a half-finished lesson where she left off.
-    const resume = lastScreen?.startsWith(`/lesson/${id}/`) ? (lastScreen as Href) : lessonUrl(id, 'watch');
-    router.push(resume);
-  };
 
   return (
     <Screen>
@@ -59,7 +53,7 @@ export default function ModulePage() {
               name={(learn && s.lesson.namesLearn[id]) || s.lesson.names[id]}
               state={lessons[id].done ? 'done' : id === current ? 'current' : 'locked'}
               resuming={id === current && !!lastScreen?.startsWith(`/lesson/${id}/`)}
-              onPress={() => open(id)}
+              onPress={() => openLesson(id)}
             />
             {id === '4.2' && (learn ? <StepsRow /> : <LaunchRow launch={launch} ready={lessons['4.2'].done} looked={lessons['4.3'].done} />)}
           </Fragment>
