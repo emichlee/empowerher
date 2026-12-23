@@ -8,7 +8,7 @@
       "binding": "DB",
       "database_name": "empowerher",
       // Paste your own database id here (README.md, step 4). It is not a secret.
-      "database_id": "PASTE-YOUR-DATABASE-ID-HERE"
+      "database_id": "29bbebec-80e6-435a-ac43-2c7441a4ad3b"
     }
   ],
   "vars": {
