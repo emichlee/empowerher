@@ -58,12 +58,18 @@ export function Jar({ w = 96, good = true }: { w?: number; good?: boolean }) {
 /** One photo in a pair: pair 0 window vs flash, 1 plain vs busy background, 2 soft light vs direct sun, 3 white card vs one dark side. */
 export function Scene({ pair, good }: { pair: number; good: boolean }) {
   const box = { height: 200, borderRadius: 20, overflow: 'hidden' as const, alignItems: 'center' as const, justifyContent: 'center' as const };
+  // Inside a View, so web browsers keep the drawing order: the light and the busy background stay behind the jar.
+  const jar = (
+    <View>
+      <Jar good={good || pair !== 0} />
+    </View>
+  );
   if (good)
     return (
       <View style={[box, { backgroundColor: '#FBF7F2' }]}>
         {pair !== 2 && <View style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 50, backgroundColor: 'rgba(255,255,255,0.85)' }} />}
         {pair === 3 && <View style={{ position: 'absolute', right: 8, top: 40, width: 14, height: 120, borderRadius: 3, backgroundColor: colors.white, ...shadow.tile }} />}
-        <Jar />
+        {jar}
       </View>
     );
   if (pair === 0)
@@ -71,7 +77,7 @@ export function Scene({ pair, good }: { pair: number; good: boolean }) {
       <View style={[box, { backgroundColor: '#3B2E22' }]}>
         <View style={{ position: 'absolute', left: 14, top: 20, width: 40, height: 60, borderRadius: 6, backgroundColor: '#5A4632' }} />
         <View style={{ position: 'absolute', right: 12, bottom: 16, width: 54, height: 30, borderRadius: 6, backgroundColor: '#6B4E7A' }} />
-        <Jar good={false} />
+        {jar}
         <View style={{ position: 'absolute', top: 92, width: 26, height: 26, borderRadius: 13, backgroundColor: 'rgba(255,255,255,0.85)' }} />
       </View>
     );
@@ -81,20 +87,20 @@ export function Scene({ pair, good }: { pair: number; good: boolean }) {
         {[['#6B4E7A', 6, 10, 50, 70], ['#3E9B6E', 120, 20, 40, 90], ['#FFC65C', 20, 120, 60, 40], ['#D04530', 110, 140, 50, 50], ['#5B2A6E', 70, 4, 40, 30]].map(([c, l, t, w, h], i) => (
           <View key={i} style={{ position: 'absolute', left: l as number, top: t as number, width: w as number, height: h as number, borderRadius: 8, backgroundColor: c as string }} />
         ))}
-        <Jar />
+        {jar}
       </View>
     );
   if (pair === 2)
     return (
       <View style={[box, { backgroundColor: '#FFE9A8' }]}>
         <View style={{ position: 'absolute', left: 70, top: 120, width: 110, height: 30, borderRadius: 15, backgroundColor: 'rgba(40,20,0,0.55)', transform: [{ rotate: '-20deg' }] }} />
-        <Jar />
+        {jar}
         <View style={{ position: 'absolute', top: 70, left: 52, width: 22, height: 50, borderRadius: 11, backgroundColor: 'rgba(255,255,255,0.9)' }} />
       </View>
     );
   return (
     <View style={[box, { backgroundColor: '#FBF7F2' }]}>
-      <Jar />
+      {jar}
       <View style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: '50%', backgroundColor: 'rgba(30,15,10,0.55)' }} />
     </View>
   );
