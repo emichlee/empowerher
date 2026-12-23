@@ -122,7 +122,8 @@ function PhotosGuide() {
           <Line key={t} icon={icon as IconName} text={t} sub={d} tint="coral" />
         ))}
       </WhiteCard>
-      <OfficialHelp>
+      {/* Canva opens in her phone's own language, so no "In English" here. */}
+      <OfficialHelp sub={L.needsNet}>
         <HelpLink title={L.photos.canvaPhone} sub={L.photos.canvaPhoneSub} url={LINKS.canvaPhone} />
         <HelpLink title={L.photos.canvaPoster} sub={L.photos.canvaPosterSub} url={LINKS.canvaPoster} />
       </OfficialHelp>

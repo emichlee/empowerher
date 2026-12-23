@@ -1,7 +1,7 @@
-import { router } from 'expo-router';
+import { Href, router } from 'expo-router';
 import { Text, View } from 'react-native';
 
-import { IconName, ListenButton, LogoMark, Screen, Title, TopBar } from '@/components';
+import { BottomNav, IconName, ListenButton, LogoMark, Screen, Title, TopBar } from '@/components';
 import { CSB_CONTACTS } from '@/data/csb';
 import { LinkRow, WhiteCard } from '@/lessons/m2/ui';
 import { Head, Line } from '@/library/ui';
@@ -13,8 +13,8 @@ export default function About() {
   const a = s.about;
   const pointTints: Tint[] = ['coral', 'amber', 'mint'];
   return (
-    <Screen>
-      <TopBar label={s.home.quick.about} onBack={() => (router.canGoBack() ? router.back() : router.replace('/home'))} />
+    <Screen bottom={<BottomNav active="more" />}>
+      <TopBar label={s.home.quick.about} home={false} onBack={() => (router.canGoBack() ? router.back() : router.replace('/more' as Href))} />
       <Title>{a.title}</Title>
       <WhiteCard style={{ gap: 16, paddingVertical: 18 }}>
         {a.points.map(([icon, t], i) => (

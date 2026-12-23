@@ -196,7 +196,7 @@ Run the practice conversations in Malay by default, with a switch to English. Te
 **How Module 2 works.** Most Module 2 tasks happen in other apps (WhatsApp Business, Facebook, the camera, an AI image app). The app cannot see or check those apps, and they need data and sometimes an account. So every task in another app has two paths:
 
 - **Practise here:** a pretend version inside the app. Everyone does it. No data, no accounts, nothing public.
-- **Do it for real (optional):** a button that opens the real app (its Google Play or App Store page), and a link to the official instructions, plus our own short picture steps. A screenshot of the real thing can be her Show.
+- **Do it for real (optional):** a button that opens the real app (its Google Play page), and a link to the official instructions, plus our own short picture steps. A screenshot of the real thing can be her Show.
 
 Restructured on 21 December 2026 with the user: Facebook moved from 2.2 to 2.4, where she posts; an in-app poster maker replaces Canva, with an optional AI image prompt; WhatsApp Business is taught with a clear warning about using one number on one phone; how to take a screenshot was added to 2.1; a short comments practice was added to 2.4.
 
@@ -213,12 +213,12 @@ Restructured on 21 December 2026 with the user: Facebook moved from 2.2 to 2.4, 
 2. **Skill check** (about 3 min). For each skill she taps "Yes, I can" or "Show me". "Show me" opens 3 or 4 picture steps. If she can do them all, she skips to step 3.
    - Take a photo.
    - Find it in your gallery.
-   - **Take a screenshot** (a picture of your screen). Most Android phones: press the power and volume-down buttons together. iPhone with Face ID: press the side and volume-up buttons together. iPhone with a Home button: press the Home button and the side or top button together. The screenshot goes into the gallery, in "Screenshots". Links: [Android help](https://support.google.com/android/answer/9075928), [iPhone help](https://support.apple.com/102616). She uses screenshots as her Show in later lessons.
+   - **Take a screenshot** (a picture of your screen). Most Android phones: press the power and volume-down buttons together. iPhone with Face ID: press the side and volume-up buttons together. iPhone with a Home button: press the Home button and the side or top button together. The screenshot goes into the gallery, in "Screenshots". Link: [Android help](https://support.google.com/android/answer/9075928). She uses screenshots as her Show in later lessons.
    - Send a WhatsApp voice note.
    - Search on Google.
 3. **Keep my phone private** (about 3 min). The manual says: "Many may share phones with family. Discuss privacy gently." The app says: "Many families share a phone. That is normal." A checklist, each with "Show me" picture steps; she ticks "Done" or "Not now":
    - Set a screen lock on your phone.
-   - Lock a private chat in WhatsApp (**Chat Lock**: press and hold a chat, then "Lock chat"). A secret code can also hide locked chats. [WhatsApp help: Chat Lock](https://whatsapp.com/faq/en/android/28000010) (Android page; TODO: add the iPhone page).
+   - Lock a private chat in WhatsApp (**Chat Lock**: press and hold a chat, then "Lock chat"). A secret code can also hide locked chats. [WhatsApp help: Chat Lock](https://faq.whatsapp.com/764072925284841/?cms_platform=android) (opens the Android page on any phone).
    - Log out of apps on a shared phone.
    - This app has "Delete my data" in Settings.
 4. **Real or scam?** (about 4 min). A game with 8 message cards. She taps "Real" or "Scam". After each one, the app shows the warning sign, kindly ("Good eye!" or "This one is tricky. Look at..."). Never "wrong".
@@ -252,7 +252,7 @@ Restructured on 21 December 2026 with the user: Facebook moved from 2.2 to 2.4, 
    Source: [WhatsApp help: you can't use one number in both apps at the same time](https://faq.whatsapp.com/663543925287107/). TODO: check with CSB what they advise learners (own number, second SIM, or normal WhatsApp).
 4. **What customers will see** (about 1 min): her number, shop name and profile picture. Use a shop name, not her full name. Use a product photo, not her face. Give a **pickup area**, never her home address.
 5. **Practise here** (about 5 min): build a pretend shop profile inside the app. Shop name; a category (picture cards: food, sewing, crafts, a service, beauty, other); a description from a template that fits her work (food: "Fresh ___ made at home. Order on WhatsApp."; a service: "I offer ___. Message me on WhatsApp to book."); opening hours; a pickup area. Then a greeting message and an away message from templates, and 3 quick replies (price, pickup, payment), using the wording in Example E. A preview card shows how her profile would look.
-6. **Do it for real** (optional): buttons to get WhatsApp Business ([Google Play](https://play.google.com/store/apps/details?id=com.whatsapp.w4b), [App Store](https://apps.apple.com/app/id1386412985)) and the official [onboarding guide](https://whatsappbusiness.com/resources/resource-library/onboarding-success-whatsapp-business-app/?lang=en_US). Our picture steps cover days 1 to 3 of the 5-day plan below, copying her practice profile and messages across.
+6. **Do it for real** (optional): buttons to get WhatsApp Business ([Google Play](https://play.google.com/store/apps/details?id=com.whatsapp.w4b)) and the official [onboarding guide](https://whatsappbusiness.com/resources/resource-library/onboarding-success-whatsapp-business-app/?lang=en_US). Our picture steps cover days 1 to 3 of the 5-day plan below, copying her practice profile and messages across.
 7. **Show:** a screenshot of her real profile, or her practice profile card.
 8. **Feel.**
 9. **This week** (only if she set it up for real): days 4 and 5, labels and catalog.
@@ -287,7 +287,7 @@ Restructured on 21 December 2026 with the user: Facebook moved from 2.2 to 2.4, 
 4. **Write a caption** (about 3 min): fill in a template from Example E: "Fresh [product]! RM[price] each. Order by [day]. Collect at [pickup area]." Then a check: price shown? how to order? no home address? This is the no-AI version.
 5. **Answer comments** (about 2 min): she picks a reply to 3 comments: "How much?", "Is it halal?", "Can you deliver to my house?" Feedback card: one thing you did well, then one thing to try.
 6. **Safe selling quiz** (about 2 min): pickup point, not your home; meet in a public place, in daytime, and bring someone; **wait until the money is in your account: a screenshot is not payment**; wait and ask someone you trust before sending money to a stranger, and pay only when you have what you are buying.
-7. **Post it for real** (optional, about 3 min): buttons that open WhatsApp or Facebook ([Google Play](https://play.google.com/store/apps/details?id=com.facebook.katana), [App Store](https://apps.apple.com/app/id284882215)) and our picture steps for: posting to WhatsApp Status, sharing in a group, and making a Facebook page. A Facebook page needs a personal Facebook account first. TODO: add the official Facebook Help link for making a page (not found in research). Her caption can be copied with one tap.
+7. **Post it for real** (optional, about 3 min): buttons that open WhatsApp or Facebook ([Google Play](https://play.google.com/store/apps/details?id=com.facebook.katana)) and our picture steps for: posting to WhatsApp Status, sharing in a group, and making a Facebook page. A Facebook page needs a personal Facebook account first. TODO: add the official Facebook Help link for making a page (not found in research). Her caption can be copied with one tap.
 8. **Show:** a screenshot of her post, or her caption card.
 9. **Feel.** Then the Module 2 badge.
 10. **This week:** post 3 times and answer one comment.
@@ -478,7 +478,7 @@ This lesson has the most teaching. The main message: **a price is not a guess. L
    - It is **free** to sign up.
    - **Use your own** phone number, email and UNHCR card. Never use someone else's card, or UNHCR's phone number or email.
    - **Never share your PIN, TAC or OTP**, with anyone, even someone who says they are from Touch 'n Go, the bank, the police or UNHCR.
-   - Buttons: get the app ([Google Play](https://play.google.com/store/apps/details?id=my.com.tngdigital.ewallet), [App Store](https://apps.apple.com/app/id1344696702)); read the official guides ([UNHCR Malaysia: TNG eWallet](https://help.unhcr.org/malaysia/assistance-and-support/tng-ewallet/), [TNG Digital Handbook](https://support.tngdigital.com.my/hc/ms-my/article_attachments/41434928798489)).
+   - Buttons: get the app ([Google Play](https://play.google.com/store/apps/details?id=my.com.tngdigital.ewallet)); read the official guides ([UNHCR Malaysia: TNG eWallet](https://help.unhcr.org/malaysia/assistance-and-support/tng-ewallet/), [TNG Digital Handbook](https://support.tngdigital.com.my/hc/ms-my/article_attachments/41434928798489)).
    - TODO: check with CSB that these rules are still current (Malaysia started a new refugee registration system in 2026).
 8. **Show:** her practice wallet tasks and red-flag card.
 9. **Feel.** Then the Module 3 badge.
@@ -836,7 +836,7 @@ New, approved by the user on 23 December 2026. TODO: check with CSB that the wor
 
 ## 9. Resource library (videos, guides and templates)
 
-**In the app (user decision, 23 December 2026):** the Library has 9 short guides that work without internet: My phone, My shop on WhatsApp, Photos and posters, Sell safely, Price and saving, Scams and loan sharks, Touch 'n Go, AI helpers, and Words. They reuse the lessons' own words. Only official links are shown (Google, Apple, WhatsApp, Canva, UNHCR Malaysia, Touch 'n Go), plus ChatGPT and Gemini after the AI warnings. The US-based pages below and WhatsApp's page about paid ads are for trainers only, not in the app. TODO: tap every link on a phone before learners use it.
+**In the app (user decision, 23 December 2026):** the Library has 9 short guides that work without internet: My phone, My shop on WhatsApp, Photos and posters, Sell safely, Price and saving, Scams and loan sharks, Touch 'n Go, AI helpers, and Words. They reuse the lessons' own words. Only official links are shown, and always the Android page: no Apple or App Store links, because most learners have Android phones (Google, WhatsApp, Canva, UNHCR Malaysia, Touch 'n Go), plus ChatGPT and Gemini after the AI warnings. The US-based pages below and WhatsApp's page about paid ads are for trainers only, not in the app. TODO: tap every link on a phone before learners use it.
 
 | Skill | Resource | Notes |
 |---|---|---|
@@ -845,12 +845,12 @@ New, approved by the user on 23 December 2026. TODO: check with CSB that the wor
 | WhatsApp Business | [Catalog guide and video](https://whatsappbusiness.com/resources/resource-library/whatsapp-business-app-resources/whatsapp-business-catalog), [Profile, catalog and greeting video](https://whatsappbusiness.com/resources/resource-library/how-to-create-an-ad-whatsapp-business-app/), [Onboarding plan](https://whatsappbusiness.com/resources/resource-library/onboarding-success-whatsapp-business-app/?lang=en_US) | Official; skip the ads part |
 | Product photos | [Shopify's phone photography guide](https://www.shopify.com/blog/15163633-how-to-capture-high-quality-product-photos-with-your-smartphone), [Big Cartel's handmade product photo guide](https://www.bigcartel.com/resources/blog/article/how-to-take-product-photos) | Window light, backdrops, no flash |
 | Facebook Marketplace | [Remitly's seller guide](https://www.remitly.com/blog/business/how-to-sell-on-facebook-marketplace/) | No vetted official video found, so it may be worth recording our own |
-| Touch 'n Go (refugee ID) | [UNHCR Malaysia TNG eWallet page](https://help.unhcr.org/malaysia/assistance-and-support/tng-ewallet/) and [TNG Digital Handbook](https://support.tngdigital.com.my/hc/ms-my/article_attachments/41434928798489). App: [Google Play](https://play.google.com/store/apps/details?id=my.com.tngdigital.ewallet), [App Store](https://apps.apple.com/app/id1344696702) | Written steps with screens; make your own video. For UNHCR card or UC letter holders aged 12 and over; free to sign up. Download links are for the optional "Do it for real" in 3.4 (user decision, 21 December 2026). |
+| Touch 'n Go (refugee ID) | [UNHCR Malaysia TNG eWallet page](https://help.unhcr.org/malaysia/assistance-and-support/tng-ewallet/) and [TNG Digital Handbook](https://support.tngdigital.com.my/hc/ms-my/article_attachments/41434928798489). App: [Google Play](https://play.google.com/store/apps/details?id=my.com.tngdigital.ewallet) | Written steps with screens; make your own video. For UNHCR card or UC letter holders aged 12 and over; free to sign up. Download links are for the optional "Do it for real" in 3.4 (user decision, 21 December 2026). |
 | Loan sharks | [UNHCR Malaysia: contact](https://help.unhcr.org/malaysia/contact-us/); [Shady Sam](https://shadysam.com/) (US game, library only) | No police or government contacts in the app (see [Police and hotlines](#police-and-hotlines)). |
 | Scams | [UNHCR Malaysia: beware of scams](https://help.unhcr.org/malaysia/support/beware-of-scams/) | UNHCR says all its services are free. No police websites or hotlines in the app (see [Police and hotlines](#police-and-hotlines)). |
-| Screenshots | [Android help](https://support.google.com/android/answer/9075928), [iPhone help](https://support.apple.com/102616) | Lesson 2.1 |
-| WhatsApp privacy | [Chat Lock (Android)](https://whatsapp.com/faq/en/android/28000010), [One number in one app at a time](https://faq.whatsapp.com/663543925287107/) | Lessons 2.1 and 2.2 |
-| App downloads | WhatsApp Business: [Google Play](https://play.google.com/store/apps/details?id=com.whatsapp.w4b), [App Store](https://apps.apple.com/app/id1386412985). Facebook: [Google Play](https://play.google.com/store/apps/details?id=com.facebook.katana), [App Store](https://apps.apple.com/app/id284882215) | "Do it for real" buttons in 2.2 and 2.4 |
+| Screenshots | [Android help](https://support.google.com/android/answer/9075928) | Lesson 2.1 |
+| WhatsApp privacy | [Chat Lock (Android)](https://faq.whatsapp.com/764072925284841/?cms_platform=android), [One number in one app at a time](https://faq.whatsapp.com/663543925287107/) | Lessons 2.1 and 2.2 |
+| App downloads | WhatsApp Business: [Google Play](https://play.google.com/store/apps/details?id=com.whatsapp.w4b). Facebook: [Google Play](https://play.google.com/store/apps/details?id=com.facebook.katana) | "Do it for real" buttons in 2.2 and 2.4 |
 | AI image apps | [ChatGPT](https://chatgpt.com), [Gemini](https://gemini.google.com) | Optional in 2.3. Need data and usually a sign-in. Check terms for selling use with CSB. |
 | One-page plans | [Fit Small Business: home bakery plan](https://cdn.fitsmallbusiness.com/FSB-Home-Bakery-Business-Plan-78961ac4.pdf), [SCORE template](https://www.score.org/resource/template/one-page-business-plan-template), [Homebase examples](https://joinhomebase.com/blog/one-page-business-plan/) | US-based; use as format inspiration only |
 | Refugee livelihoods and rights | [refugeemalaysia.org: livelihoods](https://refugeemalaysia.org/support/livelihoods/) | Link in the know-your-rights lesson |

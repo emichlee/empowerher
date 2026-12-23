@@ -1,4 +1,4 @@
-import { Href, router } from 'expo-router';
+import { Href, router, usePathname } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -8,24 +8,26 @@ import { colors, fonts } from '@/theme';
 import { tap } from './Buttons';
 import { Icon, IconName } from './Icon';
 
-export type NavTab = 'home' | 'modules' | 'kit' | 'library';
+export type NavTab = 'home' | 'modules' | 'kit' | 'more';
 
 const TABS: { id: NavTab; icon: IconName; href: Href }[] = [
   { id: 'home', icon: 'home', href: '/home' },
   { id: 'modules', icon: 'grid', href: '/modules' as Href },
   { id: 'kit', icon: 'bag', href: '/kit' },
-  { id: 'library', icon: 'book', href: '/library' as Href },
+  { id: 'more', icon: 'dots', href: '/more' as Href },
 ];
 
 /** Go to a main screen without piling up history. */
 export function goTab(href: Href) {
-  if (href === '/home' && router.canDismiss()) return router.dismissTo('/home');
+  if ((href === '/home' || href === '/more') && router.canDismiss()) return router.dismissTo(href);
   router.replace(href);
 }
 
-// Bottom menu on Home, Modules, My Kit and Library (prototype Home): white, rounded top, the active tab in a plum pill.
+// Bottom menu (prototype Home): white, rounded top, the active tab in a plum pill.
+// Library, Examples and About CSB are inside More: they show More as active, and tapping it goes back to the More page.
 export function BottomNav({ active }: { active: NavTab }) {
   const insets = useSafeAreaInsets();
+  const path = usePathname();
   return (
     <View
       accessibilityRole="tablist"
@@ -51,7 +53,7 @@ export function BottomNav({ active }: { active: NavTab }) {
             aria-selected={on}
             accessibilityLabel={s.home.nav[t.id]}
             onPress={() => {
-              if (on) return;
+              if (t.href === path) return;
               tap();
               goTab(t.href);
             }}

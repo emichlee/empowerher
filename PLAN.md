@@ -243,8 +243,10 @@ Screens approved first (`design/source/proto_screens_library.py`), then built. E
   - The "Post it for real" sheet (2.4), the Show screens for 2.1 and 2.4, and the recaps for 2.2–2.4 are new screens built from existing parts.
   - Poster (2.3): "Ask AI" is now a "Try with AI" card that is always on screen above "Save poster". Her poster is saved first. A new "What is AI?" screen (with "No thanks") comes before the prompt.
   - My Kit has 5 new items: phone safety card, practice shop, photos, poster and caption card.
-  - Still to check with CSB (TODOs in the code): the iPhone Chat Lock link, the camera-location steps, the Facebook Help link, the one-number advice, whether free AI images can be used for selling, the halal reply, and the away and payment message wording.
+  - Still to check with CSB (TODOs in the code): the camera-location steps, the Facebook Help link, the one-number advice, whether free AI images can be used for selling, the halal reply, and the away and payment message wording.
 - Library, Examples and About CSB:
+  - The bottom menu's last tab is More (`/more`), which opens Library, Examples and About CSB (user request, 23 December 2026). The mockups and prototype still show Library there. Those three pages show the bottom menu too, so they have no Home button at the top.
+  - Links open Android pages only, on every phone (user decision, 23 December 2026).
   - Five guides were not drawn first (My shop on WhatsApp, Photos and posters, Sell safely, Price and saving, Touch 'n Go). They use the same parts as the drawn ones.
   - One example also shows the price for a few together ("3 jobs together: RM36. Profit RM12."), and Mariam's page ends with the practice family's money plan.
   - On web, each page's code loads the first time it is opened, so a page she has not opened yet needs internet there. The phone app has everything inside it.

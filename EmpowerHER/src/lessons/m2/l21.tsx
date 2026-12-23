@@ -9,7 +9,7 @@ import { colors, fonts, shadow } from '@/theme';
 
 import { label, LessonCtx } from '../engine';
 import { LINKS } from './links';
-import { Dot, LabelRow, LinkRow, myOs, Note, ResultBox, ShowMeSheet, TickBox, WhiteCard } from './ui';
+import { Dot, LabelRow, LinkRow, Note, ResultBox, ShowMeSheet, TickBox, WhiteCard } from './ui';
 
 // Lesson 2.1 Phone basics and staying safe (curriculum.md section 4). Screens M2 to M7.
 
@@ -36,7 +36,7 @@ export function SkillSteps({ id, onClose, onDone }: { id: SkillId; onClose: () =
         android={st.android}
         iphone={st.iphone}
         drawPhone
-        help={{ label: myOs() === 'iphone' ? st.helpIphone : st.helpAndroid, url: LINKS.screenshotHelp }}
+        help={{ label: st.helpAndroid, url: LINKS.screenshotHelp }}
       />
     );
   }
