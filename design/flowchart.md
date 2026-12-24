@@ -26,10 +26,11 @@ Learner-facing module numbers are 1 to 4. Curriculum Module 6 shows as **Module 
 - "Continue where you left off", plus links to:
   - **My modules:** Modules 1 to 4 as cards. Modules 2, 3 and 4 stay locked until Module 1 is done, then open in any order.
   - **My Business Kit** *(my suggestion)*: everything she made (map, goals, photos, poster, prices, budget, plan, pitch).
-  - **Library** *(also a tab in the bottom menu)*: 9 short guides that work without internet: My phone, My shop on WhatsApp, Photos and posters, Sell safely, Price and saving, Scams and loan sharks, Touch 'n Go, AI helpers, Words. Official links only.
+  - **Library**: 9 short guides that work without internet: My phone, My shop on WhatsApp, Photos and posters, Sell safely, Price and saving, Scams and loan sharks, Touch 'n Go, AI helpers, Words. Official links only.
   - **Examples:** Mariam's Sambal (food), Salma's Repairs (a service) and Hana's Cards (things she makes): plan, costs, price, advert and messages. Also "Good plan or weak plan?"
   - **About CSB:** who CSB is, the JOCC, and how to reach them (contact details come later, when CSB confirms them).
   - **Settings and privacy** *(my suggestion)*: delete my data (with a confirmation). Language comes later.
+- The bottom menu has 4 tabs: **Home, Modules, My Kit and More**. More opens Library, Examples and About CSB (23 December 2026). Before this, the last tab was Library.
 - The **Modules** tab at the bottom shows all 4 modules (22 December 2026). Tapping a module, there or on Home, opens its Activity page, which shows its lessons as bubbles.
 - Every lesson and inside page has a **Home** button at the top, next to Back (22 December 2026).
 - Each module ends with a badge and comes back to Home.

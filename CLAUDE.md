@@ -59,7 +59,7 @@ This is an app version of the EmpowerHER Futures course by Cahaya Surya Bakti (C
 - **Money (Module 3):**
   - The digital-payments lesson uses a **practice wallet inside the app with pretend money only**.
   - The app never connects to a real e-wallet or bank account, never moves real money, and never asks for a real PIN, TAC or OTP.
-  - Real Touch 'n Go set-up is optional. It points to the official UNHCR Malaysia and Touch 'n Go guides listed in `curriculum.md`. The user decided on 21 December 2026 that it may also show the Touch 'n Go eWallet download links (Google Play and App Store pages only), with the warnings in lesson 3.4 shown first.
+  - Real Touch 'n Go set-up is optional. It points to the official UNHCR Malaysia and Touch 'n Go guides listed in `curriculum.md`. The user decided on 21 December 2026 that it may also show the Touch 'n Go eWallet download links (Google Play page only), with the warnings in lesson 3.4 shown first.
   - Her own budget, costs and saving amounts are always optional and private, and stay on her phone. Every money task works first with pretend numbers.
 - **Scam safety (Modules 2 and 3):**
   - Teach her never to share a TAC, OTP or PIN.
@@ -67,5 +67,6 @@ This is an app version of the EmpowerHER Futures course by Cahaya Surya Bakti (C
   - The app has no emergency number until CSB gives one (`TODO: check with CSB`).
   - Confirm phone numbers and opening hours against official sources before showing them.
 - **Customers (Module 4):** the order board and first-customers list use nicknames only. Never ask for or store a customer's phone number or address; chats stay in her own WhatsApp.
+- **Links are Android only** (user decision, 23 December 2026): no Apple or App Store links anywhere, because most learners have Android phones. Links always open the Android page, whatever phone she uses. The iPhone steps written in the app can stay.
 - **Selling safety:** never show or suggest publishing a home address; suggest a pickup point instead. Meet buyers in public, in daytime, and bring someone.
 - Lesson content about laws, rights or money must come from `curriculum.md` or an official source. If unsure, leave a clear `TODO: check with CSB` note rather than guessing.

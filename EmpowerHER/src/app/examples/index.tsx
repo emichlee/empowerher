@@ -1,7 +1,7 @@
 import { Href, router } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 
-import { Icon, Screen, tap, Title, TopBar } from '@/components';
+import { BottomNav, Icon, Screen, tap, Title, TopBar } from '@/components';
 import { EXAMPLE_IDS } from '@/data/examples';
 import { Note } from '@/lessons/m2/ui';
 import { ExampleArt } from '@/library/art';
@@ -13,8 +13,8 @@ import { colors, fonts, shadow } from '@/theme';
 export default function Examples() {
   const x = s.exampleLib;
   return (
-    <Screen>
-      <TopBar label={x.title} onBack={() => (router.canGoBack() ? router.back() : router.replace('/home'))} />
+    <Screen bottom={<BottomNav active="more" />}>
+      <TopBar label={x.title} home={false} onBack={() => (router.canGoBack() ? router.back() : router.replace('/more' as Href))} />
       <Title sub={x.sub}>{x.title}</Title>
       <View style={{ gap: 12 }}>
         {EXAMPLE_IDS.map((id) => {
