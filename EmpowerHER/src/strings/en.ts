@@ -1,7 +1,6 @@
 // Every word the learner sees lives here, so Malay and other languages can be added later.
 // Keep sentences short and simple (primary-school English).
 
-import { Platform } from 'react-native';
 
 type SortPileId = 'need' | 'want' | 'depends';
 
@@ -1053,7 +1052,7 @@ export const en = {
     status: { done: 'Done', start: 'Start here', soon: 'Coming soon', locked: (m: number) => `After Module ${m}` },
     inProgress: (n: number, of: number) => `Lesson ${n} of ${of}`,
     quick: { kit: 'My Kit', library: 'Library', examples: 'Examples', about: 'About CSB' },
-    nav: { home: 'Home', modules: 'Modules', kit: 'My Kit', library: 'Library' },
+    nav: { home: 'Home', modules: 'Modules', kit: 'My Kit', more: 'More' },
     settings: 'Settings',
   },
   kit: {
@@ -1105,6 +1104,14 @@ export const en = {
   },
   // ---- Library, Examples and About CSB. Source: curriculum.md sections 8 and 9, and the approved screens (design/source/proto_screens_library.py). ----
   // The guides reuse the lessons' own words (s.m2, s.m3), so nothing is written or translated twice.
+  // The More tab: 3 big buttons.
+  more: {
+    title: 'More',
+    sub: 'Tap one to open it.',
+    library: 'Short guides to help you',
+    examples: 'See how other women do it',
+    about: 'This course comes from CSB',
+  },
   library: {
     title: 'Library',
     sub: 'Short guides. No internet needed.',
@@ -1129,7 +1136,7 @@ export const en = {
     phone: {
       sub: 'Tap one to see the steps.',
       screenshots: 'Help with screenshots',
-      screenshotsSub: Platform.OS === 'ios' ? 'Apple' : 'Google',
+      screenshotsSub: 'Google',
       chatLock: 'Lock a WhatsApp chat',
       chatLockSub: 'WhatsApp',
     },
@@ -1364,7 +1371,7 @@ export const en = {
     whatToDo: 'What to do',
     privateNote: 'It stays on this phone.',
     getApp: 'Get the app',
-    opensStore: Platform.OS === 'ios' ? 'Opens the App Store' : 'Opens Google Play',
+    opensStore: 'Opens Google Play',
     officialHelp: 'Official help',
     helpFrom: (who: string) => `Official help from ${who}`,
     ourSteps: 'Our steps',
@@ -1406,7 +1413,6 @@ export const en = {
           'Find it in Photos, in Screenshots.',
         ],
         helpAndroid: 'Official help from Google',
-        helpIphone: 'Official help from Apple',
       },
       voice: { title: 'Send a voice note', steps: ['Open a chat in WhatsApp.', 'Press and hold the microphone button.', 'Speak. Let go to send.'] },
       google: { title: 'Search on Google', steps: ['Open Google or Chrome.', 'Tap the search box.', 'Type or say what you want to find.'] },

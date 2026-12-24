@@ -215,7 +215,7 @@ export function Pill({ label, icon, on, onPress, grow = true }: { label: string;
   );
 }
 
-export const myOs = (): 'android' | 'iphone' => (Platform.OS === 'ios' ? 'iphone' : 'android');
+const myOs = (): 'android' | 'iphone' => (Platform.OS === 'ios' ? 'iphone' : 'android');
 
 /** "Show me" picture steps in a sheet. With android/iphone steps, shows tabs (and the phone drawing if drawPhone). */
 export function ShowMeSheet({
@@ -256,7 +256,8 @@ export function ShowMeSheet({
           </View>
         </View>
       </WhiteCard>
-      {help && <LinkRow icon="link" title={help.label} url={help.url} dashed />}
+      {/* The links are Android pages, so they do not show with the iPhone steps. */}
+      {help && (steps || os === 'android') && <LinkRow icon="link" title={help.label} url={help.url} dashed />}
       {extra}
       {onDone ? (
         <PrimaryButton

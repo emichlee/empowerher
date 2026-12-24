@@ -6,11 +6,11 @@ import { TOPICS } from '@/data/library';
 import { s } from '@/strings';
 import { colors, fonts, shadow } from '@/theme';
 
-// The Library tab: 8 guides as picture tiles, and a wide tile for the word list. All of it works offline.
+// The Library (in the More tab): 8 guides as picture tiles, and a wide tile for the word list. All of it works offline.
 export default function Library() {
   return (
-    <Screen bottom={<BottomNav active="library" />}>
-      <TopBar label={s.home.nav.library} home={false} onBack={() => (router.canGoBack() ? router.back() : router.replace('/home'))} />
+    <Screen bottom={<BottomNav active="more" />}>
+      <TopBar label={s.library.title} home={false} onBack={() => (router.canGoBack() ? router.back() : router.replace('/more' as Href))} />
       <Title sub={s.library.sub}>{s.library.title}</Title>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
         {TOPICS.map((t) => {
