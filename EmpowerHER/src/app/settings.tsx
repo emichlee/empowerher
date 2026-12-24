@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 
 import { Icon, IconCircle, PrimaryButton, Screen, SecondaryButton, Sheet, SoonBubble, tap, Title, TopBar, useSoon } from '@/components';
+import { SharingSettings } from '@/components/SharingSettings';
+import { ONLINE, useOnline } from '@/online';
 import { s } from '@/strings';
 import { useStore } from '@/store';
 import { colors, fonts, shadow } from '@/theme';
@@ -17,6 +19,7 @@ export default function Settings() {
   const wipe = () => {
     setConfirm(false);
     deleteAll();
+    useOnline.getState().reset();
     if (router.canDismiss()) router.dismissAll();
     router.replace('/');
   };
@@ -30,7 +33,7 @@ export default function Settings() {
         <IconCircle icon="shield" tint="mint" size={48} iconSize={24} />
         <View style={{ flex: 1, gap: 2 }}>
           <Text style={{ fontFamily: fonts[900], fontSize: 17, color: colors.ink }}>{s.settings.privacyTitle}</Text>
-          <Text style={{ fontFamily: fonts[700], fontSize: 15, lineHeight: 21, color: colors.muted }}>{s.settings.privacy}</Text>
+          <Text style={{ fontFamily: fonts[700], fontSize: 15, lineHeight: 21, color: colors.muted }}>{ONLINE ? s.settings.privacyOnline : s.settings.privacy}</Text>
         </View>
       </View>
 
@@ -46,6 +49,8 @@ export default function Settings() {
         </Pressable>
         {langHint && <SoonBubble text={s.soon.language} style={{ top: 84, right: 10 }} />}
       </View>
+
+      <SharingSettings />
 
       <Pressable
         accessibilityRole="button"
@@ -66,7 +71,7 @@ export default function Settings() {
         <Icon name="arrow" size={20} color={colors.muted} />
       </Pressable>
 
-      <Sheet visible={confirm} onClose={() => setConfirm(false)} title={s.settings.confirmTitle} sub={s.settings.confirmText}>
+      <Sheet visible={confirm} onClose={() => setConfirm(false)} title={s.settings.confirmTitle} sub={ONLINE ? `${s.settings.confirmText} ${s.settings.confirmOnline}` : s.settings.confirmText}>
         <View style={{ gap: 10 }}>
           <SecondaryButton label={s.settings.confirmNo} icon="check" onPress={() => setConfirm(false)} grow />
           <PrimaryButton label={s.settings.confirmYes} icon="trash" onPress={wipe} style={{ backgroundColor: colors.coral }} />

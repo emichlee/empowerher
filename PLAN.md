@@ -211,6 +211,12 @@ Screens approved first (`design/source/proto_screens_library.py`), then built. E
 - **About CSB** (`/about`): who they are and the JOCC. Contact details go in `src/data/csb.ts` when CSB confirms them; the page then shows them by itself.
 - **Waiting for CSB:** contact details, their OK on the description, a safe number, and prices for Salma and Hana. The group chat is left out (user decision, 23 December 2026).
 
+## Phase 11: school project data (built 23 December 2026)
+- **Service** (`server/`): a Cloudflare Worker with a D1 database. Results page at `/admin` (totals, spreadsheets, password resets, clear the test round). `ROUND` in `server/wrangler.jsonc` marks everything as "test" until it is changed to "real".
+- **App** (`src/online/`): the sharing question (`/share`), sending with a wait-for-internet list, the feedback form (`/feedback`, from "Course complete" and Settings), and web-only test accounts (`/account`).
+- Her first answers are copied when she finishes a lesson, so doing 1.1 again does not change her "before" score.
+- **Before real learners start:** the teacher and CSB agree to the wording and the automatic counts; CSB's test data is cleared; `ROUND` is "real"; decide whether accounts are still needed.
+
 ## Verification (every phase)
 - `npx tsc --noEmit` passes, with no errors.
 - `npx expo export --platform web`, then Playwright screenshots of each screen at 390×844, compared by eye with `design/prototype/` rendered the same way.

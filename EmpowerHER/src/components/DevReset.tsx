@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { router } from 'expo-router';
 import { Pressable, Text } from 'react-native';
 
+import { useOnline } from '@/online/store';
 import { useStore } from '@/store';
 
 // TEMPORARY, for testing only: wipes all saved app data (AsyncStorage.clear()) and starts again.
@@ -14,6 +15,7 @@ export function DevReset() {
       accessibilityLabel="Dev: clear storage"
       onPress={async () => {
         useStore.getState().deleteAll(); // reset what's in memory (and recordings)
+        useOnline.getState().reset();
         await AsyncStorage.clear(); // then wipe storage
         if (router.canDismiss()) router.dismissAll();
         router.replace('/');

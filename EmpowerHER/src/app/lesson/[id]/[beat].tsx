@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { lessonScreens } from '@/lessons';
 import { DoneScreen } from '@/lessons/common';
 import { lessonUrl, makeCtx, moduleUrl } from '@/lessons/engine';
+import { lessonOpened } from '@/online';
 import { isUnlocked, LESSONS, LessonId, moduleOf, useStore } from '@/store';
 
 // One route for every lesson screen: /lesson/<id>/<watch|do|show|feel|done>?step=<n>
@@ -26,6 +27,7 @@ export default function LessonRoute() {
   useEffect(() => {
     if (index < 0 || !open) return;
     const cur = list[index];
+    lessonOpened(id);
     reach(id, ['watch', 'do', 'show', 'feel'].indexOf(cur.beat), cur.step);
     setLastScreen(lessonUrl(id, cur.beat, cur.step) as string);
     // eslint-disable-next-line react-hooks/exhaustive-deps
